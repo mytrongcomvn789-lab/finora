@@ -1,0 +1,32 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# next.js / build
+.next/
+out/
+build/
+dist/
+
+# env
+.env
+.env*.local
+
+# testing
+coverage/
+
+# misc
+.DS_Store
+Thumbs.db
+*.log
+*.tsbuildinfo
+next-env.d.ts
+
+# editor / local tooling
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.claude/settings.local.json
+
+# ảnh tham khảo design (nội dung của bên thứ ba, chỉ giữ local)
+design-reference/

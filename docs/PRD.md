@@ -220,12 +220,12 @@ Người dùng quản lý nhiều ví hoặc tài khoản tài chính.
 
 ### 6.4. Quy tắc
 
-- Không được xoá ví đã có giao dịch (ngoài giao dịch số dư đầu kỳ). Hệ thống gợi ý lưu trữ thay vì xoá.
+- Không được xoá ví đã có giao dịch (ngoài giao dịch số dư đầu kỳ). Hệ thống gợi ý lưu trữ thay vì xoá. Các giao dịch đã xoá mềm không tính là "có giao dịch"; khi xoá ví, chúng bị xoá vĩnh viễn cùng ví.
 - Ví đã lưu trữ không được dùng cho giao dịch mới.
 - Số dư hiện tại luôn bằng tổng các bút toán sổ cái của ví (xem §8.7).
 - Số dư ban đầu được ghi nhận bằng một giao dịch `ADJUSTMENT` "Số dư đầu kỳ" khi tạo ví. Sửa số dư ban đầu là sửa giao dịch này.
 - Không cho phép sửa số dư trực tiếp. Muốn khớp số dư thực tế, người dùng nhập số dư thực tế và hệ thống tạo giao dịch `ADJUSTMENT` cho phần chênh lệch.
-- Cho phép số dư âm (xem §8.6).
+- Ví thường được phép số dư âm (xem §8.6). Riêng ví `SAVINGS` không được âm (xem §10.6).
 
 ---
 
@@ -350,7 +350,7 @@ Quản lý danh mục thu nhập và chi tiêu.
 
 Trong MVP:
 
-- Cho phép số dư ví âm.
+- Cho phép số dư ví âm (trừ ví `SAVINGS`, xem §10.6).
 - Hiển thị cảnh báo khi số dư âm.
 - Không chặn giao dịch chi tiêu hoặc chuyển tiền vì thiếu số dư.
 
@@ -377,6 +377,8 @@ Lý do: hệ thống phải phản ánh được các khoản chi vượt số t
 - Xoá giao dịch là xoá mềm: giao dịch bị ẩn khỏi mọi danh sách, báo cáo và không còn ảnh hưởng số dư.
 - Sau khi xoá, giao diện hiển thị lựa chọn "Hoàn tác" trong 10 giây.
 - Giao dịch đã xoá mềm được xoá vĩnh viễn sau 30 ngày.
+- Hoàn tác vẫn được phép khi ví hoặc danh mục của giao dịch đã bị lưu trữ, vì hoàn tác không phải tạo giao dịch mới. Hoàn tác vẫn phải tuân theo quy tắc ví `SAVINGS` không được âm.
+- Xoá hoặc hoàn tác một giao dịch góp/rút tiết kiệm thì bản ghi góp/rút tương ứng cũng bị xoá hoặc khôi phục theo.
 
 ---
 
@@ -427,7 +429,7 @@ Ngưỡng 80% và 100% lưu trong tuỳ chọn người dùng để có thể ch
 ### 9.6. Quy tắc
 
 - `TRANSFER` và `ADJUSTMENT` không tính vào ngân sách.
-- Mỗi danh mục (và ngân sách tổng) chỉ có một ngân sách đang hoạt động cho mỗi loại kỳ.
+- Mỗi danh mục (và ngân sách tổng) chỉ có một ngân sách đang hoạt động cho mỗi loại kỳ. Ràng buộc này được đảm bảo ở tầng database (unique index một phần, xử lý cả trường hợp danh mục để trống).
 
 ---
 
@@ -475,6 +477,12 @@ Ngưỡng 80% và 100% lưu trong tuỳ chọn người dùng để có thể ch
 ### 10.6. Quy tắc góp và rút
 
 - Góp tiền là một giao dịch `TRANSFER` từ ví thường sang ví tiết kiệm của mục tiêu. Rút tiền là `TRANSFER` theo chiều ngược lại.
+- **Ví `SAVINGS` không được âm.** Mọi thao tác làm số dư ví tiết kiệm xuống dưới 0 đều bị chặn, dù thao tác đó đến từ đâu: rút tiền, chuyển tiền hay chi tiêu từ màn Giao dịch, sửa giảm một lần góp cũ, xoá một lần góp, hoặc hoàn tác xoá.
+- Bản ghi góp/rút luôn đi theo giao dịch `TRANSFER` của nó, kể cả khi giao dịch được sửa hoặc xoá từ màn Giao dịch:
+  - Sửa số tiền hoặc ngày: bản ghi góp/rút cập nhật theo.
+  - Sửa ví hoặc loại khiến giao dịch không còn chạm ví tiết kiệm của mục tiêu: bản ghi góp/rút bị gỡ.
+  - Xoá hoặc hoàn tác xoá giao dịch: bản ghi góp/rút bị xoá hoặc khôi phục theo.
+- Một `TRANSFER` vào hoặc ra khỏi ví tiết kiệm của mục tiêu, dù tạo ở bất kỳ màn hình nào, đều được ghi nhận là góp hoặc rút.
 - Mỗi lần góp hoặc rút có một bản ghi riêng trong `goal_contributions`, liên kết với giao dịch `TRANSFER` tương ứng.
 - Phải kiểm tra quyền sở hữu cả hai ví và số tiền hợp lệ.
 - Tạo giao dịch, bản ghi góp/rút và cập nhật số dư trong cùng một database transaction.
@@ -532,6 +540,8 @@ Ngưỡng 80% và 100% lưu trong tuỳ chọn người dùng để có thể ch
 - Mỗi kỳ chỉ được xử lý một lần: lịch sử thực hiện có ràng buộc duy nhất theo (giao dịch định kỳ, ngày dự kiến). Chạy lại không tạo trùng.
 - Chế độ `AUTO`: tạo giao dịch ngay khi đến hạn.
 - Chế độ `CONFIRM`: tạo bản ghi chờ xác nhận và gửi thông báo; giao dịch chỉ được tạo khi người dùng xác nhận.
+- Kỳ chờ xác nhận tự hết hạn khi kỳ kế tiếp đến hạn, nhưng không quá 7 ngày kể từ ngày dự kiến. Kỳ hết hạn ghi trạng thái `EXPIRED`, không tạo giao dịch và có thông báo cho người dùng.
+- Trạng thái của một kỳ: `PENDING_CONFIRMATION`, `COMPLETED`, `SKIPPED` (người dùng bỏ qua), `EXPIRED` (hết hạn xác nhận), `FAILED` (lỗi, kèm lý do).
 - Nếu hệ thống ngừng hoạt động và bỏ lỡ kỳ nào, khi chạy lại sẽ xử lý bù từng kỳ bị lỡ.
 - Ngày 29, 30, 31 rơi vào tháng không có ngày đó thì thực hiện vào ngày cuối tháng.
 - Kỳ bị người dùng bỏ qua ghi trạng thái `SKIPPED` và không tạo giao dịch.
@@ -969,7 +979,7 @@ Dự án không có hạn chót. Các giai đoạn đi theo thứ tự phụ thu
 - Khởi tạo GitHub repository.
 - Khởi tạo frontend và backend.
 - Kết nối PostgreSQL, thiết lập Flyway.
-- Kiểm tra sớm cơ chế proxy và cookie giữa frontend và backend.
+- Dựng thử cơ chế Next.js chuyển tiếp `/api` sang backend, kèm cookie session và CSRF, trên môi trường giống production (frontend trên Vercel, backend trên VPS) với một endpoint mẫu. Phải chạy được trước khi sang giai đoạn 2.
 
 Kết quả: cấu trúc dự án, ERD, wireframe ban đầu, môi trường phát triển.
 
@@ -1016,7 +1026,8 @@ Kết quả: quản lý ngân sách và tiết kiệm.
 
 - CRUD giao dịch định kỳ.
 - Lập lịch, lịch sử thực hiện, chống trùng.
-- Chế độ tự động và chờ xác nhận.
+- Chế độ tự động và chờ xác nhận, tự hết hạn kỳ chờ.
+- Bộ test integration cho định kỳ với PostgreSQL thật và đồng hồ giả lập (`Clock`): chạy lại nhiều lần, chạy song song, xử lý bù sau nhiều ngày ngừng hoạt động, ngày 29–31, năm nhuận, tạm dừng/tiếp tục, hết hạn xác nhận.
 - Báo cáo thu nhập, chi tiêu, dòng tiền, danh mục, ví.
 - Xuất Excel và PDF.
 - Thông báo.
@@ -1082,12 +1093,16 @@ Kết quả: Finora MVP chạy trực tuyến.
 - Góp tiền được ghi nhận đúng trong lịch sử tài chính dưới dạng chuyển tiền.
 - Góp tiền không làm thay đổi tổng tài sản, không tính vào chi tiêu.
 - Không ghi nhận hai lần khi API bị gửi lặp.
+- Không thể làm ví tiết kiệm âm bằng bất kỳ đường nào (rút, chuyển, chi, sửa, xoá, hoàn tác).
+- Sửa hoặc xoá giao dịch góp từ màn Giao dịch thì tiến độ và lịch sử góp của mục tiêu cập nhật đúng.
 
 ### Giao dịch định kỳ
 
-- Chạy lại bộ lập lịch không tạo giao dịch trùng.
+- Chạy lại bộ lập lịch (kể cả chạy song song) không tạo giao dịch trùng.
 - Kỳ bị lỡ được xử lý bù đúng một lần.
 - Tạm dừng thì không tạo kỳ mới.
+- Kỳ chờ xác nhận hết hạn đúng thời điểm và không tạo giao dịch.
+- Ngày 29–31 và năm nhuận được xử lý đúng.
 
 ### Báo cáo
 
@@ -1208,3 +1223,10 @@ Các quyết định đã được product owner chốt; tài liệu thiết k�
 | A20 | Xuất file | Excel bằng Apache POI; PDF bằng mẫu HTML (Thymeleaf) + openhtmltopdf, nhúng font tiếng Việt | Dàn trang dễ, hiển thị đúng dấu |
 | A21 | Giao diện | Màu chủ đạo indigo `#6366F1`; tối giản theo ảnh tham khảo | Nhất quán với design system |
 | A22 | Thời hạn | Không có hạn chót; phát triển theo giai đoạn | Dự án cá nhân |
+| A23 | Ví tiết kiệm âm | Chặn mọi thao tác làm ví `SAVINGS` âm, từ bất kỳ đường nào | Tiến độ mục tiêu không bao giờ âm; quy tắc không bị lách |
+| A24 | Góp tiền sửa từ màn Giao dịch | Bản ghi góp/rút luôn đi theo giao dịch `TRANSFER` của nó (sửa, xoá, hoàn tác) | Lịch sử góp luôn khớp số dư ví |
+| A25 | Kỳ chờ xác nhận | Hết hạn khi kỳ kế tiếp đến hạn, tối đa 7 ngày; trạng thái `EXPIRED` | Không dồn bản nháp với khoản hằng ngày |
+| A26 | Hoàn tác khi ví/danh mục đã lưu trữ | Vẫn cho hoàn tác; xoá ví thì xoá vĩnh viễn giao dịch đã xoá mềm của ví | Hoàn tác không phải tạo mới; tránh tham chiếu tới ví không còn |
+| A27 | Ngân sách tổng | Một ngân sách tổng cho mỗi loại kỳ, đảm bảo bằng unique index một phần | Ràng buộc ở database chắc hơn ở code |
+| A28 | Rủi ro deploy | Dựng thử proxy `/api` + cookie + CSRF trên Vercel + VPS ngay giai đoạn 1 | Phát hiện sớm lỗi khó sửa về sau |
+| A29 | Rủi ro định kỳ | Bộ test integration với PostgreSQL thật và `Clock` giả lập (chạy lại, song song, xử lý bù, ngày cuối tháng, hết hạn) | Định kỳ là chỗ dễ tạo trùng nhất |

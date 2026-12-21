@@ -95,7 +95,10 @@ Trước khi báo xong một thay đổi: chạy test và lint của phía bị 
   - `wallets.current_balance` là cache, cập nhật trong **cùng DB transaction**. Khoá các ví liên quan (`SELECT ... FOR UPDATE`) theo thứ tự id.
   - Sửa hoặc xoá giao dịch: xoá bút toán cũ, tạo lại bút toán mới. Dùng một service chung cho mọi loại giao dịch, không viết logic cộng/trừ riêng ở từng nơi.
 - **Thu/chi**: báo cáo, dashboard và ngân sách chỉ tính `INCOME`/`EXPENSE`. `TRANSFER` và `ADJUSTMENT` không bao giờ được tính là thu hay chi. Dashboard, báo cáo và file xuất dùng chung một service tính toán.
-- **Tiết kiệm**: mỗi mục tiêu gắn 1 ví `SAVINGS`, tiến độ = số dư ví đó. Góp và rút là `TRANSFER`, kèm bản ghi `goal_contributions`.
+- **Tiết kiệm**:
+  - Mỗi mục tiêu gắn 1 ví `SAVINGS`, tiến độ = số dư ví đó.
+  - Góp và rút là `TRANSFER`, kèm bản ghi `goal_contributions` luôn đi theo giao dịch (sửa, xoá, hoàn tác).
+  - Ví `SAVINGS` **không được âm**; kiểm tra điều này trong service sổ cái chung, không chỉ ở màn Mục tiêu. Ví thường vẫn được âm.
 - **Cô lập dữ liệu**: người dùng hiện tại lấy từ session, không bao giờ lấy từ request body/param. Mọi truy vấn repository đều lọc theo `userId`, kể cả `findById`, update, delete. Trả 404 (không phải 403) khi tài nguyên không thuộc người dùng.
 - **Chống trùng**: tạo giao dịch/đóng góp nhận `clientRequestId` (UUID), unique `(user_id, client_request_id)`. Giao dịch định kỳ unique `(recurring_transaction_id, scheduled_date)`.
 - **Xoá giao dịch** là xoá mềm (`deleted_at`, `@SQLRestriction`), cho phép hoàn tác.

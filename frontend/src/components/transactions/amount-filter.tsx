@@ -45,7 +45,8 @@ export function AmountFilter({ value, onChange }: { value: AmountRange; onChange
         popover="auto"
         role="dialog"
         aria-label={text.moreFilters}
-        onToggle={(event) => {
+        // Không dùng onToggle: sự kiện đó đến sau khi đã mở, gõ nhanh sẽ bị xoá mất số vừa nhập
+        onBeforeToggle={(event) => {
           if (event.newState !== "open") return;
           setMin(value.minAmount ?? "");
           setMax(value.maxAmount ?? "");

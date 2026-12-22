@@ -34,3 +34,16 @@ export async function logIn(page: Page, email: string, password = PASSWORD) {
   await page.getByLabel("Mật khẩu", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Đăng nhập" }).click();
 }
+
+const mailpit = `http://localhost:${process.env.MAILPIT_UI_PORT ?? 8025}/api/v1`;
+
+/** Chờ thư gửi tới địa chỉ này trong Mailpit rồi trả về nội dung chữ. */
+export async function readMail(page: Page, email: string): Promise<string> {
+  let id: string | undefined;
+  await expect(async () => {
+    const found = await page.request.get(`${mailpit}/search`, { params: { query: `to:"${email}"` } });
+    id = (await found.json()).messages[0]?.ID;
+    expect(id, `chưa có thư gửi tới ${email}`).toBeTruthy();
+  }).toPass({ timeout: 15_000 });
+  return (await (await page.request.get(`${mailpit}/message/${id}`)).json()).Text;
+}

@@ -11,10 +11,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import vn.finora.auth.dto.CurrentUserResponse;
+import vn.finora.auth.dto.ForgotPasswordRequest;
 import vn.finora.auth.dto.LoginRequest;
 import vn.finora.auth.dto.RegisterRequest;
+import vn.finora.auth.dto.ResetPasswordRequest;
 import vn.finora.auth.service.AuthRateLimiter;
 import vn.finora.auth.service.AuthService;
+import vn.finora.auth.service.PasswordResetService;
 import vn.finora.auth.service.SessionLogin;
 import vn.finora.common.security.AuthenticatedUserId;
 import vn.finora.common.security.ClientIpResolver;
@@ -26,12 +29,15 @@ import vn.finora.user.entity.User;
 public class AuthController {
 
     private final AuthService authService;
+    private final PasswordResetService passwordReset;
     private final SessionLogin sessionLogin;
     private final AuthRateLimiter rateLimiter;
     private final ClientIpResolver clientIps;
 
-    AuthController(AuthService authService, SessionLogin sessionLogin, AuthRateLimiter rateLimiter, ClientIpResolver clientIps) {
+    AuthController(AuthService authService, PasswordResetService passwordReset, SessionLogin sessionLogin,
+            AuthRateLimiter rateLimiter, ClientIpResolver clientIps) {
         this.authService = authService;
+        this.passwordReset = passwordReset;
         this.sessionLogin = sessionLogin;
         this.rateLimiter = rateLimiter;
         this.clientIps = clientIps;
@@ -54,6 +60,22 @@ public class AuthController {
     CurrentUserResponse login(@Valid @RequestBody LoginRequest body, HttpServletRequest request, HttpServletResponse response) {
         rateLimiter.checkLogin(clientIps.resolve(request), body.email());
         return openSession(authService.authenticate(body), request, response);
+    }
+
+    /** Luôn trả 202 ngay, dù email có tồn tại hay không; việc tìm email và gửi thư chạy ở luồng nền. */
+    @PostMapping("/forgot-password")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    void forgotPassword(@Valid @RequestBody ForgotPasswordRequest body, HttpServletRequest request) {
+        String clientIp = clientIps.resolve(request);
+        rateLimiter.checkForgotPassword(clientIp, body.email());
+        passwordReset.sendLink(body.email(), clientIp);
+    }
+
+    @PostMapping("/reset-password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void resetPassword(@Valid @RequestBody ResetPasswordRequest body, HttpServletRequest request) {
+        rateLimiter.checkResetPassword(clientIps.resolve(request));
+        passwordReset.reset(body);
     }
 
     @GetMapping("/me")

@@ -1,4 +1,8 @@
 spring:
+  mail:
+    # Mailpit trong docker-compose.yml, không bao giờ gửi mail thật từ máy phát triển
+    host: localhost
+    port: ${MAILPIT_SMTP_PORT:1025}
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/${POSTGRES_DB:finora}}
     username: ${DB_USERNAME:${POSTGRES_USER:finora}}
@@ -9,3 +13,7 @@ springdoc:
     enabled: true
   swagger-ui:
     enabled: true
+
+finora:
+  mail:
+    from: no-reply@finora.localhost

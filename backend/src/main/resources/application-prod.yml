@@ -1,4 +1,14 @@
 spring:
+  mail:
+    host: ${SMTP_HOST}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME}
+    password: ${SMTP_PASSWORD}
+    properties:
+      mail.smtp.auth: true
+      # Không mã hoá được thì thôi gửi, không gửi liên kết dạng chữ thường
+      mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: true
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}
@@ -9,6 +19,8 @@ server:
   forward-headers-strategy: native
 
 finora:
+  mail:
+    from: ${MAIL_FROM}
   cookies:
     secure: true
 

@@ -14,6 +14,12 @@ spring:
       ddl-auto: validate
     properties:
       hibernate.jdbc.time_zone: UTC
+  mail:
+    properties:
+      # Mặc định của JavaMail là chờ vô hạn
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
   session:
     timeout: 7d
     jdbc:
@@ -29,6 +35,8 @@ server:
   port: ${BACKEND_PORT:8080}
 
 finora:
+  # Địa chỉ frontend, dùng trong liên kết email
+  base-url: ${APP_BASE_URL}
   cookies:
     # Bật ở production, nơi luôn có HTTPS
     secure: false

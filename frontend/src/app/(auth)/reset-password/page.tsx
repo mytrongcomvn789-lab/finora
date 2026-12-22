@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
-import { AuthWireframe } from "@/components/wireframe/auth-wireframe";
+import { ResetPasswordForm } from "@/components/auth/reset-password-form";
+import { vi } from "@/messages/vi";
 
-export const metadata: Metadata = { title: "Đặt lại mật khẩu" };
+// Địa chỉ trang chứa token, không gửi nó sang trang khác qua header Referer
+export const metadata: Metadata = { title: vi.auth.resetTitle, referrer: "no-referrer" };
 
-export default function ResetPasswordPage() {
+export default async function ResetPasswordPage({ searchParams }: PageProps<"/reset-password">) {
+  const { token } = await searchParams;
   return (
-    <AuthWireframe
-      title="Đặt lại mật khẩu"
-      blocks={["Mật khẩu mới", "Xác nhận mật khẩu", "Nút Lưu mật khẩu"]}
-      links={[{ label: "Gửi lại liên kết", href: "/forgot-password" }]}
-    />
+    <>
+      <h1 className="mb-6 text-2xl font-semibold tracking-tight">{vi.auth.resetTitle}</h1>
+      <ResetPasswordForm token={typeof token === "string" ? token : ""} />
+    </>
   );
 }

@@ -25,6 +25,11 @@ export function FormField({ label, hint, error, children }: FormFieldProps) {
   );
 }
 
+/** Thông báo thành công hoặc hướng dẫn bước tiếp theo. */
+export function FormNotice({ children }: { children: React.ReactNode }) {
+  return <p role="status" className="rounded-lg bg-accent-soft px-3 py-2 text-sm text-accent-text">{children}</p>;
+}
+
 /** Lỗi chung của cả form. */
 export function FormAlert({ children }: { children?: React.ReactNode }) {
   return children ? (

@@ -1,3 +1,6 @@
 finora:
   proxy:
     shared-secret: test-only-proxy-secret-0123456789abcdef
+  base-url: https://finora.test/
+  mail:
+    from: no-reply@finora.test

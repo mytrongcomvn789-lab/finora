@@ -4,6 +4,14 @@ spring:
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
 
+server:
+  # Lấy IP kết nối và https từ reverse proxy trên VPS (Tomcat chỉ tin proxy ở địa chỉ nội bộ)
+  forward-headers-strategy: native
+
+finora:
+  cookies:
+    secure: true
+
 logging:
   structured:
     format:

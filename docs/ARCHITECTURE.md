@@ -222,16 +222,16 @@ async rewrites() {
 ### 5.2. Session
 
 - Spring Session JDBC, bảng `spring_session` tạo bằng Flyway.
-- Cookie `FINORA_SESSION`: `HttpOnly`, `SameSite=Lax`, `Secure` ở production, `Path=/`.
+- Cookie `FINORA_SESSION`: `HttpOnly`, `SameSite=Lax`, `Secure` ở production (`finora.cookies.secure`), `Path=/`, không có `Max-Age` nên mất khi đóng trình duyệt. Khai báo bằng bean `CookieSerializer` trong `SessionConfig`.
 - Hết hạn khi không hoạt động 7 ngày, không có "ghi nhớ đăng nhập".
-- Đăng nhập: `SessionAuthenticationStrategy` đổi session id. Principal name = `userId` dạng chuỗi để `FindByIndexNameSessionRepository` tìm session theo người dùng.
+- Đăng nhập (`SessionLogin`, dùng chung cho đăng nhập và đăng ký): `SessionAuthenticationStrategy` đổi session id và cấp CSRF token mới. Principal name = `userId` dạng chuỗi để `FindByIndexNameSessionRepository` tìm session theo người dùng.
 - Đổi mật khẩu: xoá mọi session của người dùng trừ session hiện tại. Đặt lại mật khẩu: xoá tất cả.
 - Đăng xuất: invalidate session, xoá cookie.
 
 ### 5.3. CSRF
 
 - `CookieCsrfTokenRepository.withHttpOnlyFalse()` (cookie `XSRF-TOKEN`), handler `CsrfTokenRequestAttributeHandler` (không dùng BREACH masking vì token đọc từ cookie).
-- Một filter nạp token deferred ở mọi request để cookie luôn được đặt; `GET /auth/csrf` bảo đảm có cookie trước request ghi đầu tiên.
+- Handler đặt `csrfRequestAttributeName = null` để token được đọc ở mọi request, nhờ đó cookie luôn được đặt mà không cần filter riêng; `GET /auth/csrf` bảo đảm có cookie trước request ghi đầu tiên.
 - `api-client.ts` đọc cookie và gửi `X-XSRF-TOKEN` cho mọi method ghi. Nhận `403 CSRF_INVALID` thì gọi `/auth/csrf` rồi thử lại **một lần**.
 
 ### 5.4. Luồng

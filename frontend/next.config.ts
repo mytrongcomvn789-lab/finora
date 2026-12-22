@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
   async rewrites() {
     const backendUrl = process.env.BACKEND_URL;
     if (!backendUrl) throw new Error("Thiếu BACKEND_URL (local: tạo .env ở gốc repo từ .env.example)");
+    if (!process.env.PROXY_SHARED_SECRET) throw new Error("Thiếu PROXY_SHARED_SECRET (phải trùng với backend)");
     return [{ source: "/api/:path*", destination: `${backendUrl}/api/:path*` }];
   },
 };

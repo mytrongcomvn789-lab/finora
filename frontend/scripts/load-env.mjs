@@ -11,5 +11,8 @@ export function loadRootEnv() {
     process.loadEnvFile(file);
     process.env.BACKEND_URL ??= `http://localhost:${process.env.BACKEND_PORT ?? 8080}`;
   }
-  return { frontendPort: Number(process.env.FRONTEND_PORT ?? 3000) };
+  return {
+    frontendPort: Number(process.env.FRONTEND_PORT ?? 3000),
+    backendUrl: process.env.BACKEND_URL,
+  };
 }

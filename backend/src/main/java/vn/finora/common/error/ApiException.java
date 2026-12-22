@@ -24,6 +24,16 @@ public class ApiException extends RuntimeException {
         this.errors = List.copyOf(errors);
     }
 
+    /** Lỗi nghiệp vụ gắn với một trường của request. */
+    public static ApiException onField(ErrorCode code, String field, String message) {
+        return new ApiException(code, message, List.of(new FieldProblem(field, code.name(), message)));
+    }
+
+    /** {@code version} client gửi không còn là mới nhất. */
+    public static ApiException changedElsewhere() {
+        return new ApiException(ErrorCode.CONCURRENT_MODIFICATION, "Vui lòng tải lại trang rồi thử lại.");
+    }
+
     public ErrorCode code() {
         return code;
     }

@@ -1,7 +1,5 @@
 package vn.finora.transaction.service;
 
-import java.time.Instant;
-import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -49,8 +47,8 @@ class TransactionViews {
     private static TransactionResponse toResponse(Transaction t, Wallet wallet, Wallet toWallet, Category category) {
         return new TransactionResponse(t.getId(), t.getType(), toRef(wallet), toRef(toWallet), toRef(category), t.getAmount(),
                 t.getTitle(), displayTitle(t, category), t.getNote(), t.getTransactionDate(), t.isOpeningBalance(),
-                t.getRecurringTransactionId(), List.of(), toLocal(t.getCreatedAt()), toLocal(t.getUpdatedAt()),
-                toLocal(t.getDeletedAt()), t.getVersion());
+                t.getRecurringTransactionId(), List.of(), AppClock.toLocal(t.getCreatedAt()), AppClock.toLocal(t.getUpdatedAt()),
+                AppClock.toLocal(t.getDeletedAt()), t.getVersion());
     }
 
     private static String displayTitle(Transaction t, Category category) {
@@ -71,9 +69,5 @@ class TransactionViews {
     private static CategoryRef toRef(Category category) {
         return category == null ? null
                 : new CategoryRef(category.getId(), category.getName(), category.getIcon(), category.getColor(), category.getStatus());
-    }
-
-    static OffsetDateTime toLocal(Instant instant) {
-        return instant == null ? null : instant.atZone(AppClock.ZONE).toOffsetDateTime();
     }
 }

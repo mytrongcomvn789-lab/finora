@@ -1,6 +1,8 @@
 package vn.finora.common.time;
 
 import java.time.Clock;
+import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.TimeZone;
 import org.springframework.context.annotation.Bean;
@@ -21,6 +23,11 @@ public class AppClock {
      */
     public static void useAsJvmDefault() {
         TimeZone.setDefault(TimeZone.getTimeZone(ZONE));
+    }
+
+    /** Thời điểm trả cho client luôn theo giờ Việt Nam. */
+    public static OffsetDateTime toLocal(Instant instant) {
+        return instant == null ? null : instant.atZone(ZONE).toOffsetDateTime();
     }
 
     @Bean

@@ -1,9 +1,11 @@
 package vn.finora.transaction.service;
 
 import java.util.UUID;
+import java.util.function.Supplier;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 import vn.finora.common.error.ConstraintErrors;
+import vn.finora.transaction.dto.CreateAdjustmentRequest;
 import vn.finora.transaction.dto.TransactionInput;
 
 /**
@@ -22,8 +24,16 @@ public class TransactionCreator {
     }
 
     public CreatedTransaction create(Long userId, UUID clientRequestId, TransactionInput input) {
+        return replayIfDuplicate(userId, clientRequestId, () -> transactions.create(userId, clientRequestId, input));
+    }
+
+    public CreatedTransaction adjust(Long userId, Long walletId, CreateAdjustmentRequest request) {
+        return replayIfDuplicate(userId, request.clientRequestId(), () -> transactions.adjust(userId, walletId, request));
+    }
+
+    private CreatedTransaction replayIfDuplicate(Long userId, UUID clientRequestId, Supplier<CreatedTransaction> creation) {
         try {
-            return transactions.create(userId, clientRequestId, input);
+            return creation.get();
         } catch (DataIntegrityViolationException e) {
             if (!CLIENT_REQUEST_CONSTRAINT.equals(ConstraintErrors.constraintName(e).orElse(null))) {
                 throw e;

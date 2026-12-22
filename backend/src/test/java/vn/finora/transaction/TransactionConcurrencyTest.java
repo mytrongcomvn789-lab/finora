@@ -28,12 +28,17 @@ import vn.finora.support.IntegrationTest;
 import vn.finora.support.MoneyFixtures;
 import vn.finora.support.MutableClock;
 import vn.finora.support.TestClock;
+import vn.finora.transaction.dto.CreateAdjustmentRequest;
 import vn.finora.transaction.dto.TransactionInput;
 import vn.finora.transaction.entity.TransactionType;
 import vn.finora.transaction.service.CreatedTransaction;
 import vn.finora.transaction.service.TransactionCreator;
 import vn.finora.transaction.service.TransactionService;
 import vn.finora.user.service.UserService;
+import vn.finora.wallet.dto.UpdateWalletRequest;
+import vn.finora.wallet.dto.WalletResponse;
+import vn.finora.wallet.entity.WalletType;
+import vn.finora.wallet.service.WalletService;
 
 @IntegrationTest
 class TransactionConcurrencyTest {
@@ -43,6 +48,9 @@ class TransactionConcurrencyTest {
 
     @Autowired
     private TransactionCreator creator;
+
+    @Autowired
+    private WalletService wallets;
 
     @Autowired
     private UserService users;
@@ -157,6 +165,54 @@ class TransactionConcurrencyTest {
         assertThatThrownBy(() -> stale.get(10, TimeUnit.SECONDS)).cause()
                 .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.code()).isEqualTo(ErrorCode.CONCURRENT_MODIFICATION));
         assertThat(money.balance(wallet)).isEqualTo(-2000);
+    }
+
+    /** Mỗi lần sửa ví đọc rồi ghi lại cả dòng ví, trong lúc các giao dịch cộng trừ số dư của nó. */
+    @Test
+    void editingAWalletDoesNotOverwriteItsBalance() throws Exception {
+        long wallet = money.wallet(user, "BANK", 0);
+        List<Callable<Object>> tasks = new ArrayList<>();
+        for (int i = 0; i < 40; i++) {
+            String name = "Ví " + i;
+            long opening = i % 8 == 0 ? 1000 + i : 0;
+            tasks.add(i % 2 == 1 ? () -> creator.create(user, UUID.randomUUID(), expense(wallet, 1000)) : () -> {
+                try {
+                    long version = wallets.get(user, wallet).version();
+                    return wallets.update(user, wallet, new UpdateWalletRequest(version, name, WalletType.BANK, null, BigDecimal.valueOf(opening)));
+                } catch (ApiException e) {
+                    assertThat(e.code()).isEqualTo(ErrorCode.CONCURRENT_MODIFICATION);
+                    return e;
+                }
+            });
+        }
+        assertThat(runAll(tasks)).filteredOn(WalletResponse.class::isInstance).isNotEmpty();
+        long opening = wallets.get(user, wallet).initialBalance().longValueExact();
+        assertThat(money.balance(wallet)).isEqualTo(opening - 20_000);
+    }
+
+    @Test
+    void simultaneousResendsOfAnAdjustmentReturnTheSameOne() throws Exception {
+        long wallet = money.wallet(user, "BANK", 0);
+        CreateAdjustmentRequest request = new CreateAdjustmentRequest(UUID.randomUUID(), new BigDecimal("70000.00"), null, null);
+        List<CreatedTransaction> results = runAll(Collections.nCopies(8, () -> creator.adjust(user, wallet, request)));
+        assertThat(results).extracting(result -> result.transaction().id()).containsOnly(results.getFirst().transaction().id());
+        assertThat(results).filteredOn(result -> !result.replayed()).hasSize(1);
+        assertThat(money.balance(wallet)).isEqualTo(70_000);
+    }
+
+    /** Giao dịch lưu xong trong lúc lệnh xoá ví chờ khoá thì ví không còn xoá được. */
+    @Test
+    void walletIsNotDeletedWhenATransactionArrivesFirst() throws Exception {
+        long wallet = money.wallet(user, "BANK", 0);
+        Future<?> deletion = inTransaction.execute(status -> {
+            transactions.create(user, UUID.randomUUID(), expense(wallet, 1000));
+            Future<?> waiting = pool.submit(() -> wallets.delete(user, wallet));
+            awaitBlockedOn("for update");
+            return waiting;
+        });
+        assertThatThrownBy(() -> deletion.get(10, TimeUnit.SECONDS)).cause()
+                .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.code()).isEqualTo(ErrorCode.WALLET_HAS_TRANSACTIONS));
+        assertThat(money.balance(wallet)).isEqualTo(-1000);
     }
 
     /** Chờ tới khi có một câu lệnh như vậy đang bị khoá chặn. */

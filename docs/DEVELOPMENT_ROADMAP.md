@@ -53,7 +53,7 @@ GĐ4 và GĐ5 làm song song được sau GĐ3. Phần "service tính toán chun
 
 **Mục tiêu**: tài liệu thiết kế được duyệt; khung frontend/backend chạy được; chứng minh rewrite `/api` + cookie session + CSRF hoạt động qua Vercel (A28, A41).
 
-Đã xong: PRD, `CLAUDE.md`, `.claude/rules/`, 5 tài liệu thiết kế (prompt 01), G1-1 (duyệt ngày 22/12/2026, PRD A30–A39), G1-2 đến G1-12 (22/12/2026). Giai đoạn 1 hoàn thành. Giai đoạn 2: G2-1 đến G2-10 (22/12/2026), trừ ảnh đại diện của G2-6. Trang giới thiệu G2-11 làm sau. Giai đoạn 3: G3-2 đến G3-5 (22/12/2026).
+Đã xong: PRD, `CLAUDE.md`, `.claude/rules/`, 5 tài liệu thiết kế (prompt 01), G1-1 (duyệt ngày 22/12/2026, PRD A30–A39), G1-2 đến G1-12 (22/12/2026). Giai đoạn 1 hoàn thành. Giai đoạn 2: G2-1 đến G2-10 (22/12/2026), trừ ảnh đại diện của G2-6. Trang giới thiệu G2-11 làm sau. Giai đoạn 3: G3-1 đến G3-7 (22/12/2026).
 
 | Mã | Việc | Phía | Cần trước | |
 |---|---|---|---|---|
@@ -116,13 +116,13 @@ GĐ4 và GĐ5 làm song song được sau GĐ3. Phần "service tính toán chun
 
 | Mã | Việc | Phía | Cần trước | |
 |---|---|---|---|---|
-| G3-1 | API danh mục: CRUD, lưu trữ/khôi phục, quy tắc "Khác", đổi loại, trùng tên | BE | GĐ2 | ∥ |
+| G3-1 | (Đã xong) API danh mục: CRUD, lưu trữ/khôi phục, quy tắc "Khác", đổi loại, trùng tên | BE | GĐ2 | ∥ |
 | G3-2 | (Đã xong) `V4__transactions_and_ledger.sql`; entity `Transaction` (`@SQLRestriction`), `LedgerEntry` | BE | GĐ2 | ⛓ |
 | G3-3 | (Đã xong) `LedgerService`: sinh bút toán, khoá ví theo id, cập nhật số dư bằng delta, kiểm tra ví `SAVINGS` không âm; `TransactionLifecycleHook` (chưa có cài đặt) | BE | G3-2 | ⛓ |
 | G3-4 | (Đã xong) `TransactionService` tạo + chống gửi lặp (kể cả đồng thời); `POST /transactions`, `GET /transactions/{id}` | BE | G3-3 | ⛓ |
 | G3-5 | (Đã xong) Sửa giao dịch (đổi loại/ví/số tiền, `version`), xoá mềm, hoàn tác | BE | G3-4 | ⛓ |
-| G3-6 | `GET /transactions` với lọc, tìm kiếm, sắp xếp whitelist, phân trang | BE | G3-4 | ∥ |
-| G3-7 | API ví: CRUD, số dư đầu kỳ qua `ADJUSTMENT`, điều chỉnh số dư, lưu trữ/khôi phục, quy tắc xoá ví (A8, A26), đổi loại ví | BE | G3-5 | ⛓ |
+| G3-6 | (Đã xong) `GET /transactions` với lọc, tìm kiếm, sắp xếp whitelist, phân trang | BE | G3-4 | ∥ |
+| G3-7 | (Đã xong) API ví: CRUD, số dư đầu kỳ qua `ADJUSTMENT`, điều chỉnh số dư, lưu trữ/khôi phục, quy tắc xoá ví (A8, A26), đổi loại ví | BE | G3-5 | ⛓ |
 | G3-8 | `PurgeDeletedTransactionsJob`, `ReconciliationJob` | BE | G3-5 | ∥ |
 | G3-9 | Trang Danh mục (bộ chọn icon, màu) | FE | G3-1 | ∥ |
 | G3-10 | Trang Danh sách ví, Chi tiết ví (chưa có biểu đồ biến động), dialog tạo/sửa, điều chỉnh số dư, xoá bị chặn | FE | G3-7 | ∥ |
@@ -164,10 +164,10 @@ GĐ4 và GĐ5 làm song song được sau GĐ3. Phần "service tính toán chun
 
 | Mã | Việc | Phía | Cần trước | |
 |---|---|---|---|---|
-| G5-1 | `V5__budgets.sql`; CRUD ngân sách, unique một phần, kiểm tra danh mục `EXPENSE` | BE | GĐ3 | ∥ |
+| G5-1 | `V5__budgets.sql`; CRUD ngân sách, unique một phần, kiểm tra danh mục `EXPENSE`; cài đặt `CategoryUsage` | BE | GĐ3 | ∥ |
 | G5-2 | Tính kỳ hiện tại và lịch sử kỳ, mức dùng gộp không N+1, `level` theo ngưỡng | BE | G5-1, G4-1 | ⛓ |
 | G5-3 | Thêm phần ngân sách vào `/reports/overview` | BE | G5-2 | ∥ |
-| G5-4 | `V6__savings.sql`; CRUD mục tiêu (tạo ví mới hoặc chọn ví có sẵn), huỷ, đánh dấu hoàn thành | BE | GĐ3 | ∥ |
+| G5-4 | `V6__savings.sql`; CRUD mục tiêu (tạo ví mới hoặc chọn ví có sẵn), huỷ, đánh dấu hoàn thành; chặn xoá và đổi loại ví đang gắn mục tiêu, trả `linkedGoalId` | BE | GĐ3 | ∥ |
 | G5-5 | `GoalContributionHook`: đồng bộ `goal_contributions` khi tạo/sửa/xoá/hoàn tác `TRANSFER`; chuyển trạng thái mục tiêu | BE | G5-4 | ⛓ |
 | G5-6 | `POST .../contributions`, `POST .../withdrawals`, `GET .../contributions` | BE | G5-5 | ⛓ |
 | G5-7 | Trang Ngân sách và chi tiết ngân sách | FE | G5-2 | ∥ |
@@ -191,7 +191,7 @@ Thông báo ngân sách và mục tiêu được nối ở GĐ6 (G6-7); ở GĐ5
 | Mã | Việc | Phía | Cần trước | |
 |---|---|---|---|---|
 | G6-1 | `V7__recurring.sql`; `RecurrenceCalculator` (thuần) + unit test ngày 29–31, năm nhuận | BE | GĐ5 | ⛓ |
-| G6-2 | CRUD quy tắc, pause/resume, `skip-next`, tính lại `next_run_date` khi sửa | BE | G6-1 | ⛓ |
+| G6-2 | CRUD quy tắc, pause/resume, `skip-next`, tính lại `next_run_date` khi sửa; chặn xoá ví và danh mục đang được quy tắc dùng | BE | G6-1 | ⛓ |
 | G6-3 | `RecurringScheduler` + `RecurringOccurrenceProcessor`: `SKIP LOCKED`, mỗi kỳ một transaction, `AUTO`/`CONFIRM`, `FAILED`, bù kỳ lỡ | BE | G6-2 | ⛓ |
 | G6-4 | Hết hạn kỳ chờ, `confirm`, `skip` theo kỳ, lịch sử thực hiện | BE | G6-3 | ⛓ |
 | G6-5 | Bộ test integration định kỳ với `MutableClock` (A29) | BE | G6-4 | ⛓ |

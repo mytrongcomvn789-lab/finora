@@ -3,6 +3,7 @@ package vn.finora.user.service;
 import java.time.Clock;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import vn.finora.category.service.DefaultCategories;
 import vn.finora.common.error.ApiException;
@@ -46,6 +47,12 @@ public class UserService {
         User user = users.lockById(userId).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
         user.rename(fullName);
         return user;
+    }
+
+    /** Bỏ ví mặc định nếu đang là ví này. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void clearDefaultWallet(Long userId, Long walletId) {
+        preferences.clearDefaultWallet(userId, walletId);
     }
 
     /**

@@ -85,6 +85,18 @@ public class Transaction {
         this.clientRequestId = clientRequestId;
     }
 
+    /** Số dư đầu kỳ của ví, chỉ sửa được qua ví. */
+    public static Transaction openingBalance(Long userId, Long walletId, BigDecimal amount, LocalDate date) {
+        Transaction transaction = new Transaction(userId, null);
+        transaction.setDetails(TransactionType.ADJUSTMENT, walletId, null, null, amount, "Số dư đầu kỳ", null, date);
+        transaction.openingBalance = true;
+        return transaction;
+    }
+
+    public void setAmount(BigDecimal amount) {
+        this.amount = amount;
+    }
+
     public void setDetails(TransactionType type, Long walletId, Long toWalletId, Long categoryId, BigDecimal amount,
             String title, String note, LocalDate transactionDate) {
         this.type = type;

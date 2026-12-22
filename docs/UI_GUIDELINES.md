@@ -335,7 +335,9 @@ Toàn bộ định dạng nằm trong `lib/money.ts` và `lib/date.ts`, đọc t
 | `Pagination` | `components/common/` | Dùng `PageResponse` |
 | `FormField` | `components/common/` | Bọc nhãn + ô + lỗi cho React Hook Form |
 
-Danh sách icon cho phép chọn ở danh mục (khoảng 40 icon lucide) nằm trong `components/categories/icon-options.ts` và phải gồm các icon của danh mục mặc định (`DATABASE.md` §8). Backend kiểm tra cùng danh sách.
+Danh sách icon cho phép chọn ở danh mục (khoảng 40 icon lucide) nằm trong `components/categories/icon-options.ts` và phải gồm các icon của danh mục mặc định (`DATABASE.md` §8). Backend kiểm tra cùng danh sách (`CategoryIcons.java`):
+
+`utensils`, `coffee`, `beer`, `shopping-cart`, `shopping-bag`, `shirt`, `car`, `bus`, `bike`, `fuel`, `plane`, `house`, `bed`, `lamp`, `receipt`, `zap`, `droplets`, `wifi`, `smartphone`, `tv`, `gamepad-2`, `clapperboard`, `music`, `book-open`, `graduation-cap`, `baby`, `paw-print`, `heart-pulse`, `pill`, `dumbbell`, `sparkles`, `scissors`, `gift`, `heart-handshake`, `wallet`, `banknote`, `piggy-bank`, `landmark`, `trending-up`, `briefcase`, `laptop`, `store`, `wrench`, `circle-ellipsis`.
 
 ---
 

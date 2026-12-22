@@ -30,10 +30,10 @@ final class TransactionRules {
             throw new ApiException(ErrorCode.VALIDATION_FAILED, "Vui lòng kiểm tra lại dữ liệu đã nhập.", problems);
         }
         if (input.walletId().equals(input.toWalletId())) {
-            throw fieldError(ErrorCode.TRANSFER_SAME_WALLET, "toWalletId", "Ví đích phải khác ví nguồn");
+            throw ApiException.onField(ErrorCode.TRANSFER_SAME_WALLET, "toWalletId", "Ví đích phải khác ví nguồn");
         }
         if (input.transactionDate().isAfter(today)) {
-            throw fieldError(ErrorCode.TRANSACTION_DATE_IN_FUTURE, "transactionDate", ErrorCode.TRANSACTION_DATE_IN_FUTURE.title());
+            throw ApiException.onField(ErrorCode.TRANSACTION_DATE_IN_FUTURE, "transactionDate", ErrorCode.TRANSACTION_DATE_IN_FUTURE.title());
         }
     }
 
@@ -43,9 +43,5 @@ final class TransactionRules {
         } else if (!required && value != null) {
             problems.add(new FieldProblem(field, "NOT_APPLICABLE", "Không dùng cho loại giao dịch này"));
         }
-    }
-
-    static ApiException fieldError(ErrorCode code, String field, String message) {
-        return new ApiException(code, message, List.of(new FieldProblem(field, code.name(), message)));
     }
 }

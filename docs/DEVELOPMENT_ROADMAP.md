@@ -53,7 +53,7 @@ GĐ4 và GĐ5 làm song song được sau GĐ3. Phần "service tính toán chun
 
 **Mục tiêu**: tài liệu thiết kế được duyệt; khung frontend/backend chạy được; chứng minh rewrite `/api` + cookie session + CSRF hoạt động qua Vercel (A28, A41).
 
-Đã xong: PRD, `CLAUDE.md`, `.claude/rules/`, 5 tài liệu thiết kế (prompt 01), G1-1 (duyệt ngày 22/12/2026, PRD A30–A39), G1-2 đến G1-12 (22/12/2026). Giai đoạn 1 hoàn thành. Giai đoạn 2: G2-1 đến G2-5 và G2-8 (22/12/2026).
+Đã xong: PRD, `CLAUDE.md`, `.claude/rules/`, 5 tài liệu thiết kế (prompt 01), G1-1 (duyệt ngày 22/12/2026, PRD A30–A39), G1-2 đến G1-12 (22/12/2026). Giai đoạn 1 hoàn thành. Giai đoạn 2: G2-1 đến G2-10 (22/12/2026), trừ ảnh đại diện của G2-6.
 
 | Mã | Việc | Phía | Cần trước | |
 |---|---|---|---|---|
@@ -95,11 +95,11 @@ GĐ4 và GĐ5 làm song song được sau GĐ3. Phần "service tính toán chun
 | G2-3 | (Đã xong) Đăng ký, đăng nhập, đăng xuất, `/auth/me`; tạo preferences + 17 danh mục trong một transaction; `@AuthenticatedUserId`; xoá đăng nhập giả: package `vn.finora.spike`, dòng `/spike/login` trong `SecurityConfig`, trang `/spike`, `session-spike.spec.ts`, profile `spike` trong `IntegrationTest` và `playwright.config.ts` | BE | G2-2 | ⛓ |
 | G2-4 | (Đã xong) Rate limit (Bucket4j) cho login/register/forgot/reset, IP client theo khoá proxy (`ARCHITECTURE.md` §5.1) | BE | G2-3 | ∥ |
 | G2-5 | (Đã xong; thông báo `ACCOUNT_PASSWORD_RESET` thêm ở G6-6) Quên/đặt lại mật khẩu: token hash, hạn 30 phút, email SMTP sau commit (mẫu Thymeleaf), huỷ toàn bộ session | BE | G2-3 | ∥ |
-| G2-6 | Hồ sơ: `PUT /users/me`, đổi mật khẩu (huỷ session khác), avatar lên R2 (kiểm tra magic bytes, URL presigned) | BE | G2-3 | ∥ |
-| G2-7 | `GET/PUT /settings` | BE | G2-3 | ∥ |
+| G2-6 | (Đã xong trừ avatar, chờ có tài khoản R2; thông báo `ACCOUNT_PASSWORD_CHANGED` thêm ở G6-6) Hồ sơ: `PUT /users/me`, đổi mật khẩu (huỷ session khác), avatar lên R2 (kiểm tra magic bytes, URL presigned) | BE | G2-3 | ∥ |
+| G2-7 | (Đã xong) `GET/PUT /settings` | BE | G2-3 | ∥ |
 | G2-8 | (Đã xong) Trang đăng nhập, đăng ký, quên/đặt lại mật khẩu; `proxy.ts` bảo vệ route `(app)`; xử lý `401` toàn cục | FE | G2-3 (hợp đồng API đủ để bắt đầu sớm với mock) | ∥ |
-| G2-9 | (Đã có tên, email và nút đăng xuất) `AppShell` đầy đủ (sidebar, topbar, bottom nav, menu người dùng), `ThemeProvider` đồng bộ `settings.theme` | FE | G1-10, G2-7 | ∥ |
-| G2-10 | Trang Hồ sơ và Cài đặt (giao diện, định dạng, thông báo; ví mặc định để trống tới GĐ3) | FE | G2-6, G2-7, G2-9 | ∥ |
+| G2-9 | (Đã xong) `AppShell` đầy đủ (sidebar, topbar, bottom nav, menu người dùng), `ThemeProvider` đồng bộ `settings.theme` | FE | G1-10, G2-7 | ∥ |
+| G2-10 | (Đã xong; nút đổi ảnh thêm cùng avatar, chọn ví mặc định thêm ở GĐ3) Trang Hồ sơ và Cài đặt (giao diện, định dạng, thông báo) | FE | G2-6, G2-7, G2-9 | ∥ |
 | G2-11 | Trang giới thiệu | FE | G1-6 | ∥ |
 
 **Phụ thuộc**: GĐ1 (đặc biệt G1-9).
@@ -195,7 +195,7 @@ Thông báo ngân sách và mục tiêu được nối ở GĐ6 (G6-7); ở GĐ5
 | G6-3 | `RecurringScheduler` + `RecurringOccurrenceProcessor`: `SKIP LOCKED`, mỗi kỳ một transaction, `AUTO`/`CONFIRM`, `FAILED`, bù kỳ lỡ | BE | G6-2 | ⛓ |
 | G6-4 | Hết hạn kỳ chờ, `confirm`, `skip` theo kỳ, lịch sử thực hiện | BE | G6-3 | ⛓ |
 | G6-5 | Bộ test integration định kỳ với `MutableClock` (A29) | BE | G6-4 | ⛓ |
-| G6-6 | `V8__notifications.sql`; `NotificationService` (dedup, tuỳ chọn nhóm); API thông báo; phát thông báo khi đặt lại mật khẩu (G2-5) | BE | GĐ5 | ∥ |
+| G6-6 | `V8__notifications.sql`; `NotificationService` (dedup, tuỳ chọn nhóm); API thông báo; phát thông báo khi đặt lại (G2-5) và đổi mật khẩu (G2-6) | BE | GĐ5 | ∥ |
 | G6-7 | Listener `AFTER_COMMIT`: ngân sách (ngưỡng, kỳ hiện tại), mục tiêu hoàn thành, định kỳ (chờ, hết hạn, lỗi, sắp tới), tài khoản | BE | G6-6, G6-4 | ⛓ |
 | G6-8 | Báo cáo: `income-expense`, `category`, `cash-flow`, `wallet` | BE | G4-1 | ∥ |
 | G6-9 | Xuất Excel (POI) | BE | G6-8 | ∥ |

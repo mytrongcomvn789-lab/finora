@@ -51,6 +51,10 @@ public class User {
         this.passwordChangedAt = passwordChangedAt;
     }
 
+    public void rename(String newFullName) {
+        fullName = newFullName;
+    }
+
     public void changePassword(String newPasswordHash, Instant changedAt) {
         passwordHash = newPasswordHash;
         passwordChangedAt = changedAt;

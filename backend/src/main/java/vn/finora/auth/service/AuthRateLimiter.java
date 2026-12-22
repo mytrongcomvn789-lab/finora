@@ -34,7 +34,8 @@ public class AuthRateLimiter {
         REGISTER_BY_IP(5, Duration.ofHours(1)),
         FORGOT_BY_IP(10, Duration.ofHours(1)),
         FORGOT_BY_EMAIL(3, Duration.ofHours(1)),
-        RESET_BY_IP(10, Duration.ofHours(1));
+        RESET_BY_IP(10, Duration.ofHours(1)),
+        CHANGE_PASSWORD_BY_USER(10, Duration.ofHours(1));
 
         private final long attempts;
         private final Duration period;
@@ -80,6 +81,11 @@ public class AuthRateLimiter {
 
     public void checkResetPassword(String clientIp) {
         consume(Rule.RESET_BY_IP, network(clientIp), clientIp);
+    }
+
+    /** Người mượn được máy đang đăng nhập không dò được mật khẩu hiện tại. */
+    public void checkChangePassword(String clientIp, long userId) {
+        consume(Rule.CHANGE_PASSWORD_BY_USER, Long.toString(userId), clientIp);
     }
 
     private void consume(Rule rule, String subject, String clientIp) {

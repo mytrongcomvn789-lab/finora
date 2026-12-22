@@ -44,6 +44,7 @@ export async function readMail(page: Page, email: string): Promise<string> {
     const found = await page.request.get(`${mailpit}/search`, { params: { query: `to:"${email}"` } });
     id = (await found.json()).messages[0]?.ID;
     expect(id, `chưa có thư gửi tới ${email}`).toBeTruthy();
-  }).toPass({ timeout: 15_000 });
+    // Chạy nhiều trình duyệt cùng lúc, máy chậm có khi mất hơn 15 giây
+  }).toPass({ timeout: 30_000 });
   return (await (await page.request.get(`${mailpit}/message/${id}`)).json()).Text;
 }

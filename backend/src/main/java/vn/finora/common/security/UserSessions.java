@@ -23,4 +23,9 @@ public class UserSessions {
         // SessionLogin dùng id người dùng làm principal name
         jdbc.update("DELETE FROM spring_session WHERE principal_name = ?", Long.toString(userId));
     }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void deleteAllExcept(long userId, String sessionId) {
+        jdbc.update("DELETE FROM spring_session WHERE principal_name = ? AND session_id <> ?", Long.toString(userId), sessionId);
+    }
 }

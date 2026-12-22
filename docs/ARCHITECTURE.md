@@ -134,8 +134,8 @@ backend/
     │   │   │   └── event/         # các domain event dùng chung
     │   │   ├── config/            # SecurityConfig, SessionConfig, JacksonConfig, SchedulingConfig,
     │   │   │                      # R2Config, MailConfig, RateLimitConfig, OpenApiConfig
-    │   │   ├── auth/              # đăng ký, đăng nhập, quên/đặt lại mật khẩu, rate limit
-    │   │   ├── user/              # hồ sơ, đổi mật khẩu, ảnh đại diện
+    │   │   ├── auth/              # đăng ký, đăng nhập, đổi/quên/đặt lại mật khẩu, rate limit
+    │   │   ├── user/              # hồ sơ, ảnh đại diện
     │   │   ├── settings/          # user_preferences
     │   │   ├── wallet/
     │   │   ├── category/          # gồm DefaultCategories
@@ -172,6 +172,8 @@ flowchart TD
     auth --> category
     auth --> infra
     user --> infra
+    settings --> user
+    settings --> wallet
     wallet --> ledger
     transaction --> ledger
     transaction --> wallet

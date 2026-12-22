@@ -2,7 +2,9 @@ import { SCREENS } from "../../src/components/wireframe/screens";
 import { expect, signUp, test } from "./support";
 
 const AUTH = { "/login": "Đăng nhập", "/register": "Tạo tài khoản", "/forgot-password": "Quên mật khẩu", "/reset-password": "Đặt lại mật khẩu" };
+const DONE = { "/profile": "Hồ sơ", "/settings": "Cài đặt" };
 const PAGES = [
+  ...Object.entries(DONE),
   ...Object.entries(SCREENS).map(([path, { title }]) => [`/${path.replace("[id]", "1")}`, title]),
   ...Object.entries(AUTH),
 ];

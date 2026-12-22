@@ -311,7 +311,9 @@ Toàn bộ định dạng nằm trong `lib/money.ts` và `lib/date.ts`, đọc t
 |---|---|---|
 | `AppShell`, `Sidebar`, `Topbar`, `BottomNav`, `MobileMenuSheet` | `components/layout/` | Khung ứng dụng §4.2 |
 | `PageHeader` | `components/layout/` | Tiêu đề, mô tả, khu hành động bên phải |
-| `ThemeProvider`, `ThemeToggle` | `components/common/` | `next-themes`, đồng bộ với `settings.theme` |
+| `ThemeProvider`, `ThemeToggle` | `components/common/` | `next-themes`. `ThemeSync` áp dụng `settings.theme` trong app; `ThemeToggle` ở trang công khai chỉ đổi trên trình duyệt đó |
+| `SegmentedControl`, `Avatar`, `Toaster` | `components/common/` | Nhóm nút chọn một; chữ cái đầu tên (ảnh khi có R2); toast §5.6 |
+| `UserMenu` | `components/layout/` | Menu tài khoản cuối sidebar §4.2 |
 | `Money` | `components/common/` | Hiển thị tiền: dấu, màu, icon, rút gọn tuỳ chọn, `tabular-nums` |
 | `MoneyInput` | `components/common/` | §5.2 |
 | `DateLabel`, `DatePicker`, `DateRangeFilter` | `components/common/` | §5.2, §8 |

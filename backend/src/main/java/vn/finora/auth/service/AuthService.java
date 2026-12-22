@@ -6,6 +6,7 @@ import java.util.UUID;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import vn.finora.auth.dto.ChangePasswordRequest;
 import vn.finora.auth.dto.LoginRequest;
 import vn.finora.auth.dto.RegisterRequest;
 import vn.finora.common.error.ApiException;
@@ -51,10 +52,26 @@ public class AuthService {
     /** Email không tồn tại vẫn chạy BCrypt, để thời gian phản hồi không cho biết email đã đăng ký hay chưa. */
     public User authenticate(LoginRequest request) {
         Optional<User> user = users.findByEmail(request.email());
-        boolean matches = passwordEncoder.matches(request.password(), user.map(User::getPasswordHash).orElse(unknownUserHash));
-        // BCrypt bỏ qua phần sau byte thứ 72, nên mật khẩu đúng kèm ký tự thừa vẫn khớp nếu không chặn ở đây
-        boolean valid = matches && NewPassword.Validator.fitsBcrypt(request.password());
+        boolean valid = matches(request.password(), user.map(User::getPasswordHash).orElse(unknownUserHash));
         return user.filter(found -> valid).orElseThrow(() -> new ApiException(ErrorCode.INVALID_CREDENTIALS));
+    }
+
+    public void changePassword(Long userId, String currentSessionId, ChangePasswordRequest request) {
+        requireConfirmed(request.newPassword(), request.confirmPassword());
+        if (request.newPassword().equals(request.currentPassword())) {
+            throw new ApiException(ErrorCode.VALIDATION_FAILED, "Vui lòng kiểm tra lại dữ liệu đã nhập.", List.of(
+                    new FieldProblem("newPassword", "PASSWORD_UNCHANGED", "Mật khẩu mới phải khác mật khẩu hiện tại")));
+        }
+        String currentHash = currentUser(userId).getPasswordHash();
+        if (!matches(request.currentPassword(), currentHash)
+                || !userService.changePassword(userId, currentHash, passwordEncoder.encode(request.newPassword()), currentSessionId)) {
+            throw new ApiException(ErrorCode.CURRENT_PASSWORD_INCORRECT);
+        }
+    }
+
+    /** BCrypt bỏ qua phần sau byte thứ 72, nên mật khẩu đúng kèm ký tự thừa vẫn khớp nếu không chặn thêm độ dài. */
+    private boolean matches(String password, String hash) {
+        return passwordEncoder.matches(password, hash) && NewPassword.Validator.fitsBcrypt(password);
     }
 
     public User currentUser(Long userId) {

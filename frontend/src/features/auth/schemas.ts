@@ -6,12 +6,13 @@ const text = vi.auth.validation;
 
 // Giống quy tắc của backend (API_SPECIFICATION.md §3.2); backend vẫn kiểm tra lại.
 const email = z.string().trim().min(1, text.emailRequired).max(254, text.emailInvalid).regex(/^[\x21-\x7E]+@[^@.\s]+(\.[^@.\s]+)+$/, text.emailInvalid);
-const newPassword = z
+export const fullName = z.string().trim().min(1, text.fullNameRequired).max(100, text.fullNameTooLong);
+export const newPassword = z
   .string()
   .refine((value) => [...value].length >= 8, text.passwordTooShort)
   .refine((value) => new TextEncoder().encode(value).length <= MAX_PASSWORD_BYTES, text.passwordTooLong);
-const confirmPassword = z.string().min(1, text.confirmRequired);
-const mismatch = {
+export const confirmPassword = z.string().min(1, text.confirmRequired);
+export const mismatch = {
   path: ["confirmPassword"],
   message: text.confirmMismatch,
   // Báo lỗi này cùng lúc với lỗi các ô khác
@@ -20,7 +21,7 @@ const mismatch = {
 
 export const registerSchema = z
   .object({
-    fullName: z.string().trim().min(1, text.fullNameRequired).max(100, text.fullNameTooLong),
+    fullName,
     email,
     password: newPassword,
     confirmPassword,

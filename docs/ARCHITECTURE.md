@@ -223,8 +223,8 @@ async rewrites() {
 ### 5.2. Session
 
 - Spring Session JDBC, bảng `spring_session` tạo bằng Flyway.
-- Cookie `FINORA_SESSION`: `HttpOnly`, `SameSite=Lax`, `Secure` ở production (`finora.cookies.secure`), `Path=/`, không có `Max-Age` nên mất khi đóng trình duyệt. Khai báo bằng bean `CookieSerializer` trong `SessionConfig`.
-- Hết hạn khi không hoạt động 7 ngày, không có "ghi nhớ đăng nhập".
+- Cookie `FINORA_SESSION`: `HttpOnly`, `SameSite=Lax`, `Secure` ở production (`finora.cookies.secure`), `Path=/`, `Max-Age` 400 ngày nên còn sau khi đóng trình duyệt. Cookie chỉ được gửi lúc đăng nhập nên hạn của nó không dùng để tính 7 ngày; server giữ hạn thật. Khai báo bằng bean `CookieSerializer` trong `SessionConfig`.
+- Hết hạn sau 7 ngày kể từ lần dùng cuối (`spring.session.timeout`), không có ô chọn "ghi nhớ đăng nhập".
 - Đăng nhập (`SessionLogin`, dùng chung cho đăng nhập và đăng ký): `SessionAuthenticationStrategy` đổi session id và cấp CSRF token mới. Principal name = `userId` dạng chuỗi để `FindByIndexNameSessionRepository` tìm session theo người dùng.
 - Đổi mật khẩu: xoá mọi session của người dùng trừ session hiện tại. Đặt lại mật khẩu: xoá tất cả.
 - Đăng xuất: invalidate session, xoá cookie.
@@ -643,7 +643,7 @@ Sau khi tạo worktree: chép `.env` từ thư mục chính, sửa 5 giá trị 
 ## 15. Điểm đã duyệt (22/12/2026)
 
 1. Package gốc `vn.finora`.
-2. Session hết hạn sau 7 ngày không hoạt động, không có "ghi nhớ đăng nhập".
+2. Session hết hạn sau 7 ngày không hoạt động, vẫn giữ khi đóng trình duyệt, không có ô chọn "ghi nhớ đăng nhập".
 3. Không gọi backend từ Server Component trong MVP.
 4. Reverse proxy (Caddy hoặc Nginx) trên VPS để có TLS.
 5. Lịch các job nền (03:00, 03:15, 03:30) và chạy bộ lập lịch ở phút thứ 5 mỗi giờ.

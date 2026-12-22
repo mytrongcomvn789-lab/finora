@@ -10,6 +10,8 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
@@ -47,8 +49,6 @@ public class SecurityConfig {
                                 API + "/auth/forgot-password", API + "/auth/reset-password").permitAll()
                         // Tài liệu API: chỉ tồn tại ở profile local
                         .requestMatchers(HttpMethod.GET, API + "/docs/**", API + "/swagger-ui/**").permitAll()
-                        // Đăng nhập giả: chỉ tồn tại ở profile spike, xoá cùng package vn.finora.spike
-                        .requestMatchers(HttpMethod.POST, API + "/spike/login").permitAll()
                         .anyRequest().authenticated())
                 .csrf(csrf -> csrf
                         .csrfTokenRepository(csrfTokens)
@@ -73,6 +73,11 @@ public class SecurityConfig {
         repository.setCookiePath("/");
         repository.setCookieCustomizer(cookie -> cookie.secure(secure).sameSite("Lax"));
         return repository;
+    }
+
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder(12);
     }
 
     @Bean

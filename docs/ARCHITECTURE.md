@@ -218,6 +218,7 @@ async rewrites() {
 - CORS: không cần vì trình duyệt chỉ thấy một origin. Backend **không** bật CORS (không có `Access-Control-Allow-Origin`), đó là cấu hình chặt nhất (PRD §16).
 - Backend vẫn truy cập được trực tiếp qua `api.<domain>`, nên không được tin bất kỳ header IP nào nếu thiếu khoá bí mật dưới đây.
 - IP thật cho rate limit (A37): Vercel thường không có dải IP ra cố định nên không thể tin theo IP proxy. `proxy.ts` chạy cho cả `/api/*`, **ghi đè** hai header trên request chuyển tiếp: `X-Finora-Client-IP` (IP client do Vercel cung cấp) và `X-Finora-Proxy-Secret` (`PROXY_SHARED_SECRET`). Backend so sánh khoá bằng phép so sánh thời gian hằng; đúng thì dùng `X-Finora-Client-IP`, sai hoặc thiếu thì bỏ qua header và dùng IP kết nối mà reverse proxy trên VPS nhìn thấy. Không log khoá này. Đây là rủi ro chính cần kiểm chứng ở spike giai đoạn 1 (A28), gồm cả việc header do `proxy.ts` đặt có đi qua rewrite tới backend không.
+- **Đã kiểm chứng trên Vercel ngày 22/12/2026 (G1-9)**, backend profile `prod` sau Cloudflare Tunnel: cookie giữ đủ `Secure`/`HttpOnly`/`SameSite=Lax` và gắn với domain frontend; thiếu hoặc sai CSRF trả `403`; backend nhận đúng IP người dùng; tự gửi `X-Finora-Client-IP`, `X-Real-IP`, `X-Forwarded-For`, `X-Vercel-Forwarded-For`, `Forwarded` đều không đổi được IP; đăng xuất xong dùng lại cookie cũ bị `401`. Chưa kiểm chứng: reverse proxy trên VPS (giai đoạn 8).
 
 ### 5.2. Session
 

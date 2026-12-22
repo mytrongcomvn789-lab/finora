@@ -5,7 +5,7 @@ import java.util.Optional;
 import org.hibernate.exception.ConstraintViolationException;
 
 /** Ánh xạ tên constraint trong database sang mã lỗi nghiệp vụ. Thêm constraint mới thì bổ sung ở đây. */
-final class ConstraintErrors {
+public final class ConstraintErrors {
 
     private static final Map<String, ErrorCode> BY_NAME = Map.of(
             "uq_users_email", ErrorCode.EMAIL_ALREADY_USED,
@@ -18,9 +18,14 @@ final class ConstraintErrors {
     }
 
     static Optional<ErrorCode> find(Throwable error) {
+        return constraintName(error).map(BY_NAME::get);
+    }
+
+    /** Tên constraint bị vi phạm, nếu lỗi do constraint. */
+    public static Optional<String> constraintName(Throwable error) {
         for (Throwable cause = error; cause != null; cause = cause.getCause()) {
             if (cause instanceof ConstraintViolationException violation && violation.getConstraintName() != null) {
-                return Optional.ofNullable(BY_NAME.get(violation.getConstraintName()));
+                return Optional.of(violation.getConstraintName());
             }
         }
         return Optional.empty();

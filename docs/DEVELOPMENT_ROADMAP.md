@@ -53,7 +53,7 @@ GĐ4 và GĐ5 làm song song được sau GĐ3. Phần "service tính toán chun
 
 **Mục tiêu**: tài liệu thiết kế được duyệt; khung frontend/backend chạy được; chứng minh rewrite `/api` + cookie session + CSRF hoạt động qua Vercel (A28, A41).
 
-Đã xong: PRD, `CLAUDE.md`, `.claude/rules/`, 5 tài liệu thiết kế (prompt 01), G1-1 (duyệt ngày 22/12/2026, PRD A30–A39), G1-2 đến G1-12 (22/12/2026). Giai đoạn 1 hoàn thành. Giai đoạn 2: G2-1 đến G2-10 (22/12/2026), trừ ảnh đại diện của G2-6.
+Đã xong: PRD, `CLAUDE.md`, `.claude/rules/`, 5 tài liệu thiết kế (prompt 01), G1-1 (duyệt ngày 22/12/2026, PRD A30–A39), G1-2 đến G1-12 (22/12/2026). Giai đoạn 1 hoàn thành. Giai đoạn 2: G2-1 đến G2-10 (22/12/2026), trừ ảnh đại diện của G2-6. Trang giới thiệu G2-11 làm sau. Giai đoạn 3: G3-2 đến G3-5 (22/12/2026).
 
 | Mã | Việc | Phía | Cần trước | |
 |---|---|---|---|---|
@@ -117,10 +117,10 @@ GĐ4 và GĐ5 làm song song được sau GĐ3. Phần "service tính toán chun
 | Mã | Việc | Phía | Cần trước | |
 |---|---|---|---|---|
 | G3-1 | API danh mục: CRUD, lưu trữ/khôi phục, quy tắc "Khác", đổi loại, trùng tên | BE | GĐ2 | ∥ |
-| G3-2 | `V4__transactions_and_ledger.sql`; entity `Transaction` (`@SQLRestriction`), `LedgerEntry` | BE | GĐ2 | ⛓ |
-| G3-3 | `LedgerService`: sinh bút toán, khoá ví theo id, cập nhật số dư bằng delta, kiểm tra ví `SAVINGS` không âm; `TransactionLifecycleHook` (chưa có cài đặt) | BE | G3-2 | ⛓ |
-| G3-4 | `TransactionService` tạo + chống gửi lặp (kể cả đồng thời); `POST /transactions`, `GET /transactions/{id}` | BE | G3-3 | ⛓ |
-| G3-5 | Sửa giao dịch (đổi loại/ví/số tiền, `version`), xoá mềm, hoàn tác | BE | G3-4 | ⛓ |
+| G3-2 | (Đã xong) `V4__transactions_and_ledger.sql`; entity `Transaction` (`@SQLRestriction`), `LedgerEntry` | BE | GĐ2 | ⛓ |
+| G3-3 | (Đã xong) `LedgerService`: sinh bút toán, khoá ví theo id, cập nhật số dư bằng delta, kiểm tra ví `SAVINGS` không âm; `TransactionLifecycleHook` (chưa có cài đặt) | BE | G3-2 | ⛓ |
+| G3-4 | (Đã xong) `TransactionService` tạo + chống gửi lặp (kể cả đồng thời); `POST /transactions`, `GET /transactions/{id}` | BE | G3-3 | ⛓ |
+| G3-5 | (Đã xong) Sửa giao dịch (đổi loại/ví/số tiền, `version`), xoá mềm, hoàn tác | BE | G3-4 | ⛓ |
 | G3-6 | `GET /transactions` với lọc, tìm kiếm, sắp xếp whitelist, phân trang | BE | G3-4 | ∥ |
 | G3-7 | API ví: CRUD, số dư đầu kỳ qua `ADJUSTMENT`, điều chỉnh số dư, lưu trữ/khôi phục, quy tắc xoá ví (A8, A26), đổi loại ví | BE | G3-5 | ⛓ |
 | G3-8 | `PurgeDeletedTransactionsJob`, `ReconciliationJob` | BE | G3-5 | ∥ |

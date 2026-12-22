@@ -295,21 +295,25 @@ Hàm sinh bút toán (thuần, dễ unit test):
 
 ```
 @Transactional (READ COMMITTED)
-1. Kiểm tra quyền sở hữu và quy tắc nghiệp vụ (ví/danh mục ACTIVE khi cần, loại danh mục, TRANSFER khác ví...)
+1. Kiểm tra quy tắc chỉ cần nội dung giao dịch (trường theo loại, TRANSFER khác ví, ngày không ở tương lai), và version khi sửa
 2. walletIds = các ví bị ảnh hưởng (bút toán cũ ∪ bút toán mới)
 3. LedgerService.lockWallets(userId, walletIds)   -- SELECT ... ORDER BY id FOR UPDATE
+   Sau khi khoá: tìm lại clientRequestId (tạo) hoặc đọc lại version từ database (sửa, xoá, hoàn tác);
+   kiểm tra ví thuộc người dùng và ACTIVE khi cần; đọc danh mục với FOR SHARE và kiểm tra loại, trạng thái
 4. Ghi transactions (insert/update/đặt deleted_at)
-5. LedgerService.replaceEntries(tx, oldEntries, newEntries):
+5. LedgerService.replaceEntries(...): bút toán cũ đọc từ sổ cái, bút toán mới do giao dịch sinh ra
+     kiểm tra ví SAVINGS không âm sau thay đổi  -- ném SAVINGS_BALANCE_NEGATIVE
      xoá bút toán cũ, cộng ngược vào current_balance
      tạo bút toán mới, cộng vào current_balance
-6. LedgerService.assertSavingsNotNegative(lockedWallets)  -- ném SAVINGS_BALANCE_NEGATIVE
-7. Gọi TransactionLifecycleHook (đồng bộ goal_contributions, cập nhật trạng thái mục tiêu)
-8. Publish domain event (TransactionChangedEvent, GoalCompletedEvent...) → xử lý AFTER_COMMIT
+6. Gọi TransactionLifecycleHook (đồng bộ goal_contributions, cập nhật trạng thái mục tiêu)
+7. Publish domain event (TransactionChangedEvent, GoalCompletedEvent..., thêm ở giai đoạn 5) → xử lý AFTER_COMMIT
 ```
 
-Số dư được cập nhật bằng `UPDATE wallets SET current_balance = current_balance + :delta WHERE id = :id` sau khi đã khoá, không đọc-sửa-ghi qua entity, để tránh ghi đè. Bước 6 kiểm tra trên giá trị sau cập nhật; ràng buộc `ck_wallets_savings_non_negative` là lớp chặn cuối.
+Số dư được cập nhật bằng `UPDATE wallets SET current_balance = current_balance + :delta WHERE id = :id` sau khi đã khoá, không đọc-sửa-ghi qua entity, để tránh ghi đè. Ví `SAVINGS` được kiểm tra **trước** câu `UPDATE`, trên số dư đã khoá cộng chênh lệch, để trả lỗi nghiệp vụ rõ ràng; ràng buộc `ck_wallets_savings_non_negative` là lớp chặn cuối.
 
-Entity `Wallet` map `current_balance` với `@Column(updatable = false)`. Nếu không, Hibernate mặc định ghi lại mọi cột khi lưu, nên một request đổi tên ví đọc số dư trước đó có thể ghi đè số dư vừa thay đổi (câu cộng delta không tăng `version` nên khoá lạc quan không phát hiện). Sau khi cộng delta, `LedgerService` nạp lại (`refresh`) các ví đang có trong persistence context để response trả số dư mới.
+Entity `Wallet` map `current_balance` với `@Column(updatable = false)`. Nếu không, Hibernate mặc định ghi lại mọi cột khi lưu, nên một request đổi tên ví đọc số dư trước đó có thể ghi đè số dư vừa thay đổi (câu cộng delta không tăng `version` nên khoá lạc quan không phát hiện). `LedgerService` cộng delta bằng SQL nên entity `Wallet` đã nạp trước đó còn giữ số dư cũ; service ví phải nạp lại (`refresh`) trước khi trả số dư mới.
+
+Đọc lại `version` sau khi khoá là bắt buộc, `@Version` một mình không đủ: nếu lần sửa đến sau gửi đúng dữ liệu cũ thì Hibernate không ghi gì, không phát hiện xung đột, và sổ cái bị ghi theo dữ liệu cũ.
 
 | Thao tác | Bút toán cũ | Bút toán mới | Thêm |
 |---|---|---|---|

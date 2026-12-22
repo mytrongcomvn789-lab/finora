@@ -67,6 +67,10 @@ public final class Browser {
         return send(HttpMethod.PUT, path, json);
     }
 
+    public ResultActions delete(String path) throws Exception {
+        return send(HttpMethod.DELETE, path, null);
+    }
+
     private ResultActions send(HttpMethod method, String path, String json) throws Exception {
         MockHttpServletRequestBuilder builder = request(method, path).remoteAddress(ip);
         if (!cookies.isEmpty()) {

@@ -75,4 +75,28 @@ public class Category {
         category.isDefault = true;
         return category;
     }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public CategoryType getType() {
+        return type;
+    }
+
+    public String getIcon() {
+        return icon;
+    }
+
+    public String getColor() {
+        return color;
+    }
+
+    public CategoryStatus getStatus() {
+        return status;
+    }
 }

@@ -32,6 +32,8 @@ Ngoài việc service luôn lọc theo `user_id` (xem `security.md`), database t
 
 Như vậy một giao dịch của người A không thể trỏ tới ví hay danh mục của người B, kể cả khi code có lỗi.
 
+Khoá ngoại tới `wallets`, `categories` để mặc định `NO ACTION`, không dùng `RESTRICT`: vẫn chặn xoá bản ghi đang được dùng, nhưng cho phép xoá cả người dùng bằng `CASCADE`. Để việc đó chạy được, mọi bảng con (kể cả `ledger_entries`) nối thẳng `user_id → users.id ON DELETE CASCADE`.
+
 ### 1.2. Khớp loại danh mục với loại giao dịch
 
 `categories` có thêm `UNIQUE (user_id, id, type)`. `transactions` và `recurring_transactions` tham chiếu `(user_id, category_id, type) REFERENCES categories (user_id, id, type)`. Vì `CHECK` bắt buộc chỉ `INCOME`/`EXPENSE` mới có danh mục, khoá ngoại này đảm bảo giao dịch `EXPENSE` chỉ dùng danh mục `EXPENSE` và ngược lại (PRD §8.5 quy tắc 5–6).
@@ -369,9 +371,9 @@ Ký hiệu cột "Null": `N` = `NOT NULL`, `Y` = cho phép `NULL`.
 
 Khoá ngoại:
 
-- `(user_id, wallet_id) → wallets (user_id, id)` `ON DELETE RESTRICT`.
-- `(user_id, to_wallet_id) → wallets (user_id, id)` `ON DELETE RESTRICT`.
-- `(user_id, category_id, type) → categories (user_id, id, type)` `ON DELETE RESTRICT`.
+- `(user_id, wallet_id) → wallets (user_id, id)` `ON DELETE NO ACTION`.
+- `(user_id, to_wallet_id) → wallets (user_id, id)` `ON DELETE NO ACTION`.
+- `(user_id, category_id, type) → categories (user_id, id, type)` `ON DELETE NO ACTION`.
 
 Ràng buộc `CHECK`:
 
@@ -418,7 +420,7 @@ Quy tắc không thể hiện được bằng ràng buộc DB (service đảm b�
 | Cột | Kiểu | Null | Mặc định | Ghi chú |
 |---|---|---|---|---|
 | `id` | `BIGINT` identity | N | | PK |
-| `user_id` | `BIGINT` | N | | |
+| `user_id` | `BIGINT` | N | | FK → `users.id` `ON DELETE CASCADE` |
 | `transaction_id` | `BIGINT` | N | | |
 | `wallet_id` | `BIGINT` | N | | |
 | `amount` | `NUMERIC(19,2)` | N | | Có dấu, khác 0 |
@@ -426,7 +428,7 @@ Quy tắc không thể hiện được bằng ràng buộc DB (service đảm b�
 | `created_at` | `TIMESTAMPTZ` | N | `now()` | Bút toán không bao giờ được sửa, chỉ xoá rồi tạo lại, nên không có `updated_at` |
 
 - FK kép `(user_id, transaction_id) → transactions (user_id, id)` `ON DELETE CASCADE`.
-- FK kép `(user_id, wallet_id) → wallets (user_id, id)` `ON DELETE RESTRICT`.
+- FK kép `(user_id, wallet_id) → wallets (user_id, id)` `ON DELETE NO ACTION`.
 - `CHECK (amount <> 0 AND amount = TRUNC(amount))`.
 - Unique `(transaction_id, wallet_id)`: một giao dịch có tối đa một bút toán cho mỗi ví.
 - Index `(wallet_id, entry_date)`.
@@ -447,7 +449,7 @@ Quy tắc không thể hiện được bằng ràng buộc DB (service đảm b�
 | `version` | `BIGINT` | N | `0` | |
 | `created_at`, `updated_at` | `TIMESTAMPTZ` | N | `now()` | |
 
-- FK kép `(user_id, category_id) → categories (user_id, id)` `ON DELETE RESTRICT`. Service kiểm tra danh mục là loại `EXPENSE`.
+- FK kép `(user_id, category_id) → categories (user_id, id)` `ON DELETE NO ACTION`. Service kiểm tra danh mục là loại `EXPENSE`.
 - `CHECK (period <> 'CUSTOM' OR end_date IS NOT NULL)`.
 - `CHECK (end_date IS NULL OR end_date >= start_date)`.
 - Unique một phần (A27, §9.6). Ngân sách bị xoá là xoá cứng, nên mọi dòng còn lại đều tính là "đang hoạt động":
@@ -476,7 +478,7 @@ Quy tắc không thể hiện được bằng ràng buộc DB (service đảm b�
 | `version` | `BIGINT` | N | `0` | |
 | `created_at`, `updated_at` | `TIMESTAMPTZ` | N | `now()` | |
 
-- FK kép `(user_id, wallet_id) → wallets (user_id, id)` `ON DELETE RESTRICT`: không xoá được ví đang gắn mục tiêu.
+- FK kép `(user_id, wallet_id) → wallets (user_id, id)` `ON DELETE NO ACTION`: không xoá được ví đang gắn mục tiêu.
 - Unique `wallet_id` (mỗi ví gắn tối đa một mục tiêu) và `(user_id, id)`.
 - `CHECK ((status = 'COMPLETED') = (completed_at IS NOT NULL))`.
 - Service đảm bảo ví có `type = 'SAVINGS'`. Không có cột `current_amount`; số tiền hiện tại = `wallets.current_balance` (A13).
@@ -525,7 +527,7 @@ Quy tắc không thể hiện được bằng ràng buộc DB (service đảm b�
 | `version` | `BIGINT` | N | `0` | |
 | `created_at`, `updated_at` | `TIMESTAMPTZ` | N | `now()` | |
 
-- FK kép giống `transactions`: `(user_id, wallet_id)`, `(user_id, to_wallet_id)` → `wallets` `ON DELETE RESTRICT`; `(user_id, category_id, type)` → `categories (user_id, id, type)` `ON DELETE RESTRICT`.
+- FK kép giống `transactions`: `(user_id, wallet_id)`, `(user_id, to_wallet_id)` → `wallets` `ON DELETE NO ACTION`; `(user_id, category_id, type)` → `categories (user_id, id, type)` `ON DELETE NO ACTION`.
 - Unique `(user_id, id)`.
 - `CHECK` hình dạng: như `transactions` nhưng không có nhánh `ADJUSTMENT`.
 - `CHECK (end_date IS NULL OR end_date >= start_date)`.
@@ -594,14 +596,14 @@ Dùng đúng DDL chuẩn cho PostgreSQL của Spring Session JDBC (`org/springfr
 | Quan hệ | Hành vi | Lý do |
 |---|---|---|
 | `users` → mọi bảng con | `CASCADE` | MVP chưa có tính năng xoá tài khoản; giữ để dọn dữ liệu test |
-| `transactions` → `wallets`, `categories` | `RESTRICT` | Xoá ví/danh mục phải qua service, kiểm tra trước (A8, §7.5) |
+| `transactions` → `wallets`, `categories` | `NO ACTION` | Xoá ví/danh mục phải qua service, kiểm tra trước (A8, §7.5) |
 | `ledger_entries` → `transactions` | `CASCADE` | Bút toán sống theo giao dịch |
-| `ledger_entries` → `wallets` | `RESTRICT` | |
-| `budgets` → `categories` | `RESTRICT` | Xoá danh mục đang có ngân sách bị chặn (`CATEGORY_IN_USE`) |
-| `savings_goals` → `wallets` | `RESTRICT` | Xoá ví đang gắn mục tiêu bị chặn (`WALLET_LINKED_TO_GOAL`) |
+| `ledger_entries` → `wallets` | `NO ACTION` | |
+| `budgets` → `categories` | `NO ACTION` | Xoá danh mục đang có ngân sách bị chặn (`CATEGORY_IN_USE`) |
+| `savings_goals` → `wallets` | `NO ACTION` | Xoá ví đang gắn mục tiêu bị chặn (`WALLET_LINKED_TO_GOAL`) |
 | `goal_contributions` → `savings_goals` | `CASCADE` | Xoá mục tiêu không động đến tiền (§10.6) |
 | `goal_contributions` → `transactions` | `CASCADE` | Chỉ xảy ra khi xoá vĩnh viễn |
-| `recurring_transactions` → `wallets`, `categories` | `RESTRICT` | Xoá ví/danh mục đang có quy tắc định kỳ bị chặn |
+| `recurring_transactions` → `wallets`, `categories` | `NO ACTION` | Xoá ví/danh mục đang có quy tắc định kỳ bị chặn |
 | `recurring_execution_logs` → `recurring_transactions` | `CASCADE` | Xoá quy tắc thì xoá lịch sử thực hiện |
 | `recurring_execution_logs.transaction_id` | `SET NULL` | |
 | `transactions.recurring_transaction_id` | `SET NULL` | Giao dịch đã tạo vẫn giữ nguyên |

@@ -71,4 +71,36 @@ class SchemaConstraintTest {
     void emailMustBeLowercase() {
         rejects("ck_users_email_lowercase", "UPDATE users SET email = 'A@example.com' WHERE id = ?", userA);
     }
+
+    private long expense(long userId, long walletId, long categoryId) {
+        return jdbc.queryForObject("""
+                INSERT INTO transactions (user_id, type, wallet_id, category_id, amount, transaction_date)
+                VALUES (?, 'EXPENSE', ?, ?, 1000, '2026-06-15') RETURNING id""", Long.class, userId, walletId, categoryId);
+    }
+
+    private long category(long userId, String type) {
+        return jdbc.queryForObject("INSERT INTO categories (user_id, name, type, icon, color) VALUES (?, 'Thử', ?, 'car', '#000000') RETURNING id",
+                Long.class, userId, type);
+    }
+
+    @Test
+    void transactionCannotUseAnotherUsersWalletOrMismatchedCategory() {
+        long wallet = wallet(userA, "CASH", "0");
+        long id = expense(userA, wallet, category(userA, "EXPENSE"));
+        rejects("fk_transactions_wallet", "UPDATE transactions SET wallet_id = ? WHERE id = ?", wallet(userB, "CASH", "0"), id);
+        rejects("fk_transactions_category", "UPDATE transactions SET category_id = ? WHERE id = ?", category(userA, "INCOME"), id);
+        rejects("fk_transactions_category", "UPDATE transactions SET category_id = ? WHERE id = ?", category(userB, "EXPENSE"), id);
+        rejects("ck_transactions_shape", "UPDATE transactions SET amount = -1 WHERE id = ?", id);
+        rejects("ck_transactions_shape", "UPDATE transactions SET category_id = NULL WHERE id = ?", id);
+        rejects("fk_transactions_wallet", "DELETE FROM wallets WHERE id = ?", wallet);
+    }
+
+    @Test
+    void deletingAUserRemovesTheirMoneyData() {
+        long wallet = wallet(userA, "CASH", "-1000");
+        long id = expense(userA, wallet, category(userA, "EXPENSE"));
+        jdbc.update("INSERT INTO ledger_entries (user_id, transaction_id, wallet_id, amount, entry_date) VALUES (?, ?, ?, -1000, '2026-06-15')",
+                userA, id, wallet);
+        assertThatCode(() -> jdbc.update("DELETE FROM users WHERE id = ?", userA)).doesNotThrowAnyException();
+    }
 }

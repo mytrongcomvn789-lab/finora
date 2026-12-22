@@ -1,0 +1,230 @@
+package vn.finora.transaction.service;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import vn.finora.category.entity.Category;
+import vn.finora.category.entity.CategoryStatus;
+import vn.finora.category.service.CategoryService;
+import vn.finora.common.error.ApiException;
+import vn.finora.common.error.ErrorCode;
+import vn.finora.ledger.repository.LockedWallet;
+import vn.finora.ledger.service.LedgerService;
+import vn.finora.transaction.dto.DeletedTransactionResponse;
+import vn.finora.transaction.dto.TransactionInput;
+import vn.finora.transaction.dto.TransactionResponse;
+import vn.finora.transaction.entity.Transaction;
+import vn.finora.transaction.entity.TransactionType;
+import vn.finora.transaction.repository.TransactionRepository;
+
+/** Mọi đường tạo, sửa, xoá, khôi phục giao dịch đều đi qua đây (docs/ARCHITECTURE.md §6.2). */
+@Service
+public class TransactionService {
+
+    private static final int UNDO_SECONDS = 10;
+
+    private final TransactionRepository transactions;
+    private final LedgerService ledger;
+    private final CategoryService categories;
+    private final TransactionViews views;
+    private final List<TransactionLifecycleHook> hooks;
+    private final Clock clock;
+
+    TransactionService(TransactionRepository transactions, LedgerService ledger, CategoryService categories, TransactionViews views,
+            ObjectProvider<TransactionLifecycleHook> hooks, Clock clock) {
+        this.transactions = transactions;
+        this.ledger = ledger;
+        this.categories = categories;
+        this.views = views;
+        this.hooks = hooks.orderedStream().toList();
+        this.clock = clock;
+    }
+
+    @Transactional(readOnly = true)
+    public TransactionResponse get(Long userId, Long id) {
+        return views.one(userId, find(userId, id));
+    }
+
+    /**
+     * Tạo giao dịch, hoặc trả lại giao dịch cũ nếu {@code clientRequestId} đã dùng. Hai yêu cầu trùng chạy đồng thời
+     * trên các ví khác nhau vẫn có thể vướng ràng buộc unique; {@link TransactionCreator} xử lý trường hợp đó.
+     */
+    @Transactional
+    public CreatedTransaction create(Long userId, UUID clientRequestId, TransactionInput input) {
+        Optional<CreatedTransaction> replay = findReplay(userId, clientRequestId);
+        if (replay.isPresent()) {
+            return replay.get();
+        }
+        if (input.type() == TransactionType.ADJUSTMENT) {
+            throw typeNotAllowed("Điều chỉnh số dư được thực hiện trong phần Ví.");
+        }
+        TransactionRules.check(input, LocalDate.now(clock));
+
+        TransactionSnapshot after = TransactionSnapshot.of(input);
+        Map<Long, LockedWallet> locked = ledger.lockWallets(userId, after.walletIds());
+        // Yêu cầu trùng có thể vừa lưu xong trong lúc yêu cầu này chờ khoá
+        replay = findReplay(userId, clientRequestId);
+        if (replay.isPresent()) {
+            return replay.get();
+        }
+        requireUsableWallets(input, locked, Set.of());
+        requireUsableCategory(userId, input, null);
+
+        Transaction transaction = new Transaction(userId, clientRequestId);
+        apply(transaction, input);
+        transactions.saveAndFlush(transaction);
+        record(userId, transaction, null, after, locked);
+        return new CreatedTransaction(views.one(userId, transaction), false);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<CreatedTransaction> findReplay(Long userId, UUID clientRequestId) {
+        return transactions.findByClientRequest(userId, clientRequestId)
+                .map(existing -> new CreatedTransaction(views.one(userId, existing), true));
+    }
+
+    @Transactional
+    public TransactionResponse update(Long userId, Long id, long version, TransactionInput input) {
+        Transaction transaction = find(userId, id);
+        requireNotOpeningBalance(transaction);
+        if (transaction.getVersion() != version) {
+            throw changedElsewhere();
+        }
+        if ((transaction.getType() == TransactionType.ADJUSTMENT) != (input.type() == TransactionType.ADJUSTMENT)) {
+            throw typeNotAllowed("Không đổi được loại giao dịch từ hoặc sang điều chỉnh số dư.");
+        }
+        TransactionRules.check(input, LocalDate.now(clock));
+        if (input.type() == TransactionType.ADJUSTMENT && !input.walletId().equals(transaction.getWalletId())) {
+            throw TransactionRules.fieldError(ErrorCode.VALIDATION_FAILED, "walletId", "Không đổi được ví của giao dịch điều chỉnh số dư");
+        }
+
+        TransactionSnapshot before = TransactionSnapshot.of(transaction);
+        TransactionSnapshot after = TransactionSnapshot.of(input);
+        Map<Long, LockedWallet> locked = lockUnchanged(userId, transaction, before, after);
+        requireUsableWallets(input, locked, Set.copyOf(before.walletIds()));
+        requireUsableCategory(userId, input, transaction.getCategoryId());
+
+        apply(transaction, input);
+        transactions.saveAndFlush(transaction);
+        record(userId, transaction, before, after, locked);
+        return views.one(userId, transaction);
+    }
+
+    /** Xoá mềm: gỡ khỏi sổ cái nhưng giữ bản ghi để hoàn tác. */
+    @Transactional
+    public DeletedTransactionResponse delete(Long userId, Long id) {
+        Transaction transaction = find(userId, id);
+        requireNotOpeningBalance(transaction);
+        TransactionSnapshot before = TransactionSnapshot.of(transaction);
+        Map<Long, LockedWallet> locked = lockUnchanged(userId, transaction, before);
+
+        Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
+        transaction.delete(now);
+        transactions.saveAndFlush(transaction);
+        record(userId, transaction, before, null, locked);
+        return new DeletedTransactionResponse(id, TransactionViews.toLocal(now), TransactionViews.toLocal(now.plusSeconds(UNDO_SECONDS)));
+    }
+
+    /** Hoàn tác xoá. Cho phép cả khi ví hoặc danh mục đã lưu trữ, vì chỉ đưa dữ liệu về như cũ (PRD A26). */
+    @Transactional
+    public TransactionResponse restore(Long userId, Long id) {
+        Transaction transaction = transactions.findIncludingDeleted(id, userId).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
+        if (transaction.getDeletedAt() == null) {
+            throw new ApiException(ErrorCode.TRANSACTION_NOT_DELETED);
+        }
+        TransactionSnapshot after = TransactionSnapshot.of(transaction);
+        Map<Long, LockedWallet> locked = lockUnchanged(userId, transaction, after);
+
+        transaction.restore();
+        transactions.saveAndFlush(transaction);
+        record(userId, transaction, null, after, locked);
+        return views.one(userId, transaction);
+    }
+
+    private Transaction find(Long userId, Long id) {
+        return transactions.findByIdAndUserId(id, userId).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
+    }
+
+    /**
+     * Khoá ví rồi kiểm tra giao dịch chưa bị sửa trong lúc chờ khoá. {@code @Version} một mình không đủ: nếu lần sửa này
+     * trùng với dữ liệu cũ thì Hibernate không ghi gì, không phát hiện xung đột, và sổ cái sẽ bị ghi theo dữ liệu cũ.
+     */
+    private Map<Long, LockedWallet> lockUnchanged(Long userId, Transaction transaction, TransactionSnapshot... snapshots) {
+        Map<Long, LockedWallet> locked = ledger.lockWallets(userId,
+                Stream.of(snapshots).flatMap(snapshot -> snapshot.walletIds().stream()).collect(Collectors.toSet()));
+        if (!Objects.equals(transactions.findCurrentVersion(transaction.getId(), userId).orElse(null), transaction.getVersion())) {
+            throw changedElsewhere();
+        }
+        return locked;
+    }
+
+    private void record(Long userId, Transaction transaction, TransactionSnapshot before, TransactionSnapshot after,
+            Map<Long, LockedWallet> locked) {
+        ledger.replaceEntries(userId, transaction.getId(), transaction.getTransactionDate(),
+                after == null ? List.of() : after.postings(), locked);
+        hooks.forEach(hook -> hook.afterChange(userId, transaction.getId(), before, after));
+    }
+
+    private static void apply(Transaction transaction, TransactionInput input) {
+        transaction.setDetails(input.type(), input.walletId(), input.toWalletId(), input.categoryId(), input.amount(),
+                input.title(), input.note(), input.transactionDate());
+    }
+
+    /** Ví phải của người dùng; ví đã lưu trữ chỉ dùng được nếu giao dịch vốn đã ở ví đó. */
+    private static void requireUsableWallets(TransactionInput input, Map<Long, LockedWallet> locked, Set<Long> alreadyUsed) {
+        requireUsableWallet("walletId", input.walletId(), locked, alreadyUsed);
+        if (input.toWalletId() != null) {
+            requireUsableWallet("toWalletId", input.toWalletId(), locked, alreadyUsed);
+        }
+    }
+
+    private static void requireUsableWallet(String field, Long walletId, Map<Long, LockedWallet> locked, Set<Long> alreadyUsed) {
+        LockedWallet wallet = locked.get(walletId);
+        if (wallet == null) {
+            throw TransactionRules.fieldError(ErrorCode.NOT_FOUND, field, "Không tìm thấy ví");
+        }
+        if (wallet.isArchived() && !alreadyUsed.contains(walletId)) {
+            throw TransactionRules.fieldError(ErrorCode.WALLET_ARCHIVED, field, "Ví đã lưu trữ, không dùng cho giao dịch mới");
+        }
+    }
+
+    private void requireUsableCategory(Long userId, TransactionInput input, Long alreadyUsed) {
+        if (input.categoryId() == null) {
+            return;
+        }
+        Category category = categories.findForUse(userId, input.categoryId())
+                .orElseThrow(() -> TransactionRules.fieldError(ErrorCode.NOT_FOUND, "categoryId", "Không tìm thấy danh mục"));
+        if (!category.getType().name().equals(input.type().name())) {
+            throw TransactionRules.fieldError(ErrorCode.CATEGORY_TYPE_MISMATCH, "categoryId", ErrorCode.CATEGORY_TYPE_MISMATCH.title());
+        }
+        if (category.getStatus() == CategoryStatus.ARCHIVED && !input.categoryId().equals(alreadyUsed)) {
+            throw TransactionRules.fieldError(ErrorCode.CATEGORY_ARCHIVED, "categoryId", "Danh mục đã lưu trữ, không dùng cho giao dịch mới");
+        }
+    }
+
+    private static void requireNotOpeningBalance(Transaction transaction) {
+        if (transaction.isOpeningBalance()) {
+            throw new ApiException(ErrorCode.OPENING_BALANCE_MANAGED_BY_WALLET);
+        }
+    }
+
+    private static ApiException typeNotAllowed(String message) {
+        return TransactionRules.fieldError(ErrorCode.TRANSACTION_TYPE_NOT_ALLOWED, "type", message);
+    }
+
+    private static ApiException changedElsewhere() {
+        return new ApiException(ErrorCode.CONCURRENT_MODIFICATION, "Vui lòng tải lại trang rồi thử lại.");
+    }
+}

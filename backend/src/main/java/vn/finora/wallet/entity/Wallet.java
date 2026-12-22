@@ -66,6 +66,18 @@ public class Wallet {
     protected Wallet() {
     }
 
+    public Long getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public WalletType getType() {
+        return type;
+    }
+
     public WalletStatus getStatus() {
         return status;
     }

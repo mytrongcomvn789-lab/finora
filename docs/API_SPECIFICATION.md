@@ -523,7 +523,7 @@ Request `UpdateTransactionRequest`: giống `CreateTransactionRequest` nhưng kh
 Quy tắc (A6):
 
 - Được đổi loại giữa `INCOME`/`EXPENSE`/`TRANSFER`, đổi ví, danh mục, số tiền, ngày.
-- Giao dịch `ADJUSTMENT` chỉ sửa được `amount` (khác 0, có dấu), `transactionDate`, `title`, `note`; `type` phải giữ `ADJUSTMENT`. Đổi từ/sang `ADJUSTMENT` → `422 TRANSACTION_TYPE_NOT_ALLOWED`.
+- Giao dịch `ADJUSTMENT` chỉ sửa được `amount` (khác 0, có dấu), `transactionDate`, `title`, `note`; `type` phải giữ `ADJUSTMENT`, đổi `walletId` → `400 VALIDATION_FAILED`. Đổi từ/sang `ADJUSTMENT` → `422 TRANSACTION_TYPE_NOT_ALLOWED`.
 - Giao dịch số dư đầu kỳ → `409 OPENING_BALANCE_MANAGED_BY_WALLET`.
 - Ví/danh mục đã lưu trữ: được giữ nguyên ví/danh mục hiện tại; đổi **sang** ví/danh mục đã lưu trữ khác → `422 WALLET_ARCHIVED` / `CATEGORY_ARCHIVED`.
 - `LedgerService` khoá hợp các ví cũ và mới theo thứ tự id, xoá bút toán cũ, tạo bút toán mới, cập nhật số dư, kiểm tra ví `SAVINGS`; đồng bộ `goal_contributions` (cập nhật, tạo, hoặc gỡ).

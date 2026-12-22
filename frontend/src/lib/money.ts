@@ -88,7 +88,15 @@ export function caretAfterDigits(shown: string, digits: number): number {
 
 /** `a − b`, chỉ để xem trước; số chính thức do backend tính. */
 export function subtractMoney(a: string, b: string): string {
-  const cents = toCents(a) - toCents(b);
+  return fromCents(toCents(a) - toCents(b));
+}
+
+/** `a + b`, cũng chỉ để xem trước. */
+export function addMoney(a: string, b: string): string {
+  return fromCents(toCents(a) + toCents(b));
+}
+
+function fromCents(cents: bigint): string {
   const size = cents < 0n ? -cents : cents;
   return `${cents < 0n ? "-" : ""}${size / 100n}.${(size % 100n).toString().padStart(2, "0")}`;
 }

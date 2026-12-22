@@ -22,4 +22,27 @@ export type Transaction = {
   version: number;
 };
 
-export type TransactionFilters = { walletId?: number; page?: number };
+export type TransactionFilters = {
+  from?: string;
+  to?: string;
+  type?: TransactionType[];
+  walletId?: number;
+  categoryId?: number;
+  minAmount?: string;
+  maxAmount?: string;
+  q?: string;
+  sort?: string;
+  /** Đếm từ 0 như API. */
+  page?: number;
+};
+
+export type SaveTransaction = {
+  type: TransactionType;
+  walletId: number;
+  toWalletId: number | null;
+  categoryId: number | null;
+  amount: string;
+  title: string;
+  note: string;
+  transactionDate: string;
+};

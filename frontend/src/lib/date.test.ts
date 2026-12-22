@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, formatDate, formatDateTime, formatRelativeDate, todayInVietnam } from "./date";
+import { addDays, addMonths, dateRanges, formatDate, formatDateTime, formatRelativeDate, isDate, todayInVietnam } from "./date";
 
 describe("date", () => {
   it("chạy ở múi giờ khác Việt Nam", () => expect(new Date().getTimezoneOffset()).toBeGreaterThan(0));
@@ -30,4 +30,24 @@ describe("date", () => {
     expect(addDays("2028-02-28", 1)).toBe("2028-02-29");
     expect(addDays("2026-03-01", -1)).toBe("2026-02-28");
   });
+});
+
+describe("khoảng thời gian", () => {
+  it("tính theo tuần bắt đầu thứ Hai và tháng trước đủ ngày", () => {
+    // 01/03/2026 là Chủ nhật
+    expect(dateRanges("2026-03-01")).toEqual({
+      today: { from: "2026-03-01", to: "2026-03-01" },
+      week: { from: "2026-02-23", to: "2026-03-01" },
+      month: { from: "2026-03-01", to: "2026-03-01" },
+      lastMonth: { from: "2026-02-01", to: "2026-02-28" },
+    });
+    expect(dateRanges("2026-01-05").lastMonth).toEqual({ from: "2025-12-01", to: "2025-12-31" });
+    expect(dateRanges("2026-01-05").week.from).toBe("2026-01-05");
+  });
+
+  it.each([["2026-01-31", 1, "2026-02-28"], ["2028-01-31", 1, "2028-02-29"], ["2026-01-15", -1, "2025-12-15"], ["2026-12-01", 1, "2027-01-01"]])(
+    "addMonths %s %i", (date, months, expected) => expect(addMonths(date, months)).toBe(expected));
+
+  it.each([["2026-02-28", true], ["2026-02-30", false], ["2026-13-01", false], ["28/02/2026", false], ["", false]])(
+    "isDate %s", (text, expected) => expect(isDate(text)).toBe(expected));
 });

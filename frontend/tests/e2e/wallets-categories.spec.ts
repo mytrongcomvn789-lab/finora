@@ -34,7 +34,7 @@ test("ví: tạo, sửa, điều chỉnh số dư, lưu trữ, xoá", async ({ p
 
   await page.getByRole("link", { name: /Vietcombank/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Vietcombank" })).toBeVisible();
-  await expect(page.getByRole("main").getByRole("listitem").filter({ hasText: "Số dư đầu kỳ" })).toContainText("+5.000.000 ₫");
+  await expect(page.getByRole("main").getByRole("row").filter({ hasText: "Số dư đầu kỳ" })).toContainText("+5.000.000 ₫");
 
   await choose(page, "Vietcombank", "Sửa");
   await page.getByLabel("Tên ví").fill("Techcombank");
@@ -48,7 +48,7 @@ test("ví: tạo, sửa, điều chỉnh số dư, lưu trữ, xoá", async ({ p
   await noOverflow(page);
   await page.getByRole("button", { name: "Lưu", exact: true }).click();
   await expect(page.getByText("Số dư âm", { exact: true })).toBeVisible();
-  await expect(page.getByRole("main").getByRole("listitem").filter({ hasText: "Điều chỉnh số dư" })).toContainText("−5.200.000 ₫");
+  await expect(page.getByRole("main").getByRole("row").filter({ hasText: "Điều chỉnh số dư" })).toContainText("−5.200.000 ₫");
   await noOverflow(page);
 
   // Đã có giao dịch nên không xoá được, chuyển sang lưu trữ
@@ -59,7 +59,7 @@ test("ví: tạo, sửa, điều chỉnh số dư, lưu trữ, xoá", async ({ p
   await confirm.getByRole("button", { name: "Lưu trữ" }).click();
   await expect(confirm).toBeHidden();
   await expect(page.getByText("Đã lưu trữ", { exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Điều chỉnh số dư" })).toBeHidden();
+  await expect(page.getByRole("button", { name: "Điều chỉnh số dư", exact: true })).toBeHidden();
 
   await page.getByRole("link", { name: "Tất cả ví" }).click();
   await expect(page.getByLabel("Tổng số dư")).toContainText("0 ₫");

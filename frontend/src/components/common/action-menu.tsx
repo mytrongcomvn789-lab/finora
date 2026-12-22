@@ -3,6 +3,7 @@
 import { EllipsisVertical, type LucideIcon } from "lucide-react";
 import { useId, useRef } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { popoverClass } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 export type MenuAction = { label: string; icon: LucideIcon; danger?: boolean; onSelect: () => void };
@@ -20,11 +21,7 @@ export function ActionMenu({ label, actions, className }: { label: string; actio
         ref={menu}
         id={id}
         popover="auto"
-        className={cn(
-          "m-auto min-w-48 rounded-xl border bg-card p-1 text-foreground shadow-popover",
-          // Trình duyệt chưa định vị theo nút được thì menu hiện giữa màn hình
-          "supports-[position-area:bottom]:inset-auto supports-[position-area:bottom]:m-0 supports-[position-area:bottom]:[position-area:bottom_span-left] supports-[position-area:bottom]:[position-try-fallbacks:flip-block]",
-        )}
+        className={popoverClass("end", "min-w-48 p-1")}
       >
         <ul>
           {actions.map(({ label: text, icon: Icon, danger, onSelect }) => (

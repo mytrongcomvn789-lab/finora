@@ -1,6 +1,7 @@
 "use client";
 
-import { Archive, ArchiveRestore, Pencil, Plus, Trash2 } from "lucide-react";
+import { Archive, ArchiveRestore, ArrowLeftRight, Pencil, Plus, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { ActionMenu, type MenuAction } from "@/components/common/action-menu";
@@ -20,6 +21,7 @@ const text = vi.categories;
 type Open = { dialog: "create" } | { dialog: "edit" | "delete"; category: Category } | null;
 
 export function CategoriesView() {
+  const router = useRouter();
   const categories = useCategories();
   const [type, setType] = useState<CategoryType>("EXPENSE");
   const [open, setOpen] = useState<Open>(null);
@@ -33,8 +35,10 @@ export function CategoriesView() {
 
   function actionsOf(category: Category): MenuAction[] {
     const edit: MenuAction = { label: vi.common.edit, icon: Pencil, onSelect: () => setOpen({ dialog: "edit", category }) };
-    if (category.isSystem) return [edit];
+    const view: MenuAction = { label: text.viewTransactions, icon: ArrowLeftRight, onSelect: () => router.push(`/transactions?categoryId=${category.id}`) };
+    if (category.isSystem) return [view, edit];
     return [
+      view,
       edit,
       category.status === "ACTIVE"
         ? { label: vi.common.archive, icon: Archive, onSelect: () => archiveNow(category.id).catch(showError) }

@@ -1,16 +1,18 @@
 # Lệnh thường dùng
 
+Cổng và tên project Docker Compose đọc từ `.env` ở gốc repo (`FRONTEND_PORT`, `BACKEND_PORT`, `POSTGRES_PORT`, `COMPOSE_PROJECT_NAME`). Số cổng dưới đây là mặc định; trong worktree dùng giá trị trong `.env` của worktree đó (xem `docs/ARCHITECTURE.md` §13.1). Không hard-code cổng ở nơi khác.
+
 ```bash
-docker compose up -d                 # chạy PostgreSQL local
+docker compose up -d                 # chạy PostgreSQL local (cổng POSTGRES_PORT, mặc định 5432)
 
 # backend/
-./gradlew bootRun                    # chạy API (http://localhost:8080)
+./gradlew bootRun                    # chạy API (http://localhost:${BACKEND_PORT}, mặc định 8080)
 ./gradlew test                       # unit + integration test (cần Docker cho Testcontainers)
 ./gradlew build
 
 # frontend/
 pnpm install
-pnpm dev                             # http://localhost:3000, /api được rewrite sang backend
+pnpm dev                             # http://localhost:${FRONTEND_PORT} (mặc định 3000), /api được rewrite sang backend
 pnpm lint
 pnpm typecheck
 pnpm test                            # Vitest

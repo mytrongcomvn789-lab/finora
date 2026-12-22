@@ -2,7 +2,7 @@
 ## TÀI LIỆU YÊU CẦU SẢN PHẨM (PRD)
 
 **Dự án:** Finora – Nền tảng quản lý tài chính cá nhân
-**Phiên bản:** 1.1
+**Phiên bản:** 1.2
 **Trạng thái:** Đặc tả ban đầu, đã chốt các quyết định thiết kế (xem Phụ lục A)
 **Loại sản phẩm:** Ứng dụng web
 **Phạm vi MVP:** Đầy đủ các tính năng cốt lõi
@@ -345,6 +345,7 @@ Quản lý danh mục thu nhập và chi tiêu.
 11. Xoá giao dịch phải hoàn nguyên ảnh hưởng của nó lên số dư; hoàn tác xoá phải áp dụng lại.
 12. Mọi thao tác tạo, sửa, xoá giao dịch được xử lý trong một database transaction.
 13. Không được tạo giao dịch mới trên ví hoặc danh mục đã lưu trữ.
+14. Ngày giao dịch không được ở tương lai so với hôm nay theo giờ `Asia/Ho_Chi_Minh`.
 
 ### 8.6. Số dư không đủ
 
@@ -467,7 +468,7 @@ Ngưỡng 80% và 100% lưu trong tuỳ chọn người dùng để có thể ch
 - Góp tiền.
 - Rút tiền.
 - Xem tiến độ và lịch sử góp/rút.
-- Đánh dấu hoàn thành.
+- Đánh dấu hoàn thành, mở lại, huỷ mục tiêu.
 
 ### 10.5. Cách tính
 
@@ -491,6 +492,7 @@ Ngưỡng 80% và 100% lưu trong tuỳ chọn người dùng để có thể ch
 - Không tự động cộng tiền vào mục tiêu chỉ vì người dùng tạo một khoản thu nhập.
 - Tiền lãi có thể ghi bằng `ADJUSTMENT` trên ví tiết kiệm và tự động cộng vào tiến độ.
 - Khi số tiền hiện tại đạt số tiền mục tiêu, mục tiêu tự chuyển sang Hoàn thành và tạo thông báo.
+- Mục tiêu đã Hoàn thành thì giữ nguyên trạng thái khi số dư giảm (ví dụ rút tiền ra để mua món đồ đã để dành). Muốn tiếp tục tiết kiệm thì người dùng tự mở lại, hoặc nâng số tiền mục tiêu lên cao hơn số dư.
 - Xoá mục tiêu không động đến tiền: ví tiết kiệm vẫn còn, người dùng tự chọn giữ hay lưu trữ.
 
 ---
@@ -620,6 +622,7 @@ Người dùng tuỳ chỉnh được:
 - Định dạng ngày.
 - Định dạng số.
 - Tuỳ chọn thông báo.
+- Ví mặc định (chọn sẵn trên form giao dịch).
 
 Chỉ hiển thị, chưa thay đổi được trong MVP:
 
@@ -761,7 +764,7 @@ Các bảng:
 - Mỗi giao dịch liên kết rõ ràng với người dùng và ví liên quan.
 - Không cho phép dữ liệu của một người dùng tham chiếu đến ví hoặc danh mục của người dùng khác.
 - Tạo, sửa, xoá giao dịch được xử lý sao cho số dư luôn nhất quán với sổ cái.
-- Ràng buộc duy nhất: (`user_id`, `client_request_id`) trên giao dịch và đóng góp; (`recurring_transaction_id`, `scheduled_date`) trên lịch sử thực hiện định kỳ.
+- Ràng buộc duy nhất: (`user_id`, `client_request_id`) trên giao dịch (góp/rút tiết kiệm cũng là giao dịch nên dùng chung ràng buộc này); (`recurring_transaction_id`, `scheduled_date`) trên lịch sử thực hiện định kỳ.
 
 ---
 
@@ -856,10 +859,11 @@ Không dùng dữ liệu tài chính giả làm dữ liệu thật trong tài kh
 
 API theo chuẩn RESTful. Đường dẫn gốc: `/api/v1`.
 
-Quy ước chung: danh sách có phân trang (`page`, `size`, `sort`); lỗi trả về theo định dạng `ProblemDetail` (RFC 9457); số tiền trong JSON là chuỗi (ví dụ `"1250000.00"`).
+Quy ước chung: danh sách dài có phân trang (`page`, `size`, `sort`); lỗi trả về theo định dạng `ProblemDetail` (RFC 9457); số tiền trong JSON là chuỗi (ví dụ `"1250000.00"`).
 
 ### Xác thực
 
+- `GET /auth/csrf`
 - `POST /auth/register`
 - `POST /auth/login`
 - `POST /auth/logout`
@@ -935,6 +939,7 @@ Quy ước chung: danh sách có phân trang (`page`, `size`, `sort`); lỗi tr�
 - `DELETE /recurring-transactions/{id}`
 - `POST /recurring-transactions/{id}/pause`
 - `POST /recurring-transactions/{id}/resume`
+- `POST /recurring-transactions/{id}/skip-next`
 - `GET /recurring-transactions/{id}/executions`
 - `POST /recurring-transactions/{id}/executions/{executionId}/skip`
 - `POST /recurring-transactions/{id}/executions/{executionId}/confirm`
@@ -1090,6 +1095,7 @@ Kết quả: Finora MVP chạy trực tuyến.
 ### Mục tiêu tiết kiệm
 
 - Góp tiền làm tăng tiến độ mục tiêu và số dư ví tiết kiệm.
+- Rút tiền sau khi mục tiêu hoàn thành không làm mục tiêu quay lại Đang thực hiện.
 - Góp tiền được ghi nhận đúng trong lịch sử tài chính dưới dạng chuyển tiền.
 - Góp tiền không làm thay đổi tổng tài sản, không tính vào chi tiêu.
 - Không ghi nhận hai lần khi API bị gửi lặp.
@@ -1230,3 +1236,13 @@ Các quyết định đã được product owner chốt; tài liệu thiết k�
 | A27 | Ngân sách tổng | Một ngân sách tổng cho mỗi loại kỳ, đảm bảo bằng unique index một phần | Ràng buộc ở database chắc hơn ở code |
 | A28 | Rủi ro deploy | Dựng thử proxy `/api` + cookie + CSRF trên Vercel + VPS ngay giai đoạn 1 | Phát hiện sớm lỗi khó sửa về sau |
 | A29 | Rủi ro định kỳ | Bộ test integration với PostgreSQL thật và `Clock` giả lập (chạy lại, song song, xử lý bù, ngày cuối tháng, hết hạn) | Định kỳ là chỗ dễ tạo trùng nhất |
+| A30 | Mục tiêu đã hoàn thành | Giữ `COMPLETED` khi số dư giảm; chỉ quay lại `IN_PROGRESS` khi người dùng mở lại hoặc nâng số tiền mục tiêu lên cao hơn số dư | Rút tiền để dùng đúng mục đích là kết quả mong muốn |
+| A31 | Ngày hợp lệ | Ngày giao dịch không ở tương lai; ngày bắt đầu quy tắc định kỳ không ở quá khứ | Số dư luôn là số dư hôm nay; khoản tương lai dùng giao dịch định kỳ |
+| A32 | Phiên đăng nhập | Hết hạn sau 7 ngày không hoạt động, không có "ghi nhớ đăng nhập"; đăng ký xong tự đăng nhập, đặt lại mật khẩu xong thì không | Cân bằng tiện dụng và an toàn |
+| A33 | Ví mặc định | Có tuỳ chọn ví chọn sẵn trên form giao dịch | Nhập liệu nhanh |
+| A34 | Chống gửi lặp khi góp/rút | `client_request_id` chỉ nằm trên `transactions`, không lặp lại ở `goal_contributions` | Góp/rút luôn là một giao dịch |
+| A35 | Xoá ví và danh mục đang được dùng | Chặn xoá ví còn quy tắc định kỳ hoặc mục tiêu; chặn xoá danh mục còn ngân sách hoặc quy tắc định kỳ | Tránh quy tắc trỏ tới đối tượng không còn |
+| A36 | Giới hạn API | Ví, danh mục, ngân sách, mục tiêu, quy tắc định kỳ trả đủ, không phân trang; báo cáo tối đa 5 năm; xuất tối đa 10.000 giao dịch; rate limit theo `API_SPECIFICATION.md` §1.8 | Đủ cho dữ liệu cá nhân |
+| A37 | IP cho rate limit | Next.js gửi IP client kèm khoá bí mật dùng chung; backend chỉ tin IP đó khi khoá đúng | Vercel thường không có dải IP cố định để tin cậy |
+| A38 | Giao diện | Bộ màu đạt tương phản AA, "Danh mục" là liên kết phụ, thanh điều hướng dưới trên điện thoại, xoá giao dịch không cần dialog (`UI_GUIDELINES.md` §12) | Nhất quán, dễ tiếp cận |
+| A39 | Chi tiết kỹ thuật | Các lựa chọn ở mục "Điểm đã duyệt" của `ARCHITECTURE.md`, `DATABASE.md`, `API_SPECIFICATION.md` | Đã duyệt ngày 22/12/2026 |

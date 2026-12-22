@@ -31,7 +31,10 @@ public class AuthRateLimiter {
     private enum Rule {
         LOGIN_BY_IP(30, Duration.ofHours(1)),
         LOGIN_BY_ACCOUNT(5, Duration.ofMinutes(1)),
-        REGISTER_BY_IP(5, Duration.ofHours(1));
+        REGISTER_BY_IP(5, Duration.ofHours(1)),
+        FORGOT_BY_IP(10, Duration.ofHours(1)),
+        FORGOT_BY_EMAIL(3, Duration.ofHours(1)),
+        RESET_BY_IP(10, Duration.ofHours(1));
 
         private final long attempts;
         private final Duration period;
@@ -67,6 +70,16 @@ public class AuthRateLimiter {
 
     public void checkRegister(String clientIp) {
         consume(Rule.REGISTER_BY_IP, network(clientIp), clientIp);
+    }
+
+    /** Giới hạn theo email tính trên mọi IP, để không ai dùng Finora gửi thư rác vào hộp thư người khác. */
+    public void checkForgotPassword(String clientIp, String email) {
+        consume(Rule.FORGOT_BY_IP, network(clientIp), clientIp);
+        consume(Rule.FORGOT_BY_EMAIL, email, clientIp);
+    }
+
+    public void checkResetPassword(String clientIp) {
+        consume(Rule.RESET_BY_IP, network(clientIp), clientIp);
     }
 
     private void consume(Rule rule, String subject, String clientIp) {

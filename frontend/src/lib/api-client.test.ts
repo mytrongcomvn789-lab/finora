@@ -106,3 +106,9 @@ describe("api-client", () => {
     expect(call(0).headers.has("Content-Type")).toBe(false);
   });
 });
+
+it("202 không có nội dung là thành công", async () => {
+  setCsrf("abc");
+  fetchMock.mockResolvedValueOnce(new Response("", { status: 202 }));
+  await expect(api.post("/auth/forgot-password", {})).resolves.toBeUndefined();
+});

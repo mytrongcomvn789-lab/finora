@@ -41,4 +41,23 @@ public class PasswordResetToken {
 
     protected PasswordResetToken() {
     }
+
+    public PasswordResetToken(Long userId, String tokenHash, Instant expiresAt, String requestedIp) {
+        this.userId = userId;
+        this.tokenHash = tokenHash;
+        this.expiresAt = expiresAt;
+        this.requestedIp = requestedIp;
+    }
+
+    public Long getUserId() {
+        return userId;
+    }
+
+    public boolean isUsableAt(Instant now) {
+        return usedAt == null && now.isBefore(expiresAt);
+    }
+
+    public void markUsed(Instant now) {
+        usedAt = now;
+    }
 }

@@ -71,7 +71,8 @@ async function request<T>(method: Method, path: string, body: unknown, options: 
     if (error.code === "UNAUTHENTICATED") onUnauthenticated();
     throw error;
   }
-  if (response.status === 204) return undefined as T;
+  // 202 (đã nhận, xử lý sau) và 204 không có nội dung
+  if (response.status === 202 || response.status === 204) return undefined as T;
   try {
     return (await response.json()) as T;
   } catch (cause) {

@@ -19,6 +19,6 @@ import org.springframework.test.context.ActiveProfiles;
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Import({PostgresTestContainer.class, TestClock.class})
+@Import({PostgresTestContainer.class, TestClock.class, TestMail.class})
 public @interface IntegrationTest {
 }

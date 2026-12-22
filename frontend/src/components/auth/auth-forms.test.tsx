@@ -5,8 +5,10 @@ import { authApi } from "@/features/auth/api";
 import type { CurrentUser } from "@/features/auth/types";
 import { ApiError } from "@/lib/api-client";
 import * as navigation from "@/lib/navigation";
+import { ForgotPasswordForm } from "./forgot-password-form";
 import { LoginForm } from "./login-form";
 import { RegisterForm } from "./register-form";
+import { ResetPasswordForm } from "./reset-password-form";
 
 const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 const submit = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
@@ -86,4 +88,38 @@ it("nút hiện mật khẩu không gửi form", () => {
   expect(screen.queryByText("Vui lòng nhập email")).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Ẩn mật khẩu" }));
   expect(screen.getByLabelText("Mật khẩu")).toHaveAttribute("type", "password");
+});
+
+it("quên mật khẩu: gửi xong hiện thông điệp chung thay cho form", async () => {
+  const forgot = vi.spyOn(authApi, "forgotPassword").mockResolvedValue();
+  show(<ForgotPasswordForm />);
+  type("Email", " an@example.com ");
+  submit("Gửi liên kết");
+  expect(await screen.findByRole("status")).toHaveTextContent("Nếu email này đã đăng ký");
+  expect(forgot.mock.calls[0][0]).toEqual({ email: "an@example.com" });
+  expect(screen.queryByLabelText("Email")).not.toBeInTheDocument();
+});
+
+it("đặt lại mật khẩu: gửi kèm token rồi về trang đăng nhập", async () => {
+  const reset = vi.spyOn(authApi, "resetPassword").mockResolvedValue();
+  show(<ResetPasswordForm token="abc" />);
+  type("Mật khẩu mới", "matkhau456");
+  type("Xác nhận mật khẩu", "matkhau456");
+  submit("Lưu mật khẩu");
+  await waitFor(() => expect(openPage).toHaveBeenCalledWith("/login?reset=done"));
+  expect(reset.mock.calls[0][0]).toEqual({ newPassword: "matkhau456", confirmPassword: "matkhau456", token: "abc" });
+});
+
+it("đặt lại mật khẩu: thiếu token hoặc token hết hạn thì mời gửi liên kết mới", async () => {
+  const { unmount } = show(<ResetPasswordForm token="" />);
+  expect(screen.getByRole("link", { name: "Gửi liên kết mới" })).toHaveAttribute("href", "/forgot-password");
+  unmount();
+
+  vi.spyOn(authApi, "resetPassword").mockRejectedValue(new ApiError(400, "INVALID_RESET_TOKEN", "Liên kết sai"));
+  show(<ResetPasswordForm token="cu" />);
+  type("Mật khẩu mới", "matkhau456");
+  type("Xác nhận mật khẩu", "matkhau456");
+  submit("Lưu mật khẩu");
+  expect(await screen.findByRole("link", { name: "Gửi liên kết mới" })).toBeInTheDocument();
+  expect(screen.queryByLabelText("Mật khẩu mới")).not.toBeInTheDocument();
 });

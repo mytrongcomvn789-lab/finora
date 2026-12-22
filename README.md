@@ -2,7 +2,7 @@
 
 Website quản lý tài chính cá nhân: theo dõi thu chi, ví, ngân sách, mục tiêu tiết kiệm, giao dịch định kỳ và báo cáo. Tiền tệ: VND.
 
-> Dự án đang ở giai đoạn 1 (dựng nền tảng). Hiện chạy được database local, khung backend, khung giao diện và bản phác các màn hình, chưa có tính năng.
+> Dự án đang ở giai đoạn 2 (tài khoản). Hiện đăng ký, đăng nhập và đặt lại mật khẩu được; các màn hình bên trong còn là bản phác.
 
 ## Chạy trên máy
 
@@ -18,7 +18,7 @@ Cần có Docker (Docker Desktop trên Windows/macOS, đang mở), JDK 21, Node.
    - `POSTGRES_PASSWORD`: mật khẩu tự đặt cho database local.
    - `PROXY_SHARED_SECRET`: chuỗi ngẫu nhiên, tạo bằng `openssl rand -hex 32`.
 
-3. Chạy PostgreSQL và đợi tới khi sẵn sàng:
+3. Chạy PostgreSQL cùng hộp thư thử Mailpit và đợi tới khi sẵn sàng:
 
    ```bash
    docker compose up -d --wait
@@ -43,7 +43,9 @@ Cần có Docker (Docker Desktop trên Windows/macOS, đang mở), JDK 21, Node.
 
    Mở `http://localhost:3000` (cổng theo `FRONTEND_PORT`).
 
-Kiểm tra frontend: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e` trong `frontend/`. Lần đầu chạy `test:e2e` cần `pnpm exec playwright install chromium`. `test:e2e` cần PostgreSQL đang chạy và tự khởi động backend, frontend nếu chưa chạy.
+Email ở máy phát triển không gửi đi thật mà vào Mailpit: mở `http://localhost:8025` (cổng theo `MAILPIT_UI_PORT`) để xem, ví dụ thư đặt lại mật khẩu.
+
+Kiểm tra frontend: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e` trong `frontend/`. Lần đầu chạy `test:e2e` cần `pnpm exec playwright install chromium`. `test:e2e` cần PostgreSQL và Mailpit đang chạy và tự khởi động backend, frontend nếu chưa chạy.
 
 Chạy test backend: `./gradlew test` trong `backend/`. Test tự tạo database tạm bằng Docker, không đụng tới database local.
 
@@ -60,7 +62,7 @@ Xem dữ liệu bằng giao diện: dùng DBeaver hoặc pgAdmin, kết nối `l
 
 Lưu ý:
 
-- **Cổng 5432 đã bị chiếm:** đổi `POSTGRES_PORT` trong `.env` rồi chạy lại bước 3.
+- **Cổng 5432 đã bị chiếm:** đổi `POSTGRES_PORT` trong `.env` rồi chạy lại bước 3. Cổng 1025 hoặc 8025 cũng vậy, với `MAILPIT_SMTP_PORT` và `MAILPIT_UI_PORT`.
 - **Đổi `POSTGRES_PASSWORD` sau lần chạy đầu:** không có tác dụng, vì mật khẩu được lưu cùng dữ liệu. Đổi bằng `ALTER USER` trong `psql`, hoặc xoá dữ liệu và tạo lại.
 - **Chạy nhiều worktree cùng lúc:** xem mục dưới.
 
@@ -68,7 +70,7 @@ Lưu ý:
 
 Mỗi worktree có cổng, database và phiên đăng nhập riêng. Ví dụ với tính năng `budget`, chạy từ thư mục chính bằng Git Bash:
 
-1. Tạo worktree và `.env` riêng:
+1. Tạo worktree và `.env` riêng (`.env` phải có đủ các dòng này, thiếu thì chép từ `.env.example`):
 
    ```bash
    git worktree add -b feature/budget .claude/worktrees/budget main
@@ -76,11 +78,13 @@ Mỗi worktree có cổng, database và phiên đăng nhập riêng. Ví dụ v�
        -e 's/^FRONTEND_PORT=.*/FRONTEND_PORT=3010/' \
        -e 's/^BACKEND_PORT=.*/BACKEND_PORT=8090/' \
        -e 's/^POSTGRES_PORT=.*/POSTGRES_PORT=5442/' \
+       -e 's/^MAILPIT_SMTP_PORT=.*/MAILPIT_SMTP_PORT=1035/' \
+       -e 's/^MAILPIT_UI_PORT=.*/MAILPIT_UI_PORT=8035/' \
        -e 's|^APP_BASE_URL=.*|APP_BASE_URL=http://budget.localhost:3010|' \
        .env > .claude/worktrees/budget/.env
    ```
 
-   Worktree thứ hai cộng thêm 10 vào mỗi cổng (`3020`, `8100`, `5452`).
+   Worktree thứ hai cộng thêm 10 vào mỗi cổng (`3020`, `8100`, `5452`, `1045`, `8045`).
 
 2. Trong thư mục worktree, chạy như các bước 3–5 ở trên. Database mới còn trống, backend tự tạo bảng khi khởi động.
 

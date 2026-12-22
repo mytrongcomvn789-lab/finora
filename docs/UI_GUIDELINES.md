@@ -283,7 +283,7 @@ Toàn bộ định dạng nằm trong `lib/money.ts` và `lib/date.ts`, đọc t
 | Đăng nhập | `/login` | Card giữa trang `max-w-sm` trên nền gradient; logo, tiêu đề, email, mật khẩu (nút hiện/ẩn), nút primary toàn chiều rộng, liên kết "Quên mật khẩu?" và "Tạo tài khoản". Lỗi `INVALID_CREDENTIALS` hiển thị ở đầu form |
 | Đăng ký | `/register` | Như đăng nhập: họ tên, email, mật khẩu, xác nhận mật khẩu; gợi ý "Tối thiểu 8 ký tự" |
 | Quên mật khẩu | `/forgot-password` | Ô email; sau khi gửi luôn hiển thị cùng một thông điệp "Nếu email tồn tại, chúng tôi đã gửi liên kết…" |
-| Đặt lại mật khẩu | `/reset-password?token=` | Mật khẩu mới, xác nhận; thành công chuyển về đăng nhập kèm toast; token lỗi hiển thị trạng thái lỗi + liên kết gửi lại |
+| Đặt lại mật khẩu | `/reset-password?token=` | Mật khẩu mới, xác nhận; thành công chuyển về đăng nhập kèm thông báo ở đầu form; token lỗi hiển thị trạng thái lỗi + liên kết gửi lại |
 
 ### 10.2. Trang cần đăng nhập
 

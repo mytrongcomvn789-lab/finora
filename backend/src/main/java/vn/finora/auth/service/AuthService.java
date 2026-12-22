@@ -33,15 +33,19 @@ public class AuthService {
     }
 
     public User register(RegisterRequest request) {
-        if (!request.password().equals(request.confirmPassword())) {
-            throw new ApiException(ErrorCode.VALIDATION_FAILED, "Vui lòng kiểm tra lại dữ liệu đã nhập.", List.of(
-                    new FieldProblem("confirmPassword", "PASSWORD_CONFIRMATION_MISMATCH", "Mật khẩu xác nhận không khớp")));
-        }
+        requireConfirmed(request.password(), request.confirmPassword());
         if (users.existsByEmail(request.email())) {
             throw new ApiException(ErrorCode.EMAIL_ALREADY_USED);
         }
         // Hai request cùng email chạy song song: unique uq_users_email chặn và cũng trả EMAIL_ALREADY_USED
         return userService.create(request.fullName(), request.email(), passwordEncoder.encode(request.password()));
+    }
+
+    static void requireConfirmed(String password, String confirmPassword) {
+        if (!password.equals(confirmPassword)) {
+            throw new ApiException(ErrorCode.VALIDATION_FAILED, "Vui lòng kiểm tra lại dữ liệu đã nhập.", List.of(
+                    new FieldProblem("confirmPassword", "PASSWORD_CONFIRMATION_MISMATCH", "Mật khẩu xác nhận không khớp")));
+        }
     }
 
     /** Email không tồn tại vẫn chạy BCrypt, để thời gian phản hồi không cho biết email đã đăng ký hay chưa. */

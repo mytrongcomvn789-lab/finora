@@ -18,6 +18,15 @@ export function useRegister() {
   return useMutation({ mutationFn: authApi.register, onSuccess: openRequestedPage });
 }
 
+export function useForgotPassword() {
+  return useMutation({ mutationFn: authApi.forgotPassword });
+}
+
+/** Đặt lại mật khẩu xong phải đăng nhập lại; trang đăng nhập báo là đã đổi thành công. */
+export function useResetPassword() {
+  return useMutation({ mutationFn: authApi.resetPassword, onSuccess: () => openPage("/login?reset=done") });
+}
+
 export function useLogout() {
   return useMutation({ mutationFn: authApi.logout, onSuccess: () => openPage("/login") });
 }

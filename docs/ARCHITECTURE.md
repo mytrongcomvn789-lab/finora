@@ -266,7 +266,9 @@ Bucket4j in-memory (một instance backend), khoá theo IP và theo email đã c
 - BCrypt cost 12.
 - Token đặt lại mật khẩu: 32 byte từ `SecureRandom`, Base64URL; DB chỉ lưu SHA-256. So sánh bằng tra cứu hash (không cần so sánh hằng thời gian).
 - Mật khẩu dài tối đa 72 **byte** UTF-8 (giới hạn của BCrypt; chữ có dấu chiếm 2–3 byte), kiểm tra bằng validator riêng để trả `400` thay vì lỗi `500`.
-- Quên mật khẩu: request chỉ kiểm tra rate limit rồi giao toàn bộ phần tìm email, tạo token và gửi SMTP cho một executor nền (`@Async`, hàng đợi có giới hạn), trả `202` ngay. Nhờ vậy thời gian phản hồi không cho biết email có tồn tại hay không. Lỗi gửi chỉ ghi log.
+- Quên mật khẩu: request chỉ kiểm tra rate limit rồi giao toàn bộ phần tìm email, tạo token và gửi SMTP cho một executor nền (`@Async`, hàng đợi có giới hạn), trả `202` ngay. Nhờ vậy thời gian phản hồi không cho biết email có tồn tại hay không. Lỗi gửi chỉ ghi log. Hàng đợi đầy thì bỏ yêu cầu và ghi log.
+- Tạo token và đặt lại mật khẩu đều khoá dòng người dùng trước, nên mỗi lúc chỉ có một liên kết còn hiệu lực và mỗi liên kết chỉ dùng được một lần, kể cả khi hai request chạy cùng lúc. Đổi mật khẩu và huỷ phiên (`UserSessions`) nằm trong cùng transaction.
+- Email không ghi họ tên người dùng, vì ai cũng đăng ký được bằng email người khác và có thể đặt tên là lời lừa đảo.
 
 ---
 
@@ -514,7 +516,7 @@ Chuông trên topbar gọi `GET /notifications/unread-count` mỗi 60 giây khi 
 
 | Profile | Dùng cho |
 |---|---|
-| `local` | máy phát triển, PostgreSQL qua docker compose, Swagger UI bật, email in ra log |
+| `local` | máy phát triển, PostgreSQL qua docker compose, Swagger UI bật, email vào Mailpit (docker compose) |
 | `test` | Testcontainers, `MutableClock`, email giả |
 | `prod` | VPS; cookie `Secure`; Swagger tắt |
 
@@ -524,7 +526,8 @@ Biến môi trường (secrets chỉ đến từ đây, không hard-code, không
 |---|---|---|
 | `SPRING_PROFILES_ACTIVE` | backend | `local`/`prod` |
 | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | backend | PostgreSQL |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM` | backend | email đặt lại mật khẩu |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM` | backend (`prod`) | email đặt lại mật khẩu, cổng 587 với STARTTLS bắt buộc; local luôn dùng Mailpit |
+| `MAILPIT_SMTP_PORT`, `MAILPIT_UI_PORT` | docker compose, backend, Playwright | cổng nhận mail và trang xem mail của Mailpit, mặc định `1025` và `8025` |
 | `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | backend | ảnh đại diện |
 | `APP_BASE_URL` | backend | domain frontend, dùng trong liên kết email |
 | `PROXY_SHARED_SECRET` | backend, frontend (server) | khoá ngẫu nhiên ≥ 32 byte để backend tin `X-Finora-Client-IP` (§5.1); hai phía cùng giá trị, không đặt tiền tố `NEXT_PUBLIC_` |
@@ -563,7 +566,7 @@ Quy ước giá trị: worktree thứ `n` (thư mục chính là `n = 0`) cộng
 | Worktree 1 (ví dụ `budget`) | `finora-budget` | `3010` | `8090` | `5442` | `http://budget.localhost:3010` |
 | Worktree 2 (ví dụ `savings`) | `finora-savings` | `3020` | `8100` | `5452` | `http://savings.localhost:3020` |
 
-Sau khi tạo worktree: chép `.env` từ thư mục chính, sửa 5 giá trị trên cùng `APP_BASE_URL`, rồi `docker compose up -d` trong worktree (tạo database riêng, rỗng; Flyway tự chạy migration khi backend khởi động). Xoá worktree xong thì `docker compose down -v` trong worktree đó trước, để không còn container và volume mồ côi.
+Sau khi tạo worktree: chép `.env` từ thư mục chính, sửa 4 giá trị trên, hai cổng `MAILPIT_*` (cũng cộng `10 × n`) và `APP_BASE_URL`, rồi `docker compose up -d` trong worktree (tạo database riêng, rỗng; Flyway tự chạy migration khi backend khởi động). Xoá worktree xong thì `docker compose down -v` trong worktree đó trước, để không còn container và volume mồ côi.
 
 ---
 

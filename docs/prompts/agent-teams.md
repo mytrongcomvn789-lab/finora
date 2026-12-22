@@ -86,22 +86,25 @@ git worktree add -b feature/savings .claude/worktrees/savings main
 
 Sau khi tạo:
 
-- Chép `.env` vào từng worktree, vì git không mang theo file này.
+- Chép `.env` vào từng worktree, vì git không mang theo file này. Lệnh chép kèm đổi cổng có sẵn trong `README.md`, mục "Chạy nhiều bản cùng lúc".
 - Chạy `pnpm install` trong `frontend/` của từng worktree.
 - Đổi cổng và tên project Docker Compose trong `.env` của từng worktree, để không tranh cổng và không dùng chung database.
+- Mở từng bản bằng `http://<tên>.localhost:<cổng>`, không dùng `localhost`, để không mất phiên đăng nhập của nhau.
 
 Merge **lần lượt từng nhánh**, chạy lại toàn bộ test sau mỗi lần:
 
 ```bash
 git push -u origin feature/budget   # rồi mở pull request, chờ GitHub Actions đạt, squash merge
 # cập nhật nhánh tiếp theo theo main mới, Actions đạt rồi mới merge tiếp
+(cd .claude/worktrees/budget && docker compose down -v)   # xoá database của worktree này
+rm -rf .claude/worktrees/budget/frontend/node_modules     # Windows: không xoá trước thì Git để sót thư mục
 git worktree remove .claude/worktrees/budget
 git branch -d feature/budget
 ```
 
 `git worktree remove` từ chối xoá khi còn thay đổi chưa commit. Khi đó phải xem lại, không dùng `--force`.
 
-**Cần chuẩn bị ở giai đoạn 1:** cổng frontend, backend, PostgreSQL và tên project Docker Compose phải đọc từ `.env`. Thiếu việc này thì hai worktree không chạy cùng lúc được.
+**Đã chạy thử ngày 22/12/2026 (G1-11):** thư mục chính và một worktree chạy cùng lúc, database và phiên đăng nhập tách biệt.
 
 ## Quy tắc chung
 

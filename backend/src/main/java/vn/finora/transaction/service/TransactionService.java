@@ -1,5 +1,6 @@
 package vn.finora.transaction.service;
 
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -12,7 +13,10 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.finora.category.entity.Category;
@@ -20,9 +24,13 @@ import vn.finora.category.entity.CategoryStatus;
 import vn.finora.category.service.CategoryService;
 import vn.finora.common.error.ApiException;
 import vn.finora.common.error.ErrorCode;
+import vn.finora.common.time.AppClock;
+import vn.finora.common.web.PageResponse;
 import vn.finora.ledger.repository.LockedWallet;
 import vn.finora.ledger.service.LedgerService;
+import vn.finora.transaction.dto.CreateAdjustmentRequest;
 import vn.finora.transaction.dto.DeletedTransactionResponse;
+import vn.finora.transaction.dto.TransactionFilter;
 import vn.finora.transaction.dto.TransactionInput;
 import vn.finora.transaction.dto.TransactionResponse;
 import vn.finora.transaction.entity.Transaction;
@@ -39,22 +47,28 @@ public class TransactionService {
     private final LedgerService ledger;
     private final CategoryService categories;
     private final TransactionViews views;
-    private final List<TransactionLifecycleHook> hooks;
+    private final TransactionRecorder recorder;
     private final Clock clock;
 
     TransactionService(TransactionRepository transactions, LedgerService ledger, CategoryService categories, TransactionViews views,
-            ObjectProvider<TransactionLifecycleHook> hooks, Clock clock) {
+            TransactionRecorder recorder, Clock clock) {
         this.transactions = transactions;
         this.ledger = ledger;
         this.categories = categories;
         this.views = views;
-        this.hooks = hooks.orderedStream().toList();
+        this.recorder = recorder;
         this.clock = clock;
     }
 
     @Transactional(readOnly = true)
     public TransactionResponse get(Long userId, Long id) {
         return views.one(userId, find(userId, id));
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<TransactionResponse> list(Long userId, TransactionFilter filter, int page, int size, Sort sort) {
+        Page<Transaction> found = transactions.findAll(filter.toSpecification(userId), PageRequest.of(page, size, sort));
+        return PageResponse.from(new PageImpl<>(views.all(userId, found.getContent()), found.getPageable(), found.getTotalElements()));
     }
 
     /**
@@ -85,7 +99,42 @@ public class TransactionService {
         Transaction transaction = new Transaction(userId, clientRequestId);
         apply(transaction, input);
         transactions.saveAndFlush(transaction);
-        record(userId, transaction, null, after, locked);
+        recorder.record(userId, transaction, null, after, locked);
+        return new CreatedTransaction(views.one(userId, transaction), false);
+    }
+
+    /** Điều chỉnh số dư ví cho bằng số dư thực tế; chênh lệch được tính khi ví đã khoá. */
+    @Transactional
+    public CreatedTransaction adjust(Long userId, Long walletId, CreateAdjustmentRequest request) {
+        LocalDate today = LocalDate.now(clock);
+        Map<Long, LockedWallet> locked = ledger.lockWallets(userId, List.of(walletId));
+        // Sau khi khoá: yêu cầu trùng vừa lưu xong sẽ làm chênh lệch bằng 0
+        Optional<CreatedTransaction> replay = findReplay(userId, request.clientRequestId());
+        if (replay.isPresent()) {
+            return replay.get();
+        }
+        LockedWallet wallet = locked.get(walletId);
+        if (wallet == null) {
+            throw new ApiException(ErrorCode.NOT_FOUND);
+        }
+        if (wallet.isArchived()) {
+            throw new ApiException(ErrorCode.WALLET_ARCHIVED, "Khôi phục ví trước khi điều chỉnh số dư.");
+        }
+        if (wallet.isSavings() && request.actualBalance().signum() < 0) {
+            throw ApiException.onField(ErrorCode.SAVINGS_BALANCE_NEGATIVE, "actualBalance", ErrorCode.SAVINGS_BALANCE_NEGATIVE.title());
+        }
+        BigDecimal difference = request.actualBalance().subtract(wallet.getCurrentBalance());
+        if (difference.signum() == 0) {
+            throw ApiException.onField(ErrorCode.ADJUSTMENT_NO_DIFFERENCE, "actualBalance", ErrorCode.ADJUSTMENT_NO_DIFFERENCE.title());
+        }
+        TransactionInput input = new TransactionInput(TransactionType.ADJUSTMENT, walletId, null, null, difference,
+                "Điều chỉnh số dư", request.note(), request.transactionDate() == null ? today : request.transactionDate());
+        TransactionRules.check(input, today);
+
+        Transaction transaction = new Transaction(userId, request.clientRequestId());
+        apply(transaction, input);
+        transactions.saveAndFlush(transaction);
+        recorder.record(userId, transaction, null, TransactionSnapshot.of(input), locked);
         return new CreatedTransaction(views.one(userId, transaction), false);
     }
 
@@ -100,14 +149,14 @@ public class TransactionService {
         Transaction transaction = find(userId, id);
         requireNotOpeningBalance(transaction);
         if (transaction.getVersion() != version) {
-            throw changedElsewhere();
+            throw ApiException.changedElsewhere();
         }
         if ((transaction.getType() == TransactionType.ADJUSTMENT) != (input.type() == TransactionType.ADJUSTMENT)) {
             throw typeNotAllowed("Không đổi được loại giao dịch từ hoặc sang điều chỉnh số dư.");
         }
         TransactionRules.check(input, LocalDate.now(clock));
         if (input.type() == TransactionType.ADJUSTMENT && !input.walletId().equals(transaction.getWalletId())) {
-            throw TransactionRules.fieldError(ErrorCode.VALIDATION_FAILED, "walletId", "Không đổi được ví của giao dịch điều chỉnh số dư");
+            throw ApiException.onField(ErrorCode.VALIDATION_FAILED, "walletId", "Không đổi được ví của giao dịch điều chỉnh số dư");
         }
 
         TransactionSnapshot before = TransactionSnapshot.of(transaction);
@@ -118,7 +167,7 @@ public class TransactionService {
 
         apply(transaction, input);
         transactions.saveAndFlush(transaction);
-        record(userId, transaction, before, after, locked);
+        recorder.record(userId, transaction, before, after, locked);
         return views.one(userId, transaction);
     }
 
@@ -133,8 +182,8 @@ public class TransactionService {
         Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
         transaction.delete(now);
         transactions.saveAndFlush(transaction);
-        record(userId, transaction, before, null, locked);
-        return new DeletedTransactionResponse(id, TransactionViews.toLocal(now), TransactionViews.toLocal(now.plusSeconds(UNDO_SECONDS)));
+        recorder.record(userId, transaction, before, null, locked);
+        return new DeletedTransactionResponse(id, AppClock.toLocal(now), AppClock.toLocal(now.plusSeconds(UNDO_SECONDS)));
     }
 
     /** Hoàn tác xoá. Cho phép cả khi ví hoặc danh mục đã lưu trữ, vì chỉ đưa dữ liệu về như cũ (PRD A26). */
@@ -149,7 +198,7 @@ public class TransactionService {
 
         transaction.restore();
         transactions.saveAndFlush(transaction);
-        record(userId, transaction, null, after, locked);
+        recorder.record(userId, transaction, null, after, locked);
         return views.one(userId, transaction);
     }
 
@@ -165,16 +214,9 @@ public class TransactionService {
         Map<Long, LockedWallet> locked = ledger.lockWallets(userId,
                 Stream.of(snapshots).flatMap(snapshot -> snapshot.walletIds().stream()).collect(Collectors.toSet()));
         if (!Objects.equals(transactions.findCurrentVersion(transaction.getId(), userId).orElse(null), transaction.getVersion())) {
-            throw changedElsewhere();
+            throw ApiException.changedElsewhere();
         }
         return locked;
-    }
-
-    private void record(Long userId, Transaction transaction, TransactionSnapshot before, TransactionSnapshot after,
-            Map<Long, LockedWallet> locked) {
-        ledger.replaceEntries(userId, transaction.getId(), transaction.getTransactionDate(),
-                after == null ? List.of() : after.postings(), locked);
-        hooks.forEach(hook -> hook.afterChange(userId, transaction.getId(), before, after));
     }
 
     private static void apply(Transaction transaction, TransactionInput input) {
@@ -193,10 +235,10 @@ public class TransactionService {
     private static void requireUsableWallet(String field, Long walletId, Map<Long, LockedWallet> locked, Set<Long> alreadyUsed) {
         LockedWallet wallet = locked.get(walletId);
         if (wallet == null) {
-            throw TransactionRules.fieldError(ErrorCode.NOT_FOUND, field, "Không tìm thấy ví");
+            throw ApiException.onField(ErrorCode.NOT_FOUND, field, "Không tìm thấy ví");
         }
         if (wallet.isArchived() && !alreadyUsed.contains(walletId)) {
-            throw TransactionRules.fieldError(ErrorCode.WALLET_ARCHIVED, field, "Ví đã lưu trữ, không dùng cho giao dịch mới");
+            throw ApiException.onField(ErrorCode.WALLET_ARCHIVED, field, "Ví đã lưu trữ, không dùng cho giao dịch mới");
         }
     }
 
@@ -205,12 +247,12 @@ public class TransactionService {
             return;
         }
         Category category = categories.findForUse(userId, input.categoryId())
-                .orElseThrow(() -> TransactionRules.fieldError(ErrorCode.NOT_FOUND, "categoryId", "Không tìm thấy danh mục"));
+                .orElseThrow(() -> ApiException.onField(ErrorCode.NOT_FOUND, "categoryId", "Không tìm thấy danh mục"));
         if (!category.getType().name().equals(input.type().name())) {
-            throw TransactionRules.fieldError(ErrorCode.CATEGORY_TYPE_MISMATCH, "categoryId", ErrorCode.CATEGORY_TYPE_MISMATCH.title());
+            throw ApiException.onField(ErrorCode.CATEGORY_TYPE_MISMATCH, "categoryId", ErrorCode.CATEGORY_TYPE_MISMATCH.title());
         }
         if (category.getStatus() == CategoryStatus.ARCHIVED && !input.categoryId().equals(alreadyUsed)) {
-            throw TransactionRules.fieldError(ErrorCode.CATEGORY_ARCHIVED, "categoryId", "Danh mục đã lưu trữ, không dùng cho giao dịch mới");
+            throw ApiException.onField(ErrorCode.CATEGORY_ARCHIVED, "categoryId", "Danh mục đã lưu trữ, không dùng cho giao dịch mới");
         }
     }
 
@@ -221,10 +263,6 @@ public class TransactionService {
     }
 
     private static ApiException typeNotAllowed(String message) {
-        return TransactionRules.fieldError(ErrorCode.TRANSACTION_TYPE_NOT_ALLOWED, "type", message);
-    }
-
-    private static ApiException changedElsewhere() {
-        return new ApiException(ErrorCode.CONCURRENT_MODIFICATION, "Vui lòng tải lại trang rồi thử lại.");
+        return ApiException.onField(ErrorCode.TRANSACTION_TYPE_NOT_ALLOWED, "type", message);
     }
 }

@@ -342,7 +342,7 @@ Request `UpdateWalletRequest`: `name`, `type`, `description`, `initialBalance`, 
 Quy tắc:
 
 - Đổi `type`: được giữa `CASH`/`BANK`/`E_WALLET`/`OTHER`; không đổi sang hoặc khỏi `SAVINGS` khi ví đang gắn mục tiêu (`409 WALLET_TYPE_CHANGE_NOT_ALLOWED`); đổi sang `SAVINGS` yêu cầu `currentBalance ≥ 0` (`422 SAVINGS_BALANCE_NEGATIVE`).
-- Đổi `initialBalance`: sửa giao dịch số dư đầu kỳ qua `LedgerService` (0 → x: tạo; x → 0: xoá cứng; x → y: sửa). Áp dụng quy tắc ví tiết kiệm không âm.
+- Đổi `initialBalance`: sửa giao dịch số dư đầu kỳ qua `LedgerService` (0 → x: tạo với ngày là ngày tạo ví; x → 0: xoá cứng; x → y: sửa, giữ ngày cũ). Áp dụng quy tắc ví tiết kiệm không âm. Lần đổi này cũng tăng `version` của ví.
 - Ví đã lưu trữ vẫn sửa được tên, mô tả.
 
 Response `200` `WalletResponse`. Lỗi: `400`, `404`, `409 CONCURRENT_MODIFICATION`, `409 WALLET_TYPE_CHANGE_NOT_ALLOWED`, `422 SAVINGS_BALANCE_NEGATIVE`.
@@ -404,7 +404,7 @@ Tham số: `type` (`INCOME`/`EXPENSE`), `status` (`ACTIVE` mặc định, `ARCHI
 
 ### 6.2. `POST /categories`
 
-Request `CreateCategoryRequest`: `name` (1–50), `type` (`CategoryType`), `icon` (trong danh sách cho phép), `color` (`#RRGGBB`), `description` (tối đa 255).
+Request `SaveCategoryRequest`: `name` (1–50), `type` (`CategoryType`), `icon` (trong danh sách cho phép), `color` (`#RRGGBB`), `description` (tối đa 255).
 
 Response `201`. Lỗi: `400`, `409 CATEGORY_NAME_DUPLICATE`.
 
@@ -414,7 +414,7 @@ Response `200` `CategoryResponse`. Giao dịch theo danh mục lấy qua `GET /t
 
 ### 6.4. `PUT /categories/{id}`
 
-Request `UpdateCategoryRequest`: `name`, `type`, `icon`, `color`, `description`.
+Request `SaveCategoryRequest` (như khi tạo): `name`, `type`, `icon`, `color`, `description`.
 
 - Đổi `type` chỉ khi danh mục chưa có giao dịch (kể cả đã xoá mềm), ngân sách hay quy tắc định kỳ nào dùng; danh mục hệ thống không đổi loại. Lỗi `409 CATEGORY_TYPE_CHANGE_NOT_ALLOWED`.
 - Danh mục "Khác" vẫn đổi được tên, icon, màu (§7.5).

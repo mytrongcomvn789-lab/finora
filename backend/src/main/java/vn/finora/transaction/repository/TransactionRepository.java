@@ -1,12 +1,16 @@
 package vn.finora.transaction.repository;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import vn.finora.transaction.entity.Transaction;
 
-public interface TransactionRepository extends JpaRepository<Transaction, Long> {
+public interface TransactionRepository extends JpaRepository<Transaction, Long>, JpaSpecificationExecutor<Transaction> {
 
     Optional<Transaction> findByIdAndUserId(Long id, Long userId);
 
@@ -20,4 +24,20 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
     /** Đọc thẳng từ database, không qua bản đã nạp trong bộ nhớ. */
     @Query(nativeQuery = true, value = "SELECT version FROM transactions WHERE id = :id AND user_id = :userId")
     Optional<Long> findCurrentVersion(Long id, Long userId);
+
+    List<Transaction> findByUserIdAndOpeningBalanceTrueAndWalletIdIn(Long userId, Collection<Long> walletIds);
+
+    @Query("""
+            SELECT COUNT(t) > 0 FROM Transaction t
+            WHERE t.userId = :userId AND (t.walletId = :walletId OR t.toWalletId = :walletId) AND t.openingBalance = FALSE""")
+    boolean existsOnWallet(Long userId, Long walletId);
+
+    /** Xoá cứng, gồm cả bản ghi đã xoá mềm; bút toán xoá theo. */
+    @Modifying
+    @Query(nativeQuery = true, value = "DELETE FROM transactions WHERE user_id = :userId AND :walletId IN (wallet_id, to_wallet_id)")
+    void purgeWallet(Long userId, Long walletId);
+
+    /** Gồm cả bản ghi đã xoá mềm, vì hoàn tác vẫn cần danh mục. */
+    @Query(nativeQuery = true, value = "SELECT EXISTS (SELECT 1 FROM transactions WHERE user_id = :userId AND category_id = :categoryId)")
+    boolean existsInCategory(Long userId, Long categoryId);
 }

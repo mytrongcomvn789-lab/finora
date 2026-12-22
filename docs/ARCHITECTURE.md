@@ -175,6 +175,7 @@ flowchart TD
     settings --> user
     settings --> wallet
     wallet --> ledger
+    wallet --> user
     transaction --> ledger
     transaction --> wallet
     transaction --> category
@@ -194,6 +195,7 @@ Quy tắc:
 
 - Module chỉ gọi **service** của module khác, không gọi repository của module khác.
 - `transaction` không phụ thuộc `savings`. `transaction` khai báo interface `TransactionLifecycleHook`; `savings` cài đặt `GoalContributionHook`. Hook chạy **đồng bộ, trong cùng transaction** (không dùng event bất đồng bộ cho phần cần nhất quán).
+- Tương tự, `wallet` và `category` không phụ thuộc module dùng chúng: `wallet` khai báo `WalletTransactions` (số dư đầu kỳ, ví đã có giao dịch chưa), `category` khai báo `CategoryUsage` (danh mục có đang được dùng không); `transaction` cài đặt cả hai. Ngân sách và giao dịch định kỳ sau này cài đặt thêm `CategoryUsage`.
 - `notification` không được module nghiệp vụ gọi trực tiếp; nó lắng nghe event sau commit (§9).
 
 ### 4.2. Tầng trong mỗi module

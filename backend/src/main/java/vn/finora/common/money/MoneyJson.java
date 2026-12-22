@@ -2,6 +2,7 @@ package vn.finora.common.money;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Optional;
 import java.util.regex.Pattern;
 import org.springframework.boot.jackson.JacksonComponent;
 import tools.jackson.core.JsonGenerator;
@@ -19,6 +20,11 @@ import tools.jackson.databind.ValueSerializer;
 public class MoneyJson {
 
     private static final Pattern INPUT = Pattern.compile("-?\\d{1,17}(\\.0{1,2})?");
+
+    /** Đọc số tiền client gửi, trong JSON hay trên URL; rỗng nếu sai định dạng. */
+    public static Optional<BigDecimal> parse(String text) {
+        return INPUT.matcher(text).matches() ? Optional.of(new BigDecimal(text).setScale(2, RoundingMode.UNNECESSARY)) : Optional.empty();
+    }
 
     public static class Serializer extends ValueSerializer<BigDecimal> {
 
@@ -38,10 +44,9 @@ public class MoneyJson {
                 return (BigDecimal) context.handleUnexpectedToken(BigDecimal.class, parser);
             }
             String text = parser.getString();
-            if (!INPUT.matcher(text).matches()) {
-                return (BigDecimal) context.handleWeirdStringValue(BigDecimal.class, text, "invalid money");
-            }
-            return new BigDecimal(text).setScale(2, RoundingMode.UNNECESSARY);
+            Optional<BigDecimal> money = parse(text);
+            return money.isPresent() ? money.get()
+                    : (BigDecimal) context.handleWeirdStringValue(BigDecimal.class, text, "invalid money");
         }
     }
 }

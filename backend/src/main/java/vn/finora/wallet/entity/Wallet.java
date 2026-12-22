@@ -66,6 +66,27 @@ public class Wallet {
     protected Wallet() {
     }
 
+    public Wallet(Long userId, String name, WalletType type, String description) {
+        this.userId = userId;
+        setDetails(name, type, description);
+    }
+
+    public final void setDetails(String name, WalletType type, String description) {
+        this.name = name;
+        this.type = type;
+        this.description = description;
+    }
+
+    public void archive(Instant at) {
+        status = WalletStatus.ARCHIVED;
+        archivedAt = at;
+    }
+
+    public void unarchive() {
+        status = WalletStatus.ACTIVE;
+        archivedAt = null;
+    }
+
     public Long getId() {
         return id;
     }
@@ -80,5 +101,33 @@ public class Wallet {
 
     public WalletStatus getStatus() {
         return status;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public String getCurrency() {
+        return currency;
+    }
+
+    public BigDecimal getCurrentBalance() {
+        return currentBalance;
+    }
+
+    public Instant getArchivedAt() {
+        return archivedAt;
+    }
+
+    public long getVersion() {
+        return version;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
     }
 }

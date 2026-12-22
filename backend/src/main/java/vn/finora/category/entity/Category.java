@@ -76,6 +76,23 @@ public class Category {
         return category;
     }
 
+    /** Danh mục do người dùng tạo. */
+    public Category(Long userId) {
+        this.userId = userId;
+    }
+
+    public void setDetails(CategoryType type, String name, String icon, String color, String description) {
+        this.type = type;
+        this.name = name;
+        this.icon = icon;
+        this.color = color;
+        this.description = description;
+    }
+
+    public void setStatus(CategoryStatus status) {
+        this.status = status;
+    }
+
     public Long getId() {
         return id;
     }
@@ -98,5 +115,25 @@ public class Category {
 
     public CategoryStatus getStatus() {
         return status;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public boolean isDefault() {
+        return isDefault;
+    }
+
+    public boolean isSystem() {
+        return systemKey != null;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
     }
 }

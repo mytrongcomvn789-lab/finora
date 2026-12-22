@@ -1,0 +1,22 @@
+package vn.finora.transaction.service;
+
+import java.util.Optional;
+import org.springframework.stereotype.Component;
+import vn.finora.category.service.CategoryUsage;
+import vn.finora.common.error.ErrorCode;
+import vn.finora.transaction.repository.TransactionRepository;
+
+@Component
+class TransactionCategoryUsage implements CategoryUsage {
+
+    private final TransactionRepository transactions;
+
+    TransactionCategoryUsage(TransactionRepository transactions) {
+        this.transactions = transactions;
+    }
+
+    @Override
+    public Optional<ErrorCode> find(Long userId, Long categoryId) {
+        return transactions.existsInCategory(userId, categoryId) ? Optional.of(ErrorCode.CATEGORY_HAS_TRANSACTIONS) : Optional.empty();
+    }
+}

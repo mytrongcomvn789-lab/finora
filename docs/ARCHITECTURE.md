@@ -544,7 +544,7 @@ Cách mỗi phía đọc `.env` (không thêm dependency):
 
 | Phía | Cách đọc |
 |---|---|
-| Docker Compose | Tự đọc `.env` cạnh `docker-compose.yml`. `COMPOSE_PROJECT_NAME` là biến chuẩn của Compose. Cổng khai báo `ports: ["${POSTGRES_PORT:-5432}:5432"]`. **Không** đặt `container_name` và không đặt tên volume/network cố định, để Compose tự gắn tiền tố theo tên project |
+| Docker Compose | Tự đọc `.env` cạnh `docker-compose.yml`. `COMPOSE_PROJECT_NAME` là biến chuẩn của Compose. Cổng khai báo `ports: ["127.0.0.1:${POSTGRES_PORT:-5432}:5432"]` (chỉ máy này kết nối được). **Không** đặt `container_name` và không đặt tên volume/network cố định, để Compose tự gắn tiền tố theo tên project |
 | Backend | `application.yml`: `spring.config.import: optional:file:../.env[.properties]` (chạy `./gradlew bootRun` trong `backend/`); `server.port: ${BACKEND_PORT:8080}`; profile `local` dựng URL DB `${DB_URL:jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/${POSTGRES_DB:finora}}`. Biến môi trường thật vẫn ưu tiên hơn file |
 | Frontend | `pnpm dev` chạy `node scripts/dev.mjs`: đọc `../.env` bằng `process.loadEnvFile` của Node, đặt `BACKEND_URL` mặc định `http://localhost:${BACKEND_PORT}` nếu chưa có, rồi chạy `next dev -p ${FRONTEND_PORT}` |
 | Playwright | `playwright.config.ts` đọc `../.env` cùng cách, `baseURL` và `webServer.port` theo `FRONTEND_PORT` |

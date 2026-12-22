@@ -2,11 +2,50 @@
 
 Website quản lý tài chính cá nhân: theo dõi thu chi, ví, ngân sách, mục tiêu tiết kiệm, giao dịch định kỳ và báo cáo. Tiền tệ: VND.
 
-> Dự án đang ở giai đoạn thiết kế, chưa có code ứng dụng.
+> Dự án đang ở giai đoạn 1 (dựng nền tảng). Hiện chạy được database local, chưa có code ứng dụng.
+
+## Chạy trên máy
+
+Cần có Docker (Docker Desktop trên Windows/macOS, đang mở).
+
+1. Tạo file `.env` từ mẫu:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Mở `.env`, thay các giá trị `change-me...` đang dùng:
+   - `POSTGRES_PASSWORD`: mật khẩu tự đặt cho database local.
+   - `PROXY_SHARED_SECRET`: chuỗi ngẫu nhiên, tạo bằng `openssl rand -hex 32`.
+
+3. Chạy PostgreSQL và đợi tới khi sẵn sàng:
+
+   ```bash
+   docker compose up -d --wait
+   ```
+
+Các lệnh hay dùng:
+
+| Việc | Lệnh |
+|---|---|
+| Xem trạng thái | `docker compose ps` |
+| Mở `psql` | `docker compose exec postgres psql -U finora -d finora` |
+| Dừng, giữ dữ liệu | `docker compose down` |
+| Dừng và **xoá toàn bộ dữ liệu** | `docker compose down -v` |
+
+Xem dữ liệu bằng giao diện: dùng DBeaver hoặc pgAdmin, kết nối `localhost`, cổng `POSTGRES_PORT`, database, tài khoản và mật khẩu theo `.env`.
+
+Lưu ý:
+
+- **Cổng 5432 đã bị chiếm:** đổi `POSTGRES_PORT` trong `.env` rồi chạy lại bước 3.
+- **Đổi `POSTGRES_PASSWORD` sau lần chạy đầu:** không có tác dụng, vì mật khẩu được lưu cùng dữ liệu. Đổi bằng `ALTER USER` trong `psql`, hoặc xoá dữ liệu và tạo lại.
+- **Chạy nhiều worktree cùng lúc:** mỗi worktree cần `.env` với cổng và tên project riêng, xem [ARCHITECTURE.md §13.1](docs/ARCHITECTURE.md).
 
 ## Tài liệu
 
 - [Yêu cầu sản phẩm (PRD)](docs/PRD.md)
+- [Kiến trúc](docs/ARCHITECTURE.md), [cơ sở dữ liệu](docs/DATABASE.md), [API](docs/API_SPECIFICATION.md), [giao diện](docs/UI_GUIDELINES.md)
+- [Lộ trình phát triển](docs/DEVELOPMENT_ROADMAP.md)
 - [Hướng dẫn cho Claude Code](CLAUDE.md): stack, cấu trúc thư mục, quy tắc nghiệp vụ, design system
 
 ## Công nghệ

@@ -3,7 +3,8 @@ import { expect, test } from "@playwright/test";
 /** Đi trọn đường trình duyệt → Next.js → Spring Boot → PostgreSQL. Xoá cùng trang /spike. */
 test("đăng nhập, giữ phiên, đăng xuất", async ({ page, context }) => {
   await page.goto("/spike");
-  const result = page.getByRole("status");
+  // Next.js dev cũng có một role="status" (nhãn "Compiling..."), nên chỉ lấy ô kết quả của trang
+  const result = page.locator("main").getByRole("status");
   const click = (name: string) => page.getByRole("button", { name }).click();
 
   await click("Đăng nhập");

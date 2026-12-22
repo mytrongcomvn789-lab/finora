@@ -2,11 +2,11 @@
 
 Website quản lý tài chính cá nhân: theo dõi thu chi, ví, ngân sách, mục tiêu tiết kiệm, giao dịch định kỳ và báo cáo. Tiền tệ: VND.
 
-> Dự án đang ở giai đoạn 1 (dựng nền tảng). Hiện chạy được database local, chưa có code ứng dụng.
+> Dự án đang ở giai đoạn 1 (dựng nền tảng). Hiện chạy được database local và khung backend, chưa có tính năng.
 
 ## Chạy trên máy
 
-Cần có Docker (Docker Desktop trên Windows/macOS, đang mở).
+Cần có Docker (Docker Desktop trên Windows/macOS, đang mở) và JDK 21.
 
 1. Tạo file `.env` từ mẫu:
 
@@ -23,6 +23,17 @@ Cần có Docker (Docker Desktop trên Windows/macOS, đang mở).
    ```bash
    docker compose up -d --wait
    ```
+
+4. Chạy backend (terminal riêng):
+
+   ```bash
+   cd backend
+   ./gradlew bootRun
+   ```
+
+   Tài liệu API: `http://localhost:8080/api/v1/swagger-ui` (cổng theo `BACKEND_PORT`).
+
+Chạy test backend: `./gradlew test` trong `backend/`. Test tự tạo database tạm bằng Docker, không đụng tới database local.
 
 Các lệnh hay dùng:
 
@@ -51,5 +62,5 @@ Lưu ý:
 ## Công nghệ
 
 - Frontend: Next.js, TypeScript, Tailwind CSS, shadcn/ui
-- Backend: Java 21, Spring Boot 3, Spring Security, Spring Data JPA, Flyway
+- Backend: Java 21, Spring Boot 4, Spring Security, Spring Data JPA, Flyway
 - Database: PostgreSQL

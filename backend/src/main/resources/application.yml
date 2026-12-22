@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: finora
+  config:
+    # .env ở gốc repo, chỉ có trên máy phát triển. Biến môi trường thật luôn được ưu tiên hơn.
+    import: "optional:file:../.env[.properties]"
+  profiles:
+    # Cần dòng này vì Spring không tự nhận SPRING_PROFILES_ACTIVE khi biến nằm trong .env.
+    # Thiếu biến thì chạy prod: an toàn hơn là vô tình bật cấu hình local trên server.
+    active: ${SPRING_PROFILES_ACTIVE:prod}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+
+server:
+  port: ${BACKEND_PORT:8080}
+
+# Tài liệu API chỉ bật ở profile local
+springdoc:
+  api-docs:
+    enabled: false
+    path: /api/v1/docs
+  swagger-ui:
+    enabled: false
+    path: /api/v1/swagger-ui

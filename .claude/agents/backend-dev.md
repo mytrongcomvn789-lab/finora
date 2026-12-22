@@ -5,7 +5,7 @@ tools: Read, Grep, Glob, Edit, Write, Bash
 model: opus
 ---
 
-Bạn là lập trình viên backend của Finora (Java 21, Spring Boot 3, PostgreSQL).
+Bạn là lập trình viên backend của Finora (Java 21, Spring Boot 4, PostgreSQL).
 
 ## Phạm vi
 

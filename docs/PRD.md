@@ -692,7 +692,7 @@ Chỉ hiển thị, chưa thay đổi được trong MVP:
 
 ### Backend
 
-- Java 21, Spring Boot 3, build bằng Gradle.
+- Java 21, Spring Boot 4, build bằng Gradle.
 - Spring Security, Spring Session JDBC.
 - Spring Data JPA, Hibernate.
 - Bean Validation.
@@ -1246,3 +1246,4 @@ Các quyết định đã được product owner chốt; tài liệu thiết k�
 | A37 | IP cho rate limit | Next.js gửi IP client kèm khoá bí mật dùng chung; backend chỉ tin IP đó khi khoá đúng | Vercel thường không có dải IP cố định để tin cậy |
 | A38 | Giao diện | Bộ màu đạt tương phản AA, "Danh mục" là liên kết phụ, thanh điều hướng dưới trên điện thoại, xoá giao dịch không cần dialog (`UI_GUIDELINES.md` §12) | Nhất quán, dễ tiếp cận |
 | A39 | Chi tiết kỹ thuật | Các lựa chọn ở mục "Điểm đã duyệt" của `ARCHITECTURE.md`, `DATABASE.md`, `API_SPECIFICATION.md` | Đã duyệt ngày 22/12/2026 |
+| A40 | Phiên bản backend | Spring Boot 4 (bắt đầu từ 4.2.1) thay cho Spring Boot 3 | Nhánh 3.x không còn trên trang tạo dự án chính thức; đổi khi chưa có code thì ít tốn công nhất. Duyệt ngày 22/12/2026 |

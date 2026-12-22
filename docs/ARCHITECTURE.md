@@ -545,7 +545,7 @@ Cách mỗi phía đọc `.env` (không thêm dependency):
 | Phía | Cách đọc |
 |---|---|
 | Docker Compose | Tự đọc `.env` cạnh `docker-compose.yml`. `COMPOSE_PROJECT_NAME` là biến chuẩn của Compose. Cổng khai báo `ports: ["127.0.0.1:${POSTGRES_PORT:-5432}:5432"]` (chỉ máy này kết nối được). **Không** đặt `container_name` và không đặt tên volume/network cố định, để Compose tự gắn tiền tố theo tên project |
-| Backend | `application.yml`: `spring.config.import: optional:file:../.env[.properties]` (chạy `./gradlew bootRun` trong `backend/`); `server.port: ${BACKEND_PORT:8080}`; profile `local` dựng URL DB `${DB_URL:jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/${POSTGRES_DB:finora}}`. Biến môi trường thật vẫn ưu tiên hơn file |
+| Backend | `application.yml`: `spring.config.import: optional:file:../.env[.properties]` (chạy `./gradlew bootRun` trong `backend/`); `spring.profiles.active: ${SPRING_PROFILES_ACTIVE:prod}` để nhận profile từ `.env`, thiếu biến thì chạy `prod`; `server.port: ${BACKEND_PORT:8080}`; profile `local` dựng URL DB `${DB_URL:jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/${POSTGRES_DB:finora}}`. Biến môi trường thật vẫn ưu tiên hơn file |
 | Frontend | `pnpm dev` chạy `node scripts/dev.mjs`: đọc `../.env` bằng `process.loadEnvFile` của Node, đặt `BACKEND_URL` mặc định `http://localhost:${BACKEND_PORT}` nếu chưa có, rồi chạy `next dev -p ${FRONTEND_PORT}` |
 | Playwright | `playwright.config.ts` đọc `../.env` cùng cách, `baseURL` và `webServer.port` theo `FRONTEND_PORT` |
 | Testcontainers | Không cần cấu hình: mỗi lần chạy test dùng container và cổng ngẫu nhiên riêng |
@@ -570,7 +570,7 @@ Sau khi tạo worktree: chép `.env` từ thư mục chính, sửa 5 giá trị 
 
 ### 14.1. Backend
 
-- **Unit test (JUnit 5 + Mockito)**: hàm thuần và service có phụ thuộc mock: sinh bút toán, `RecurrenceCalculator`, `DateRanges`, đánh giá mức ngân sách, chuyển trạng thái mục tiêu, kiểm tra quy tắc giao dịch, parse/serialize tiền.
+- **Unit test (JUnit + Mockito)**: hàm thuần và service có phụ thuộc mock: sinh bút toán, `RecurrenceCalculator`, `DateRanges`, đánh giá mức ngân sách, chuyển trạng thái mục tiêu, kiểm tra quy tắc giao dịch, parse/serialize tiền.
 - **Integration test (Testcontainers PostgreSQL 17)**: `@SpringBootTest` + MockMvc, migration Flyway thật, `MutableClock`. Bắt buộc cho sổ cái/số dư, cô lập dữ liệu, chống trùng, giao dịch định kỳ (`testing.md`). Sau mỗi kịch bản sổ cái chạy truy vấn đối soát.
 - **Test đồng thời**: dùng `ExecutorService` + `CountDownLatch` gửi nhiều request song song.
 - Không dùng `double`/`float` trong test; so sánh tiền bằng `compareTo` hoặc chuỗi.

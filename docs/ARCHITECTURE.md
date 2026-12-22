@@ -128,7 +128,7 @@ backend/
     │   │   ├── FinoraApplication.java
     │   │   ├── common/
     │   │   │   ├── error/         # ApiException, ErrorCode, GlobalExceptionHandler (@RestControllerAdvice)
-    │   │   │   ├── money/         # MoneyJson (serializer/deserializer chuỗi), MoneyValidator
+    │   │   │   ├── money/         # MoneyJson (mọi BigDecimal trong JSON là chuỗi)
     │   │   │   ├── time/          # AppClock (Clock zone Asia/Ho_Chi_Minh), DateRanges (tuần/tháng/năm)
     │   │   │   ├── security/      # CurrentUser, @AuthenticatedUserId resolver
     │   │   │   ├── web/           # PageResponse, SortWhitelist, TraceIdFilter
@@ -481,7 +481,7 @@ Chuông trên topbar gọi `GET /notifications/unread-count` mỗi 60 giây khi 
 
 ## 11. Xử lý lỗi tập trung
 
-- `ApiException(ErrorCode code, String detail, Map<String,Object> params)`; `ErrorCode` là enum chứa HTTP status, `title` tiếng Việt.
+- `ApiException(ErrorCode code, String detail, List<FieldProblem> errors)`; `ErrorCode` là enum chứa HTTP status, `title` tiếng Việt.
 - `GlobalExceptionHandler` (`@RestControllerAdvice`, kế thừa `ResponseEntityExceptionHandler`) trả `ProblemDetail` với `code`, `errors`, `traceId`:
 
 | Exception | Kết quả |
@@ -495,6 +495,7 @@ Chuông trên topbar gọi `GET /notifications/unread-count` mỗi 60 giây khi 
 | `MaxUploadSizeExceededException` | `413 AVATAR_TOO_LARGE` |
 | còn lại | `500 INTERNAL_ERROR`, log `ERROR` kèm stack trace |
 
+- Lỗi xảy ra ngoài Spring MVC (trong filter, trong Tomcat) đi qua `FallbackErrorController` (`/error`) để có cùng định dạng.
 - Lỗi `401/403` của Spring Security cũng đi qua cùng định dạng (cấu hình `AuthenticationEntryPoint` và `AccessDeniedHandler`).
 
 ---

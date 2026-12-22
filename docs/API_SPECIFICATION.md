@@ -104,6 +104,7 @@ Vượt → `429 RATE_LIMITED` kèm header `Retry-After` (giây).
 ]
 ```
 
+- `code` trong `errors`: tên annotation Bean Validation dạng `UPPER_SNAKE` (`NOT_BLANK`, `SIZE`...), hoặc `INVALID_MONEY` (sai định dạng tiền), `INVALID_FORMAT` (sai kiểu dữ liệu).
 - `traceId`: trùng với `traceId` trong log.
 - Lỗi 500 không bao giờ trả stack trace hay thông điệp nội bộ.
 
@@ -115,6 +116,7 @@ Vượt → `429 RATE_LIMITED` kèm header `Retry-After` (giây).
 | `401` | Chưa đăng nhập, sai thông tin đăng nhập |
 | `403` | CSRF sai |
 | `404` | Không tồn tại hoặc không thuộc người dùng |
+| `405`, `415` | Sai method, sai `Content-Type` |
 | `409` | Xung đột trạng thái (trùng, đang được dùng, sai `version`) |
 | `413` | File quá lớn |
 | `422` | Vi phạm quy tắc nghiệp vụ |
@@ -130,6 +132,8 @@ Vượt → `429 RATE_LIMITED` kèm header `Retry-After` (giây).
 | `INVALID_CREDENTIALS` | 401 | Email hoặc mật khẩu không đúng (không nói rõ cái nào) |
 | `CSRF_INVALID` | 403 | Thiếu hoặc sai CSRF token |
 | `NOT_FOUND` | 404 | Tài nguyên không tồn tại hoặc không thuộc người dùng |
+| `METHOD_NOT_ALLOWED` | 405 | Đường dẫn không hỗ trợ method này |
+| `UNSUPPORTED_MEDIA_TYPE` | 415 | `Content-Type` không được hỗ trợ |
 | `CONCURRENT_MODIFICATION` | 409 | `version` không khớp |
 | `RATE_LIMITED` | 429 | Quá nhiều yêu cầu |
 | `INTERNAL_ERROR` | 500 | Lỗi hệ thống |

@@ -2,4 +2,6 @@ allowBuilds:
   sharp: false
   unrs-resolver: false
 # Cố định đúng phiên bản khi thêm thư viện
+minimumReleaseAgeExclude:
+  - "@hookform/resolvers@7.0.25"
 savePrefix: ""

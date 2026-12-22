@@ -1,0 +1,136 @@
+package vn.finora.auth.service;
+
+import io.github.bucket4j.Bucket;
+import io.github.bucket4j.ConsumptionProbe;
+import io.github.bucket4j.TimeMeter;
+import java.net.InetAddress;
+import java.net.UnknownHostException;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Arrays;
+import java.util.HexFormat;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.atomic.AtomicReference;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import vn.finora.common.error.RateLimitedException;
+
+/**
+ * Giới hạn số lần thử của các API xác thực (docs/API_SPECIFICATION.md §1.8). Lưu trong bộ nhớ vì chỉ có một
+ * instance backend; khởi động lại thì đếm lại từ đầu.
+ */
+@Service
+public class AuthRateLimiter {
+
+    private static final Logger log = LoggerFactory.getLogger(AuthRateLimiter.class);
+    private static final Duration CLEANUP_INTERVAL = Duration.ofMinutes(10);
+
+    private enum Rule {
+        LOGIN_BY_IP(30, Duration.ofHours(1)),
+        LOGIN_BY_ACCOUNT(5, Duration.ofMinutes(1)),
+        REGISTER_BY_IP(5, Duration.ofHours(1));
+
+        private final long attempts;
+        private final Duration period;
+
+        Rule(long attempts, Duration period) {
+            this.attempts = attempts;
+            this.period = period;
+        }
+    }
+
+    private record Key(Rule rule, String subject) {
+    }
+
+    private final ConcurrentMap<Key, Bucket> buckets = new ConcurrentHashMap<>();
+    private final AtomicReference<Instant> lastCleanup;
+    private final Clock clock;
+    private final TimeMeter timeMeter;
+
+    AuthRateLimiter(Clock clock) {
+        this.clock = clock;
+        this.timeMeter = new ClockTimeMeter(clock);
+        this.lastCleanup = new AtomicReference<>(clock.instant());
+    }
+
+    /** Kiểm tra theo IP trước, nhờ đó một IP không tạo được vô hạn khoá bằng cách đổi email. */
+    public void checkLogin(String clientIp, String email) {
+        String network = network(clientIp);
+        consume(Rule.LOGIN_BY_IP, network, clientIp);
+        // Email thật không dài quá 254 ký tự; cắt bớt để chuỗi gửi bừa không chiếm bộ nhớ
+        String account = email.substring(0, Math.min(email.length(), 254));
+        consume(Rule.LOGIN_BY_ACCOUNT, network + " " + account, clientIp);
+    }
+
+    public void checkRegister(String clientIp) {
+        consume(Rule.REGISTER_BY_IP, network(clientIp), clientIp);
+    }
+
+    private void consume(Rule rule, String subject, String clientIp) {
+        removeUnusedBuckets();
+        ConsumptionProbe[] probe = new ConsumptionProbe[1];
+        // Trừ lượt ngay trong compute để không trùng lúc với việc dọn khoá cũ
+        buckets.compute(new Key(rule, subject), (key, existing) -> {
+            Bucket bucket = existing == null ? newBucket(rule) : existing;
+            probe[0] = bucket.tryConsumeAndReturnRemaining(1);
+            return bucket;
+        });
+        if (!probe[0].isConsumed()) {
+            log.warn("Vượt giới hạn {} từ IP {}", rule, clientIp);
+            throw new RateLimitedException(Duration.ofNanos(probe[0].getNanosToWaitForRefill()));
+        }
+    }
+
+    private Bucket newBucket(Rule rule) {
+        return Bucket.builder()
+                .addLimit(limit -> limit.capacity(rule.attempts).refillGreedy(rule.attempts, rule.period))
+                .withCustomTimePrecision(timeMeter)
+                .build();
+    }
+
+    /** Khoá đã hồi đủ lượt thì không khác gì khoá mới, nên xoá đi để bộ nhớ không tăng mãi. */
+    private void removeUnusedBuckets() {
+        Instant now = clock.instant();
+        Instant last = lastCleanup.get();
+        if (now.isBefore(last.plus(CLEANUP_INTERVAL)) || !lastCleanup.compareAndSet(last, now)) {
+            return;
+        }
+        for (Key key : buckets.keySet()) {
+            buckets.computeIfPresent(key, (k, bucket) -> bucket.getAvailableTokens() >= k.rule().attempts ? null : bucket);
+        }
+    }
+
+    int size() {
+        return buckets.size();
+    }
+
+    /** Một người dùng IPv6 thường có cả dải /64, nên tính chung cả dải; nếu không chỉ cần đổi IP là thoát giới hạn. */
+    private static String network(String ip) {
+        if (!ip.contains(":")) {
+            return ip;
+        }
+        try {
+            byte[] address = InetAddress.getByName(ip).getAddress(); // có dấu ":" nên không bao giờ tra DNS
+            return address.length == 16 ? HexFormat.of().formatHex(Arrays.copyOf(address, 8)) : InetAddress.getByAddress(address).getHostAddress();
+        } catch (UnknownHostException e) {
+            return ip;
+        }
+    }
+
+    private record ClockTimeMeter(Clock clock) implements TimeMeter {
+
+        @Override
+        public long currentTimeNanos() {
+            Instant now = clock.instant();
+            return now.getEpochSecond() * 1_000_000_000L + now.getNano();
+        }
+
+        @Override
+        public boolean isWallClockBased() {
+            return true;
+        }
+    }
+}

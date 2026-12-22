@@ -29,3 +29,18 @@ it("không biết IP hoặc thiếu khoá thì bỏ cả hai header", () => {
   vi.stubEnv("PROXY_SHARED_SECRET", "");
   expect(forwarded({ "x-real-ip": "203.0.113.5" })).toEqual({ ip: null, secret: null });
 });
+
+const redirectOf = (path: string, cookie = "") =>
+  proxy(new NextRequest(`http://localhost${path}`, { headers: { cookie } })).headers.get("location");
+
+it("chưa đăng nhập thì chuyển về trang đăng nhập, nhớ trang đang mở", () => {
+  expect(redirectOf("/wallets/7?tab=a")).toBe("http://localhost/login?next=%2Fwallets%2F7%3Ftab%3Da");
+  expect(redirectOf("/dashboard", "FINORA_SESSION=x")).toBeNull();
+});
+
+it("trang công khai không bị chặn, kể cả khi còn cookie cũ", () => {
+  for (const path of ["/", "/login", "/register", "/khong-co"]) {
+    expect(redirectOf(path), path).toBeNull();
+    expect(redirectOf(path, "FINORA_SESSION=x"), path).toBeNull();
+  }
+});

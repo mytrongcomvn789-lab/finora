@@ -6,6 +6,7 @@ import jakarta.servlet.http.Cookie;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -17,12 +18,20 @@ public final class Browser {
 
     public static final String PASSWORD = "matkhau123";
 
+    private static final AtomicInteger NEXT_IP = new AtomicInteger();
+
+    /** Mỗi trình duyệt một IP, để rate limit của test này không chặn test khác. */
+    private final String ip = ipOf(NEXT_IP.incrementAndGet());
     private final MockMvc mvc;
     private final Map<String, Cookie> cookies = new LinkedHashMap<>();
 
     public Browser(MockMvc mvc) throws Exception {
         this.mvc = mvc;
         get("/api/v1/auth/csrf");
+    }
+
+    private static String ipOf(int number) {
+        return "10.%d.%d.%d".formatted(number >> 16 & 255, number >> 8 & 255, number & 255);
     }
 
     /** Trình duyệt đã đăng ký và đăng nhập bằng một người dùng mới. */
@@ -55,7 +64,7 @@ public final class Browser {
     }
 
     private ResultActions send(HttpMethod method, String path, String json) throws Exception {
-        MockHttpServletRequestBuilder builder = request(method, path);
+        MockHttpServletRequestBuilder builder = request(method, path).remoteAddress(ip);
         if (!cookies.isEmpty()) {
             builder.cookie(cookies.values().toArray(Cookie[]::new));
         }

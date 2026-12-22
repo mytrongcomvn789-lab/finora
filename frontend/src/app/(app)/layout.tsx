@@ -1,6 +1,6 @@
 import { AppShell } from "@/components/layout/app-shell";
 
-/** Kiểm tra đăng nhập (`/auth/me`) thêm ở giai đoạn 2. */
+/** `proxy.ts` chặn người chưa đăng nhập; phiên hết hạn thì `/auth/me` trong AccountPanel phát hiện. */
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return <AppShell>{children}</AppShell>;
 }

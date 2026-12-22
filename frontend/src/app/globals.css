@@ -115,6 +115,11 @@
     border-color: var(--border);
   }
 
+  /* Chừa chỗ cho topbar và thanh điều hướng dưới, để mục đang focus không bị che */
+  html {
+    scroll-padding: 4.5rem 0 5.5rem;
+  }
+
   body {
     background: var(--background);
     color: var(--foreground);

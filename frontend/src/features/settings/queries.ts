@@ -2,10 +2,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { settingsApi } from "./api";
 import type { EditableSettings, Settings } from "./types";
 
-const KEY = ["settings"];
+export const SETTINGS_KEY = ["settings"];
 
 export function useSettings() {
-  return useQuery({ queryKey: KEY, queryFn: ({ signal }) => settingsApi.get(signal), staleTime: 5 * 60_000 });
+  return useQuery({ queryKey: SETTINGS_KEY, queryFn: ({ signal }) => settingsApi.get(signal), staleTime: 5 * 60_000 });
 }
 
 /**
@@ -17,14 +17,14 @@ export function useUpdateSettings() {
   return useMutation({
     scope: { id: "settings" },
     mutationFn: (changes: Partial<EditableSettings>) => {
-      const current = client.getQueryData<Settings>(KEY);
+      const current = client.getQueryData<Settings>(SETTINGS_KEY);
       if (!current) throw new Error("Chưa tải xong cài đặt");
       return settingsApi.update({ ...current, ...changes });
     },
     onMutate: async (changes) => {
-      await client.cancelQueries({ queryKey: KEY });
-      const before = client.getQueryData<Settings>(KEY);
-      client.setQueryData<Settings>(KEY, (current) => current && { ...current, ...changes });
+      await client.cancelQueries({ queryKey: SETTINGS_KEY });
+      const before = client.getQueryData<Settings>(SETTINGS_KEY);
+      client.setQueryData<Settings>(SETTINGS_KEY, (current) => current && { ...current, ...changes });
       return { before };
     },
     onError: (_error, changes, context) => {
@@ -32,7 +32,7 @@ export function useUpdateSettings() {
       if (!before) return;
       // Chỉ trả lại các mục của lần lưu này, vì có thể mục khác vừa được đổi
       const previous = Object.fromEntries(Object.keys(changes).map((key) => [key, before[key as keyof Settings]]));
-      client.setQueryData<Settings>(KEY, (current) => current && { ...current, ...previous });
+      client.setQueryData<Settings>(SETTINGS_KEY, (current) => current && { ...current, ...previous });
     },
   });
 }

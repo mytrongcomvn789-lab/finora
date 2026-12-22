@@ -984,7 +984,7 @@ Dự án không có hạn chót. Các giai đoạn đi theo thứ tự phụ thu
 - Khởi tạo GitHub repository.
 - Khởi tạo frontend và backend.
 - Kết nối PostgreSQL, thiết lập Flyway.
-- Dựng thử cơ chế Next.js chuyển tiếp `/api` sang backend, kèm cookie session và CSRF, trên môi trường giống production (frontend trên Vercel, backend trên VPS) với một endpoint mẫu. Phải chạy được trước khi sang giai đoạn 2.
+- Dựng thử cơ chế Next.js chuyển tiếp `/api` sang backend, kèm cookie session và CSRF, trên môi trường giống production (frontend trên Vercel, backend chạy profile `prod` sau HTTPS) với một endpoint mẫu. Phải chạy được trước khi sang giai đoạn 2. Đã đạt ngày 22/12/2026; phần VPS chuyển sang giai đoạn 8 (A41).
 
 Kết quả: cấu trúc dự án, ERD, wireframe ban đầu, môi trường phát triển.
 
@@ -1247,3 +1247,4 @@ Các quyết định đã được product owner chốt; tài liệu thiết k�
 | A38 | Giao diện | Bộ màu đạt tương phản AA, "Danh mục" là liên kết phụ, thanh điều hướng dưới trên điện thoại, xoá giao dịch không cần dialog (`UI_GUIDELINES.md` §12) | Nhất quán, dễ tiếp cận |
 | A39 | Chi tiết kỹ thuật | Các lựa chọn ở mục "Điểm đã duyệt" của `ARCHITECTURE.md`, `DATABASE.md`, `API_SPECIFICATION.md` | Đã duyệt ngày 22/12/2026 |
 | A40 | Phiên bản backend | Spring Boot 4 (bắt đầu từ 4.2.1) thay cho Spring Boot 3 | Nhánh 3.x không còn trên trang tạo dự án chính thức; đổi khi chưa có code thì ít tốn công nhất. Duyệt ngày 22/12/2026 |
+| A41 | Dựng thử deploy | Giai đoạn 1 thử Vercel với backend qua đường hầm HTTPS tạm; dựng VPS và tên miền ở giai đoạn 8, trước khi có người dùng thật | Phần dễ sai nhất (Vercel chuyển tiếp cookie, CSRF, IP) đã kiểm chứng mà chưa tốn chi phí |

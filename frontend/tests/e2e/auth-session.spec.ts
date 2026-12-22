@@ -1,7 +1,5 @@
-import { randomUUID } from "node:crypto";
-import { expect, type Page, test } from "@playwright/test";
-
-const PASSWORD = "mat-khau-e2e-123";
+import type { Page } from "@playwright/test";
+import { expect, newEmail, PASSWORD, test } from "./support";
 
 type Result = { status: number; body: { code?: string; email?: string } | null };
 
@@ -27,7 +25,7 @@ function call(page: Page, method: string, path: string, body?: object, csrf?: st
 }
 
 async function registerAndLogin(page: Page) {
-  const email = `e2e-${randomUUID()}@example.com`;
+  const email = newEmail();
   await page.goto("/");
   const registered = await call(page, "POST", "/auth/register", {
     fullName: "Người Dùng Thử",

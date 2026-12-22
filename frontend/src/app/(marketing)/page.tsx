@@ -20,7 +20,7 @@ export default function HomePage() {
         <h1 className="text-5xl font-semibold tracking-tight md:text-6xl">{vi.app.name}</h1>
         <p className="max-w-md text-muted-foreground">{vi.app.description}</p>
         <Link href="/register" className={cn(buttonVariants({ variant: "accent", size: "lg" }), "rounded-full")}>Bắt đầu miễn phí</Link>
-        <Link href="/dashboard" className={cn(buttonVariants({ variant: "link" }), "h-11")}>Xem bản phác trong app ›</Link>
+        <Link href="/dashboard" className={cn(buttonVariants({ variant: "link" }), "h-11")}>Vào ứng dụng ›</Link>
         <div className="grid w-full grid-cols-1 gap-4 md:grid-cols-12 md:gap-6">
           <WireframeBlock label="Ảnh chụp giao diện Tổng quan" height="lg" />
           {FEATURES.map((label) => <WireframeBlock key={label} label={label} width="quarter" />)}

@@ -13,9 +13,11 @@ import org.springframework.web.bind.annotation.RestController;
 import vn.finora.auth.dto.CurrentUserResponse;
 import vn.finora.auth.dto.LoginRequest;
 import vn.finora.auth.dto.RegisterRequest;
+import vn.finora.auth.service.AuthRateLimiter;
 import vn.finora.auth.service.AuthService;
 import vn.finora.auth.service.SessionLogin;
 import vn.finora.common.security.AuthenticatedUserId;
+import vn.finora.common.security.ClientIpResolver;
 import vn.finora.user.entity.User;
 
 /** Đăng xuất ({@code POST /auth/logout}) do Spring Security xử lý, khai báo trong SecurityConfig. */
@@ -25,10 +27,14 @@ public class AuthController {
 
     private final AuthService authService;
     private final SessionLogin sessionLogin;
+    private final AuthRateLimiter rateLimiter;
+    private final ClientIpResolver clientIps;
 
-    AuthController(AuthService authService, SessionLogin sessionLogin) {
+    AuthController(AuthService authService, SessionLogin sessionLogin, AuthRateLimiter rateLimiter, ClientIpResolver clientIps) {
         this.authService = authService;
         this.sessionLogin = sessionLogin;
+        this.rateLimiter = rateLimiter;
+        this.clientIps = clientIps;
     }
 
     /** Cookie XSRF-TOKEN do filter CSRF đặt; endpoint này chỉ để client chủ động lấy trước lần ghi đầu tiên. */
@@ -40,11 +46,13 @@ public class AuthController {
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     CurrentUserResponse register(@Valid @RequestBody RegisterRequest body, HttpServletRequest request, HttpServletResponse response) {
+        rateLimiter.checkRegister(clientIps.resolve(request));
         return openSession(authService.register(body), request, response);
     }
 
     @PostMapping("/login")
     CurrentUserResponse login(@Valid @RequestBody LoginRequest body, HttpServletRequest request, HttpServletResponse response) {
+        rateLimiter.checkLogin(clientIps.resolve(request), body.email());
         return openSession(authService.authenticate(body), request, response);
     }
 

@@ -7,6 +7,8 @@ const baseURL = `http://localhost:${frontendPort}`;
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: true,
+  // Next.js dev biên dịch từng trang ở lần mở đầu tiên
+  timeout: 60_000,
   use: { baseURL, locale: "vi-VN", trace: "retain-on-failure" },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } } },

@@ -1,14 +1,19 @@
 import type { Metadata } from "next";
-import { AuthWireframe } from "@/components/wireframe/auth-wireframe";
+import { AuthLink } from "@/components/auth/auth-link";
+import { LoginForm } from "@/components/auth/login-form";
+import { vi } from "@/messages/vi";
 
-export const metadata: Metadata = { title: "Đăng nhập" };
+export const metadata: Metadata = { title: vi.auth.login };
 
 export default function LoginPage() {
   return (
-    <AuthWireframe
-      title="Đăng nhập"
-      blocks={["Email", "Mật khẩu (hiện/ẩn)", "Nút Đăng nhập"]}
-      links={[{ label: "Quên mật khẩu?", href: "/forgot-password" }, { label: "Tạo tài khoản", href: "/register" }]}
-    />
+    <>
+      <h1 className="mb-6 text-2xl font-semibold tracking-tight">{vi.auth.login}</h1>
+      <LoginForm />
+      <div className="mt-2 flex flex-wrap justify-between gap-x-4 text-sm">
+        <AuthLink href="/forgot-password">{vi.auth.forgotPassword}</AuthLink>
+        <AuthLink href="/register">{vi.auth.register}</AuthLink>
+      </div>
+    </>
   );
 }

@@ -2,7 +2,7 @@
 
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useSyncExternalStore } from "react";
+import { useHydrated } from "@/lib/use-hydrated";
 import { cn } from "@/lib/utils";
 import { vi } from "@/messages/vi";
 
@@ -12,12 +12,10 @@ const OPTIONS = [
   { value: "system", label: vi.theme.system, icon: Monitor },
 ] as const;
 
-const noSubscription = () => () => {};
-
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
   // Server không biết lựa chọn đã lưu, nên chỉ đánh dấu mục đang chọn sau khi chạy ở trình duyệt
-  const isClient = useSyncExternalStore(noSubscription, () => true, () => false);
+  const hydrated = useHydrated();
 
   return (
     <fieldset className="inline-flex rounded-full border bg-card p-1">
@@ -35,7 +33,7 @@ export function ThemeToggle() {
             type="radio"
             name="theme"
             value={value}
-            checked={isClient && theme === value}
+            checked={hydrated && theme === value}
             onChange={() => setTheme(value)}
             className="sr-only"
           />

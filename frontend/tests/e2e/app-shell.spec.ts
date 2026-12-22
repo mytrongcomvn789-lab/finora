@@ -1,11 +1,13 @@
-import { expect, test } from "@playwright/test";
 import { SCREENS } from "../../src/components/wireframe/screens";
+import { expect, signUp, test } from "./support";
 
 const AUTH = { "/login": "Đăng nhập", "/register": "Tạo tài khoản", "/forgot-password": "Quên mật khẩu", "/reset-password": "Đặt lại mật khẩu" };
 const PAGES = [
   ...Object.entries(SCREENS).map(([path, { title }]) => [`/${path.replace("[id]", "1")}`, title]),
   ...Object.entries(AUTH),
 ];
+
+test.beforeEach(async ({ page }) => void (await signUp(page)));
 
 // Chia nhóm để các nhóm chạy song song
 const GROUPS = 4;

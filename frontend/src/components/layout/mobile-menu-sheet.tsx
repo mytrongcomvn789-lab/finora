@@ -4,6 +4,7 @@ import { Menu, X } from "lucide-react";
 import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { vi } from "@/messages/vi";
+import { AccountPanel } from "./account-panel";
 import { MOBILE_MENU_NAV } from "./nav-items";
 import { NavLink } from "./nav-link";
 
@@ -39,6 +40,7 @@ export function MobileMenuSheet({ triggerClassName }: { triggerClassName: string
               ))}
             </ul>
           </nav>
+          <div className="mt-2 border-t pt-2"><AccountPanel /></div>
         </div>
       </dialog>
     </>

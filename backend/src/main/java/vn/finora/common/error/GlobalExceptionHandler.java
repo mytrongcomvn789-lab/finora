@@ -43,7 +43,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler
     ResponseEntity<Object> handleApi(ApiException ex, WebRequest request) {
-        return respond(ex.code(), ex.getMessage(), ex.errors(), new HttpHeaders(), request);
+        HttpHeaders headers = new HttpHeaders();
+        if (ex instanceof RateLimitedException limited) {
+            headers.set(HttpHeaders.RETRY_AFTER, String.valueOf(limited.retryAfterSeconds()));
+        }
+        return respond(ex.code(), ex.getMessage(), ex.errors(), headers, request);
     }
 
     @ExceptionHandler

@@ -1,14 +1,19 @@
 import type { Metadata } from "next";
-import { AuthWireframe } from "@/components/wireframe/auth-wireframe";
+import { AuthLink } from "@/components/auth/auth-link";
+import { RegisterForm } from "@/components/auth/register-form";
+import { vi } from "@/messages/vi";
 
-export const metadata: Metadata = { title: "Tạo tài khoản" };
+export const metadata: Metadata = { title: vi.auth.register };
 
 export default function RegisterPage() {
   return (
-    <AuthWireframe
-      title="Tạo tài khoản"
-      blocks={["Họ tên", "Email", "Mật khẩu (tối thiểu 8 ký tự)", "Xác nhận mật khẩu", "Nút Tạo tài khoản"]}
-      links={[{ label: "Đăng nhập", href: "/login" }]}
-    />
+    <>
+      <h1 className="mb-6 text-2xl font-semibold tracking-tight">{vi.auth.register}</h1>
+      <RegisterForm />
+      <p className="mt-2 flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
+        {vi.auth.haveAccount}
+        <AuthLink href="/login">{vi.auth.login}</AuthLink>
+      </p>
+    </>
   );
 }

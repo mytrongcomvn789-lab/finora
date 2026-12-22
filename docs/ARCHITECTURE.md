@@ -111,7 +111,7 @@ Nguyên tắc:
 - Query key theo module: `['transactions', filters]`, `['wallets']`... Sau khi tạo/sửa/xoá giao dịch, invalidate `transactions`, `wallets`, `reports`, `budgets`, `savings-goals`.
 - Tiền giữ dạng chuỗi trong state; chỉ chuyển sang số để vẽ biểu đồ (`Number(...)`, an toàn với VND tới 2^53).
 - `proxy.ts` (tên cũ là `middleware.ts`, đổi từ Next.js 16) phải nằm trong `src/`, cùng cấp `app/`; đặt ở gốc `frontend/` thì Next.js bỏ qua.
-- `proxy.ts` chỉ kiểm tra sự có mặt của cookie để chuyển hướng sớm; quyết định thật là `401` từ backend, `api-client` gặp `401` thì chuyển về `/login?next=...`.
+- `proxy.ts` chỉ kiểm tra sự có mặt của cookie để chuyển hướng sớm; quyết định thật là `401` từ backend, `api-client` gặp `401` thì chuyển về `/login?next=...`. Danh sách route cần đăng nhập ở `lib/private-paths.ts`. Người còn cookie vẫn mở được `/login`, vì cookie có thể đã hết hạn và chuyển đi sẽ gây lặp vô hạn. `next` chỉ được dẫn tới trang trong cùng origin (`lib/navigation.ts`).
 
 ---
 
@@ -259,7 +259,7 @@ sequenceDiagram
 
 ### 5.5. Rate limit
 
-Bucket4j in-memory (một instance backend), khoá theo IP và theo email đã chuẩn hoá, giới hạn ở `API_SPECIFICATION.md` §1.8. Áp dụng trong filter trước khi xử lý đăng nhập. Nếu sau này chạy nhiều instance thì chuyển sang lưu ở PostgreSQL.
+Bucket4j in-memory (một instance backend), khoá theo IP và theo email đã chuẩn hoá, giới hạn ở `API_SPECIFICATION.md` §1.8. `AuthRateLimiter` được gọi trong controller, sau khi dữ liệu hợp lệ và trước BCrypt, vì khoá theo email cần đọc body. Đăng nhập đúng cũng tính một lượt; form sai định dạng thì không. Lượt hồi dần đều theo thời gian (ví dụ 5 lần/phút là cứ 12 giây hồi một lượt). IPv6 tính chung theo dải /64. Khởi động lại backend thì đếm lại từ đầu. Nếu sau này chạy nhiều instance thì chuyển sang lưu ở PostgreSQL.
 
 ### 5.6. Mật khẩu và token
 

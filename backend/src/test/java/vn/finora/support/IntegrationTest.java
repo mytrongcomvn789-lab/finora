@@ -18,7 +18,7 @@ import org.springframework.test.context.ActiveProfiles;
 @Retention(RetentionPolicy.RUNTIME)
 @SpringBootTest
 @AutoConfigureMockMvc
-@ActiveProfiles({"test", "spike"})
+@ActiveProfiles("test")
 @Import({PostgresTestContainer.class, TestClock.class})
 public @interface IntegrationTest {
 }

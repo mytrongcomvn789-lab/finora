@@ -18,7 +18,7 @@ export default defineConfig({
       command: process.platform === "win32" ? ".\\gradlew.bat bootRun" : "./gradlew bootRun",
       cwd: "../backend",
       url: `${backendUrl}/api/v1/auth/csrf`,
-      env: { SPRING_PROFILES_ACTIVE: "local,spike" },
+      env: { SPRING_PROFILES_ACTIVE: "local" },
       timeout: 120_000,
       reuseExistingServer: true,
     },

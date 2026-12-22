@@ -1238,7 +1238,7 @@ Các quyết định đã được product owner chốt; tài liệu thiết k�
 | A29 | Rủi ro định kỳ | Bộ test integration với PostgreSQL thật và `Clock` giả lập (chạy lại, song song, xử lý bù, ngày cuối tháng, hết hạn) | Định kỳ là chỗ dễ tạo trùng nhất |
 | A30 | Mục tiêu đã hoàn thành | Giữ `COMPLETED` khi số dư giảm; chỉ quay lại `IN_PROGRESS` khi người dùng mở lại hoặc nâng số tiền mục tiêu lên cao hơn số dư | Rút tiền để dùng đúng mục đích là kết quả mong muốn |
 | A31 | Ngày hợp lệ | Ngày giao dịch không ở tương lai; ngày bắt đầu quy tắc định kỳ không ở quá khứ | Số dư luôn là số dư hôm nay; khoản tương lai dùng giao dịch định kỳ |
-| A32 | Phiên đăng nhập | Hết hạn sau 7 ngày không hoạt động, không có "ghi nhớ đăng nhập"; đăng ký xong tự đăng nhập, đặt lại mật khẩu xong thì không | Cân bằng tiện dụng và an toàn |
+| A32 | Phiên đăng nhập | Hết hạn sau 7 ngày không hoạt động, vẫn giữ khi đóng trình duyệt, không có ô chọn "ghi nhớ đăng nhập"; đăng ký xong tự đăng nhập, đặt lại mật khẩu xong thì không | Cân bằng tiện dụng và an toàn |
 | A33 | Ví mặc định | Có tuỳ chọn ví chọn sẵn trên form giao dịch | Nhập liệu nhanh |
 | A34 | Chống gửi lặp khi góp/rút | `client_request_id` chỉ nằm trên `transactions`, không lặp lại ở `goal_contributions` | Góp/rút luôn là một giao dịch |
 | A35 | Xoá ví và danh mục đang được dùng | Chặn xoá ví còn quy tắc định kỳ hoặc mục tiêu; chặn xoá danh mục còn ngân sách hoặc quy tắc định kỳ | Tránh quy tắc trỏ tới đối tượng không còn |

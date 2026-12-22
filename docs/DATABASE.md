@@ -258,7 +258,7 @@ Ký hiệu cột "Null": `N` = `NOT NULL`, `Y` = cho phép `NULL`.
 | `password_changed_at` | `TIMESTAMPTZ` | N | `now()` | |
 | `created_at`, `updated_at` | `TIMESTAMPTZ` | N | `now()` | |
 
-- Unique: `uq_users_email` trên `lower(email)`.
+- Unique: `uq_users_email` trên `email` (luôn là chữ thường nhờ ràng buộc bên dưới).
 - Ràng buộc: `CHECK (email = lower(email))`.
 
 ### 4.2. `user_preferences`

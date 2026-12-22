@@ -8,22 +8,24 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.jayway.jsonpath.JsonPath;
 import jakarta.servlet.http.Cookie;
-import java.util.Arrays;
+import java.time.Duration;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
-import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.session.FindByIndexNameSessionRepository;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import vn.finora.support.Browser;
 import vn.finora.support.IntegrationTest;
 
 /** Phiên và CSRF qua cookie thật, không dùng tiện ích giả lập đăng nhập của spring-security-test. */
 @IntegrationTest
 class SessionSecurityTest {
 
-    private static final String SECRET = "test-only-proxy-secret-0123456789abcdef";
+    private static final String ME = "/api/v1/auth/me";
 
     @Autowired
     private MockMvc mvc;
@@ -31,24 +33,11 @@ class SessionSecurityTest {
     @Autowired
     private FindByIndexNameSessionRepository<?> sessions;
 
-    private Cookie fetchCsrf() throws Exception {
-        return mvc.perform(get("/api/v1/auth/csrf")).andExpect(status().isNoContent()).andReturn().getResponse().getCookie("XSRF-TOKEN");
-    }
+    @Autowired
+    private JdbcTemplate jdbc;
 
-    /** Khi đổi token, response xoá cookie cũ rồi đặt cookie mới; trình duyệt giữ cookie cuối cùng. */
-    private static Cookie csrfOf(MockHttpServletResponse response) {
-        return Arrays.stream(response.getCookies()).filter(cookie -> cookie.getName().equals("XSRF-TOKEN"))
-                .reduce((earlier, later) -> later).orElseThrow();
-    }
-
-    private static MockHttpServletRequestBuilder loginRequest(long userId) {
-        return post("/api/v1/spike/login").contentType(MediaType.APPLICATION_JSON).content("{\"userId\":" + userId + "}");
-    }
-
-    private MockHttpServletResponse login(long userId) throws Exception {
-        Cookie csrf = fetchCsrf();
-        return mvc.perform(loginRequest(userId).cookie(csrf).header("X-XSRF-TOKEN", csrf.getValue()))
-                .andExpect(status().isNoContent()).andReturn().getResponse();
+    private static String userId(Browser browser) throws Exception {
+        return JsonPath.read(browser.get(ME).andReturn().getResponse().getContentAsString(), "$.id").toString();
     }
 
     @Test
@@ -58,7 +47,7 @@ class SessionSecurityTest {
                 .andExpect(cookie().path("XSRF-TOKEN", "/"))
                 .andExpect(cookie().sameSite("XSRF-TOKEN", "Lax"))
                 .andExpect(cookie().doesNotExist("FINORA_SESSION"));
-        Cookie session = login(7).getCookie("FINORA_SESSION");
+        Cookie session = Browser.registered(mvc).cookie("FINORA_SESSION");
         assertThat(session.isHttpOnly()).isTrue();
         assertThat(session.getPath()).isEqualTo("/");
         assertThat(session.getAttribute("SameSite")).isEqualTo("Lax");
@@ -67,75 +56,88 @@ class SessionSecurityTest {
 
     @Test
     void privateEndpointsNeedSession() throws Exception {
-        for (String path : new String[] {"/api/v1/spike/me", "/api/v1/khong-ton-tai", "/"}) {
+        for (String path : new String[] {ME, "/api/v1/khong-ton-tai", "/"}) {
             mvc.perform(get(path)).andExpect(status().isUnauthorized())
                     .andExpect(jsonPath("$.code").value("UNAUTHENTICATED"))
                     .andExpect(jsonPath("$.traceId").isNotEmpty())
                     .andExpect(header().doesNotExist("WWW-Authenticate"))
                     .andExpect(cookie().doesNotExist("FINORA_SESSION"));
         }
-        mvc.perform(get("/api/v1/spike/me").cookie(new Cookie("FINORA_SESSION", "Z2lhLW1hbw=="))).andExpect(status().isUnauthorized());
+        mvc.perform(get(ME).cookie(new Cookie("FINORA_SESSION", "Z2lhLW1hbw=="))).andExpect(status().isUnauthorized());
     }
 
     @Test
     void writesNeedMatchingCsrfToken() throws Exception {
-        Cookie csrf = fetchCsrf();
-        mvc.perform(loginRequest(7)).andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("CSRF_INVALID"));
-        mvc.perform(loginRequest(7).cookie(csrf)).andExpect(status().isForbidden());
-        mvc.perform(loginRequest(7).cookie(csrf).header("X-XSRF-TOKEN", "sai")).andExpect(status().isForbidden());
-        mvc.perform(loginRequest(7).header("X-XSRF-TOKEN", csrf.getValue())).andExpect(status().isForbidden());
+        Cookie csrf = new Browser(mvc).cookie("XSRF-TOKEN");
+        mvc.perform(login()).andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("CSRF_INVALID"));
+        mvc.perform(login().cookie(csrf)).andExpect(status().isForbidden());
+        mvc.perform(login().cookie(csrf).header("X-XSRF-TOKEN", "sai")).andExpect(status().isForbidden());
+        mvc.perform(login().header("X-XSRF-TOKEN", csrf.getValue())).andExpect(status().isForbidden());
+    }
+
+    private static MockHttpServletRequestBuilder login() {
+        return post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON).content("""
+                {"email": "a@example.com", "password": "x"}""");
     }
 
     @Test
-    void loginKeepsUserAndRotatesCsrfToken() throws Exception {
-        Cookie before = fetchCsrf();
-        MockHttpServletResponse response = mvc.perform(loginRequest(42).cookie(before).header("X-XSRF-TOKEN", before.getValue()))
-                .andReturn().getResponse();
-        assertThat(csrfOf(response).getValue()).isNotBlank().isNotEqualTo(before.getValue());
-        mvc.perform(get("/api/v1/spike/me").cookie(response.getCookie("FINORA_SESSION")))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.userId").value(42));
-        assertThat(sessions.findByPrincipalName("42")).isNotEmpty();
+    void loginRotatesCsrfTokenAndIndexesSessionByUserId() throws Exception {
+        Browser browser = new Browser(mvc);
+        String before = browser.cookie("XSRF-TOKEN").getValue();
+        browser.register(Browser.newEmail()).andExpect(status().isCreated());
+        assertThat(browser.cookie("XSRF-TOKEN").getValue()).isNotBlank().isNotEqualTo(before);
+        assertThat(sessions.findByPrincipalName(userId(browser))).hasSize(1);
     }
 
     @Test
     void loginAgainChangesSessionId() throws Exception {
-        MockHttpServletResponse first = login(43);
-        Cookie csrf = csrfOf(first);
-        Cookie second = mvc.perform(loginRequest(44).cookie(first.getCookie("FINORA_SESSION"), csrf).header("X-XSRF-TOKEN", csrf.getValue()))
-                .andExpect(status().isNoContent()).andReturn().getResponse().getCookie("FINORA_SESSION");
-        assertThat(second.getValue()).isNotEqualTo(first.getCookie("FINORA_SESSION").getValue());
-        mvc.perform(get("/api/v1/spike/me").cookie(first.getCookie("FINORA_SESSION"))).andExpect(status().isUnauthorized());
-        mvc.perform(get("/api/v1/spike/me").cookie(second)).andExpect(jsonPath("$.userId").value(44));
+        String email = Browser.newEmail();
+        new Browser(mvc).register(email);
+        Browser browser = Browser.registered(mvc);
+        Cookie first = browser.cookie("FINORA_SESSION");
+        browser.login(email, Browser.PASSWORD).andExpect(status().isOk());
+        assertThat(browser.cookie("FINORA_SESSION").getValue()).isNotEqualTo(first.getValue());
+        mvc.perform(get(ME).cookie(first)).andExpect(status().isUnauthorized());
+        browser.get(ME).andExpect(jsonPath("$.email").value(email));
     }
 
     @Test
     void logoutDestroysSessionImmediately() throws Exception {
-        MockHttpServletResponse response = login(45);
-        Cookie session = response.getCookie("FINORA_SESSION");
-        Cookie csrf = csrfOf(response);
-        mvc.perform(post("/api/v1/auth/logout").cookie(session, csrf)).andExpect(status().isForbidden());
-        mvc.perform(post("/api/v1/auth/logout").cookie(session, csrf).header("X-XSRF-TOKEN", csrf.getValue()))
-                .andExpect(status().isNoContent())
-                .andExpect(cookie().maxAge("FINORA_SESSION", 0));
-        mvc.perform(get("/api/v1/spike/me").cookie(session)).andExpect(status().isUnauthorized());
-        assertThat(sessions.findByPrincipalName("45")).isEmpty();
+        Browser browser = Browser.registered(mvc);
+        String userId = userId(browser);
+        Cookie session = browser.cookie("FINORA_SESSION");
+        mvc.perform(post("/api/v1/auth/logout").cookie(session, browser.cookie("XSRF-TOKEN"))).andExpect(status().isForbidden());
+        browser.post("/api/v1/auth/logout", null).andExpect(status().isNoContent()).andExpect(cookie().maxAge("FINORA_SESSION", 0));
+        mvc.perform(get(ME).cookie(session)).andExpect(status().isUnauthorized());
+        assertThat(sessions.findByPrincipalName(userId)).isEmpty();
     }
 
     @Test
     void logoutWithoutSessionStillSucceeds() throws Exception {
-        Cookie csrf = fetchCsrf();
-        mvc.perform(post("/api/v1/auth/logout").cookie(csrf).header("X-XSRF-TOKEN", csrf.getValue())).andExpect(status().isNoContent());
+        new Browser(mvc).post("/api/v1/auth/logout", null).andExpect(status().isNoContent());
     }
 
+    /** Cookie còn sau khi đóng trình duyệt; hạn thật do server giữ, tính từ lần dùng cuối. */
     @Test
-    void clientIpIsTrustedOnlyWithProxySecret() throws Exception {
-        Cookie session = login(46).getCookie("FINORA_SESSION");
-        mvc.perform(get("/api/v1/spike/me").cookie(session).header("X-Finora-Client-IP", "203.0.113.9").header("X-Finora-Proxy-Secret", SECRET))
-                .andExpect(jsonPath("$.clientIp").value("203.0.113.9")).andExpect(jsonPath("$.viaTrustedProxy").value(true));
-        for (String wrong : new String[] {"", "sai", SECRET + "x"}) {
-            mvc.perform(get("/api/v1/spike/me").cookie(session).header("X-Finora-Client-IP", "203.0.113.9").header("X-Finora-Proxy-Secret", wrong))
-                    .andExpect(jsonPath("$.clientIp").value("127.0.0.1")).andExpect(jsonPath("$.viaTrustedProxy").value(false));
+    void sessionSurvivesBrowserRestartButExpiresAfterSevenIdleDays() throws Exception {
+        Browser browser = Browser.registered(mvc);
+        assertThat(browser.cookie("FINORA_SESSION").getMaxAge()).isGreaterThan((int) Duration.ofDays(30).toSeconds());
+        String userId = userId(browser);
+
+        for (int i = 0; i < 2; i++) { // dùng lại sau 6 ngày, hai lần liên tiếp: tổng 12 ngày vẫn còn đăng nhập
+            idleFor(userId, Duration.ofDays(6));
+            browser.get(ME).andExpect(status().isOk());
         }
+        idleFor(userId, Duration.ofDays(7).plusMinutes(1));
+        browser.get(ME).andExpect(status().isUnauthorized());
+    }
+
+    /** Spring Session dùng đồng hồ hệ thống nên phải lùi thời điểm trong database. */
+    private void idleFor(String userId, Duration idle) {
+        int updated = jdbc.update("""
+                UPDATE spring_session SET last_access_time = ?, expiry_time = ? + max_inactive_interval * 1000::bigint
+                WHERE principal_name = ?""", System.currentTimeMillis() - idle.toMillis(), System.currentTimeMillis() - idle.toMillis(), userId);
+        assertThat(updated).isEqualTo(1);
     }
 
     @Test

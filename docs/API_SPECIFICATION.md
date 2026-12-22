@@ -190,7 +190,7 @@ Request `RegisterRequest`:
 | Trường | Kiểu | Quy tắc |
 |---|---|---|
 | `fullName` | string | bắt buộc, cắt khoảng trắng, 1–100 ký tự |
-| `email` | string | bắt buộc, định dạng email, tối đa 254, chuẩn hoá chữ thường |
+| `email` | string | bắt buộc, định dạng email (chỉ ký tự ASCII, tên miền có dấu chấm), tối đa 254, chuẩn hoá chữ thường |
 | `password` | string | bắt buộc, tối thiểu 8 ký tự, tối đa 72 byte UTF-8 (giới hạn của BCrypt) |
 | `confirmPassword` | string | bắt buộc, bằng `password` (`PASSWORD_CONFIRMATION_MISMATCH` trong `errors`) |
 

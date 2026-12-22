@@ -24,6 +24,7 @@ Luôn nạp:
 | [security.md](.claude/rules/security.md) | Cô lập dữ liệu, xác thực, secrets |
 | [testing.md](.claude/rules/testing.md) | Chiến lược và yêu cầu kiểm thử |
 | [documentation.md](.claude/rules/documentation.md) | Ngôn ngữ và nguồn tham chiếu của tài liệu |
+| [git-workflow.md](.claude/rules/git-workflow.md) | Nhánh, pull request, CI |
 
 Chỉ nạp khi làm việc với file khớp đường dẫn:
 
@@ -51,6 +52,6 @@ Khi cần phát triển nhiều tính năng song song:
 1. Tạo worktree riêng cho mỗi tính năng: `git worktree add -b [feature] ../[project]-[feature]` (ví dụ: `git worktree add -b wallet ../finora-wallet`)
 2. Mỗi worktree là thư mục độc lập: agent chỉ làm việc trong thư mục của mình
 3. Mỗi agent chỉ sửa các file thuộc công việc được giao. Không sửa file không liên quan, kể cả file trung tâm hay file shared, trừ khi được yêu cầu rõ ràng. Nếu công việc bắt buộc phải sửa file ngoài phạm vi thì dừng lại và hỏi trước
-4. Sau khi xong merge về `main`, xoá worktree đã dùng: `git worktree remove ../[project]-[feature]`
+4. Sau khi xong merge về `main` qua pull request, xoá worktree đã dùng: `git worktree remove ../[project]-[feature]`
 
 Worktree của agent team đặt trong `.claude/worktrees/[feature]` thay vì `../[project]-[feature]`, để agent không phải xin quyền truy cập ngoài thư mục dự án.

@@ -68,6 +68,7 @@ GĐ4 và GĐ5 làm song song được sau GĐ3. Phần "service tính toán chun
 | G1-9 | Deploy spike: backend lên VPS (reverse proxy TLS, biến môi trường), frontend lên Vercel; kiểm tra cookie `Secure`/`HttpOnly`/`SameSite`, CSRF, backend nhận đúng IP client và bỏ qua IP giả khi gọi thẳng, đăng xuất huỷ session | Hạ tầng | G1-8 | ⛓ |
 | G1-10 | Wireframe mức thấp cho các màn hình `UI_GUIDELINES.md` §10 (ảnh hoặc trang tĩnh), dựng `AppShell` rỗng theo design system | FE | G1-6 | ∥ |
 | G1-11 | Thử chạy song song: tạo một worktree thử trong `.claude/worktrees/`, đặt `.env` theo quy ước `ARCHITECTURE.md` §13.1, chạy cả thư mục chính và worktree cùng lúc (PostgreSQL, backend, frontend), đăng nhập ở cả hai qua `localhost` và `<tên>.localhost`; ghi các bước vào README rồi xoá worktree (`docker compose down -v` trước) | Hạ tầng | G1-8 | ∥ |
+| G1-12 | GitHub Actions chạy test backend, frontend và e2e cho mỗi pull request; bảo vệ nhánh `main`; quy trình nhánh trong `.claude/rules/git-workflow.md` | Hạ tầng | G1-8 | ∥ |
 
 **Phụ thuộc**: không.
 

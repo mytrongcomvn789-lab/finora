@@ -93,8 +93,8 @@ Sau khi tạo:
 Merge **lần lượt từng nhánh**, chạy lại toàn bộ test sau mỗi lần:
 
 ```bash
-git merge --no-ff feature/budget
-# chạy test backend và frontend, đạt rồi mới merge nhánh tiếp theo
+git push -u origin feature/budget   # rồi mở pull request, chờ GitHub Actions đạt, squash merge
+# cập nhật nhánh tiếp theo theo main mới, Actions đạt rồi mới merge tiếp
 git worktree remove .claude/worktrees/budget
 git branch -d feature/budget
 ```
@@ -107,7 +107,7 @@ git branch -d feature/budget
 
 1. Mỗi tính năng một worktree, một nhánh, một `feature-lead`.
 2. Trưởng nhóm giữ các file dùng chung: `CLAUDE.md`, `.claude/`, `docs/`, `docker-compose.yml`, `build.gradle.kts`, `package.json`, `backend/.../common/`, service sổ cái, `frontend/src/lib/`, `frontend/src/components/ui/`.
-3. Thay đổi ở file dùng chung làm và commit trên `main` **trước khi** tạo worktree. Phát sinh giữa chừng thì trưởng nhóm sửa trên `main`, rồi các nhánh merge `main` vào.
+3. Thay đổi ở file dùng chung làm trong một pull request riêng và merge vào `main` **trước khi** tạo worktree. Phát sinh giữa chừng thì trưởng nhóm sửa qua pull request riêng, rồi các nhánh merge `main` vào.
 4. Trưởng nhóm cấp số migration Flyway trước, không trùng nhau giữa các nhánh.
 5. Hợp đồng API được chốt trước khi giao việc.
 6. `feature-lead` commit trên nhánh của mình. Chỉ trưởng nhóm được merge, và chỉ merge hay push khi bạn đã duyệt.
@@ -135,7 +135,7 @@ Bước 3, khi tất cả đã xong:
 - Kiểm tra mỗi nhánh chỉ sửa đúng phạm vi: git diff --stat main...feature/<tên>. Kiểm tra thư mục chính không bị sửa nhầm.
 - Tổng hợp kết quả, lỗi còn lại và thứ tự merge đề xuất. DỪNG chờ tôi duyệt.
 
-Bước 4, sau khi tôi duyệt: merge lần lượt, chạy lại toàn bộ test sau mỗi lần, rồi xoá worktree và nhánh đã merge.
+Bước 4, sau khi tôi duyệt: mở pull request và merge lần lượt, mỗi lần chờ GitHub Actions đạt (`.claude/rules/git-workflow.md`), rồi xoá worktree và nhánh đã merge.
 ```
 
 ## Đội 2: Soát lỗi trước khi kết thúc một giai đoạn

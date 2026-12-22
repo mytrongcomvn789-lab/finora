@@ -49,15 +49,14 @@ Ghi chú:
 
 ```
 frontend/
-├── next.config.ts                 # rewrites /api/:path* → ${BACKEND_URL}/api/:path*; allowedDevOrigins
-├── scripts/dev.mjs                # đọc ../.env, chạy `next dev` với FRONTEND_PORT (xem §13.1)
-├── tailwind.config.ts
+├── next.config.ts                 # rewrites /api/:path* → ${BACKEND_URL}/api/:path*
+├── scripts/next.mjs              # đọc ../.env rồi chạy `next dev|build|start` đúng cổng (xem §13.1)
 ├── components.json                # shadcn/ui
-├── vitest.config.ts
+├── vitest.config.mts
 ├── playwright.config.ts
 ├── tests/e2e/                     # Playwright
 └── src/
-    ├── middleware.ts              # chặn route (app) khi không có cookie → /login; gắn IP client cho /api (§5.1)
+    ├── proxy.ts                   # chặn route (app) khi không có cookie → /login; gắn IP client cho /api (§5.1)
     ├── app/
     │   ├── layout.tsx             # font, ThemeProvider, QueryClientProvider, Toaster
     │   ├── globals.css            # CSS variables sáng/tối (UI_GUIDELINES §2)
@@ -111,8 +110,8 @@ Nguyên tắc:
 - Server Component cho khung trang; dữ liệu người dùng lấy ở client bằng TanStack Query (cookie session đi kèm request trình duyệt). Không gọi backend từ Server Component trong MVP, để chỉ có một đường đi cho cookie và CSRF.
 - Query key theo module: `['transactions', filters]`, `['wallets']`... Sau khi tạo/sửa/xoá giao dịch, invalidate `transactions`, `wallets`, `reports`, `budgets`, `savings-goals`.
 - Tiền giữ dạng chuỗi trong state; chỉ chuyển sang số để vẽ biểu đồ (`Number(...)`, an toàn với VND tới 2^53).
-- `middleware.ts` phải nằm trong `src/` (cùng cấp `app/`), đặt ở gốc `frontend/` thì Next.js bỏ qua. Từ Next.js 16 file này đổi tên thành `proxy.ts`; dùng tên theo phiên bản được cố định ở G1-6.
-- `middleware.ts` chỉ kiểm tra sự có mặt của cookie để chuyển hướng sớm; quyết định thật là `401` từ backend, `api-client` gặp `401` thì chuyển về `/login?next=...`.
+- `proxy.ts` (tên cũ là `middleware.ts`, đổi từ Next.js 16) phải nằm trong `src/`, cùng cấp `app/`; đặt ở gốc `frontend/` thì Next.js bỏ qua.
+- `proxy.ts` chỉ kiểm tra sự có mặt của cookie để chuyển hướng sớm; quyết định thật là `401` từ backend, `api-client` gặp `401` thì chuyển về `/login?next=...`.
 
 ---
 
@@ -218,7 +217,7 @@ async rewrites() {
 - Backend đặt cookie **không có thuộc tính `Domain`**, nên trình duyệt gắn cookie với domain frontend. Vercel chuyển tiếp `Set-Cookie` nguyên vẹn.
 - CORS: không cần vì trình duyệt chỉ thấy một origin. Backend **không** bật CORS (không có `Access-Control-Allow-Origin`), đó là cấu hình chặt nhất (PRD §16).
 - Backend vẫn truy cập được trực tiếp qua `api.<domain>`, nên không được tin bất kỳ header IP nào nếu thiếu khoá bí mật dưới đây.
-- IP thật cho rate limit (A37): Vercel thường không có dải IP ra cố định nên không thể tin theo IP proxy. `middleware.ts` chạy cho cả `/api/*`, **ghi đè** hai header trên request chuyển tiếp: `X-Finora-Client-IP` (IP client do Vercel cung cấp) và `X-Finora-Proxy-Secret` (`PROXY_SHARED_SECRET`). Backend so sánh khoá bằng phép so sánh thời gian hằng; đúng thì dùng `X-Finora-Client-IP`, sai hoặc thiếu thì bỏ qua header và dùng IP kết nối mà reverse proxy trên VPS nhìn thấy. Không log khoá này. Đây là rủi ro chính cần kiểm chứng ở spike giai đoạn 1 (A28), gồm cả việc header do middleware đặt có đi qua rewrite tới backend không.
+- IP thật cho rate limit (A37): Vercel thường không có dải IP ra cố định nên không thể tin theo IP proxy. `proxy.ts` chạy cho cả `/api/*`, **ghi đè** hai header trên request chuyển tiếp: `X-Finora-Client-IP` (IP client do Vercel cung cấp) và `X-Finora-Proxy-Secret` (`PROXY_SHARED_SECRET`). Backend so sánh khoá bằng phép so sánh thời gian hằng; đúng thì dùng `X-Finora-Client-IP`, sai hoặc thiếu thì bỏ qua header và dùng IP kết nối mà reverse proxy trên VPS nhìn thấy. Không log khoá này. Đây là rủi ro chính cần kiểm chứng ở spike giai đoạn 1 (A28), gồm cả việc header do `proxy.ts` đặt có đi qua rewrite tới backend không.
 
 ### 5.2. Session
 
@@ -547,13 +546,13 @@ Cách mỗi phía đọc `.env` (không thêm dependency):
 |---|---|
 | Docker Compose | Tự đọc `.env` cạnh `docker-compose.yml`. `COMPOSE_PROJECT_NAME` là biến chuẩn của Compose. Cổng khai báo `ports: ["127.0.0.1:${POSTGRES_PORT:-5432}:5432"]` (chỉ máy này kết nối được). **Không** đặt `container_name` và không đặt tên volume/network cố định, để Compose tự gắn tiền tố theo tên project |
 | Backend | `application.yml`: `spring.config.import: optional:file:../.env[.properties]` (chạy `./gradlew bootRun` trong `backend/`); `spring.profiles.active: ${SPRING_PROFILES_ACTIVE:prod}` để nhận profile từ `.env`, thiếu biến thì chạy `prod`; `server.port: ${BACKEND_PORT:8080}`; profile `local` dựng URL DB `${DB_URL:jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/${POSTGRES_DB:finora}}`. Biến môi trường thật vẫn ưu tiên hơn file |
-| Frontend | `pnpm dev` chạy `node scripts/dev.mjs`: đọc `../.env` bằng `process.loadEnvFile` của Node, đặt `BACKEND_URL` mặc định `http://localhost:${BACKEND_PORT}` nếu chưa có, rồi chạy `next dev -p ${FRONTEND_PORT}` |
+| Frontend | `pnpm dev`, `build`, `start` chạy qua `node scripts/next.mjs`: đọc `../.env` bằng `process.loadEnvFile` của Node, đặt `BACKEND_URL` mặc định `http://localhost:${BACKEND_PORT}` nếu chưa có, rồi chạy Next.js với cổng `FRONTEND_PORT`. Không có `.env` (Vercel) thì `BACKEND_URL` bắt buộc phải khai báo, thiếu thì build báo lỗi |
 | Playwright | `playwright.config.ts` đọc `../.env` cùng cách, `baseURL` và `webServer.port` theo `FRONTEND_PORT` |
 | Testcontainers | Không cần cấu hình: mỗi lần chạy test dùng container và cổng ngẫu nhiên riêng |
 
 Chỉ đặt giá trị gốc trong `.env` (không viết `DB_URL=...${POSTGRES_PORT}...`), vì Node không nội suy biến trong `.env`; giá trị dẫn xuất được tính ở code như bảng trên.
 
-**Cookie khi nhiều worktree cùng chạy trên `localhost`.** Cookie không phân biệt cổng, nên `localhost:3000` và `localhost:3010` dùng chung `FINORA_SESSION` và `XSRF-TOKEN`: đăng nhập ở worktree này sẽ ghi đè phiên ở worktree kia. Cách xử lý: mỗi worktree mở bằng tên miền con riêng của `localhost`, ví dụ `http://budget.localhost:3010` (trình duyệt tự trỏ `*.localhost` về máy mình; cookie không có `Domain` nên chỉ gắn với đúng tên đó). Đặt `APP_BASE_URL` theo tên này. `next.config.ts` khai báo `allowedDevOrigins: ['*.localhost']` để Next.js dev không chặn request từ các tên đó.
+**Cookie khi nhiều worktree cùng chạy trên `localhost`.** Cookie không phân biệt cổng, nên `localhost:3000` và `localhost:3010` dùng chung `FINORA_SESSION` và `XSRF-TOKEN`: đăng nhập ở worktree này sẽ ghi đè phiên ở worktree kia. Cách xử lý: mỗi worktree mở bằng tên miền con riêng của `localhost`, ví dụ `http://budget.localhost:3010` (trình duyệt tự trỏ `*.localhost` về máy mình; cookie không có `Domain` nên chỉ gắn với đúng tên đó). Đặt `APP_BASE_URL` theo tên này. Next.js dev cho phép sẵn `*.localhost`, không cần khai báo `allowedDevOrigins`.js dev không chặn request từ các tên đó.
 
 Quy ước giá trị: worktree thứ `n` (thư mục chính là `n = 0`) cộng `10 × n` vào mỗi cổng.
 

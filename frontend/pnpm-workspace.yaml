@@ -1,0 +1,5 @@
+allowBuilds:
+  sharp: false
+  unrs-resolver: false
+# Cố định đúng phiên bản khi thêm thư viện
+savePrefix: ""

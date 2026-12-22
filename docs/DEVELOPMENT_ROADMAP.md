@@ -53,7 +53,7 @@ GĐ4 và GĐ5 làm song song được sau GĐ3. Phần "service tính toán chun
 
 **Mục tiêu**: tài liệu thiết kế được duyệt; khung frontend/backend chạy được; chứng minh rewrite `/api` + cookie session + CSRF hoạt động trên Vercel + VPS (A28).
 
-Đã xong: PRD, `CLAUDE.md`, `.claude/rules/`, 5 tài liệu thiết kế (prompt 01), G1-1 (duyệt ngày 22/12/2026, PRD A30–A39), G1-2 đến G1-5 (22/12/2026).
+Đã xong: PRD, `CLAUDE.md`, `.claude/rules/`, 5 tài liệu thiết kế (prompt 01), G1-1 (duyệt ngày 22/12/2026, PRD A30–A39), G1-2 đến G1-7 (22/12/2026).
 
 | Mã | Việc | Phía | Cần trước | |
 |---|---|---|---|---|
@@ -62,9 +62,9 @@ GĐ4 và GĐ5 làm song song được sau GĐ3. Phần "service tính toán chun
 | G1-3 | (Đã xong) Khởi tạo backend: Gradle Kotlin DSL, Java 21, Spring Boot 4, các dependency đã duyệt (cố định phiên bản; Spring Session thêm ở G1-4, Spring Security ở G1-8, thư viện khác khi dùng tới), cấu trúc package `vn.finora`, profile `local/test/prod`, `AppClock`; đọc `../.env` qua `spring.config.import`, `server.port` từ `BACKEND_PORT`, URL DB local từ `POSTGRES_PORT` | BE | G1-2 | ∥ |
 | G1-4 | (Đã xong) Flyway + `V1__spring_session.sql`; base class integration test Testcontainers; test "migration chạy được" | BE | G1-3 | ⛓ |
 | G1-5 | (Đã xong) `common/error`: `ErrorCode`, `ApiException`, `GlobalExceptionHandler`, `TraceIdFilter`; `PageResponse`; Jackson tiền dạng chuỗi | BE | G1-3 | ∥ |
-| G1-6 | Khởi tạo frontend: Next.js App Router, TypeScript strict, Tailwind, shadcn/ui, TanStack Query, ESLint, Vitest, Playwright; `globals.css` với token `UI_GUIDELINES.md` §2; font Be Vietnam Pro; `scripts/dev.mjs` đọc `../.env` (cổng `FRONTEND_PORT`, `BACKEND_URL` mặc định theo `BACKEND_PORT`), `allowedDevOrigins: ['*.localhost']`, Playwright lấy `baseURL` từ `.env` | FE | G1-2 | ∥ |
-| G1-7 | `lib/api-client.ts` (CSRF, `ApiError` từ `ProblemDetail`), `lib/money.ts`, `lib/date.ts` + unit test | FE | G1-6 | ∥ |
-| G1-8 | Spike bảo mật: Spring Security tối thiểu với session JDBC, CSRF cookie, `GET /auth/csrf`, một endpoint mẫu cần đăng nhập và một đăng nhập giả; rewrite trong `next.config.ts`; middleware gắn IP client và khoá proxy (`ARCHITECTURE.md` §5.1); trang thử gọi được | BE + FE | G1-4, G1-5, G1-7 | ⛓ |
+| G1-6 | (Đã xong) Khởi tạo frontend: Next.js App Router, TypeScript strict, Tailwind, shadcn/ui, TanStack Query, ESLint, Vitest, Playwright; `globals.css` với token `UI_GUIDELINES.md` §2; font Be Vietnam Pro; `scripts/next.mjs` đọc `../.env` (cổng `FRONTEND_PORT`, `BACKEND_URL` mặc định theo `BACKEND_PORT`), Playwright lấy `baseURL` từ `.env` | FE | G1-2 | ∥ |
+| G1-7 | (Đã xong) `lib/api-client.ts` (CSRF, `ApiError` từ `ProblemDetail`), `lib/money.ts`, `lib/date.ts` + unit test | FE | G1-6 | ∥ |
+| G1-8 | Spike bảo mật: Spring Security tối thiểu với session JDBC, CSRF cookie, `GET /auth/csrf`, một endpoint mẫu cần đăng nhập và một đăng nhập giả; rewrite trong `next.config.ts`; `proxy.ts` gắn IP client và khoá proxy (`ARCHITECTURE.md` §5.1); trang thử gọi được | BE + FE | G1-4, G1-5, G1-7 | ⛓ |
 | G1-9 | Deploy spike: backend lên VPS (reverse proxy TLS, biến môi trường), frontend lên Vercel; kiểm tra cookie `Secure`/`HttpOnly`/`SameSite`, CSRF, backend nhận đúng IP client và bỏ qua IP giả khi gọi thẳng, đăng xuất huỷ session | Hạ tầng | G1-8 | ⛓ |
 | G1-10 | Wireframe mức thấp cho các màn hình `UI_GUIDELINES.md` §10 (ảnh hoặc trang tĩnh), dựng `AppShell` rỗng theo design system | FE | G1-6 | ∥ |
 | G1-11 | Thử chạy song song: tạo một worktree thử trong `.claude/worktrees/`, đặt `.env` theo quy ước `ARCHITECTURE.md` §13.1, chạy cả thư mục chính và worktree cùng lúc (PostgreSQL, backend, frontend), đăng nhập ở cả hai qua `localhost` và `<tên>.localhost`; ghi các bước vào README rồi xoá worktree (`docker compose down -v` trước) | Hạ tầng | G1-8 | ∥ |
@@ -96,7 +96,7 @@ GĐ4 và GĐ5 làm song song được sau GĐ3. Phần "service tính toán chun
 | G2-5 | Quên/đặt lại mật khẩu: token hash, hạn 30 phút, email SMTP sau commit (mẫu Thymeleaf), huỷ toàn bộ session | BE | G2-3 | ∥ |
 | G2-6 | Hồ sơ: `PUT /users/me`, đổi mật khẩu (huỷ session khác), avatar lên R2 (kiểm tra magic bytes, URL presigned) | BE | G2-3 | ∥ |
 | G2-7 | `GET/PUT /settings` | BE | G2-3 | ∥ |
-| G2-8 | Trang đăng nhập, đăng ký, quên/đặt lại mật khẩu; `middleware.ts` bảo vệ route `(app)`; xử lý `401` toàn cục | FE | G2-3 (hợp đồng API đủ để bắt đầu sớm với mock) | ∥ |
+| G2-8 | Trang đăng nhập, đăng ký, quên/đặt lại mật khẩu; `proxy.ts` bảo vệ route `(app)`; xử lý `401` toàn cục | FE | G2-3 (hợp đồng API đủ để bắt đầu sớm với mock) | ∥ |
 | G2-9 | `AppShell` đầy đủ (sidebar, topbar, bottom nav, menu người dùng), `ThemeProvider` đồng bộ `settings.theme` | FE | G1-10, G2-7 | ∥ |
 | G2-10 | Trang Hồ sơ và Cài đặt (giao diện, định dạng, thông báo; ví mặc định để trống tới GĐ3) | FE | G2-6, G2-7, G2-9 | ∥ |
 | G2-11 | Trang giới thiệu | FE | G1-6 | ∥ |

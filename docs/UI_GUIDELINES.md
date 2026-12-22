@@ -20,7 +20,7 @@
 
 ## 2. Design token
 
-Khai báo trong `src/app/globals.css` (`:root` cho sáng, `.dark` cho tối), map sang Tailwind trong `tailwind.config.ts` (`colors.background = 'var(--background)'`...). Chế độ tối bật bằng class `.dark` trên `<html>` (`next-themes`, `attribute="class"`).
+Khai báo trong `src/app/globals.css` (`:root` cho sáng, `.dark` cho tối), map sang Tailwind 4 bằng `@theme inline` trong cùng file (`--color-background: var(--background)`...), không có `tailwind.config.ts`. Chế độ tối bật bằng class `.dark` trên `<html>` (`next-themes`, `attribute="class"`).
 
 ### 2.1. Màu
 

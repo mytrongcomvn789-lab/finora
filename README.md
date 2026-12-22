@@ -2,11 +2,11 @@
 
 Website quản lý tài chính cá nhân: theo dõi thu chi, ví, ngân sách, mục tiêu tiết kiệm, giao dịch định kỳ và báo cáo. Tiền tệ: VND.
 
-> Dự án đang ở giai đoạn 1 (dựng nền tảng). Hiện chạy được database local và khung backend, chưa có tính năng.
+> Dự án đang ở giai đoạn 1 (dựng nền tảng). Hiện chạy được database local, khung backend và khung frontend, chưa có tính năng.
 
 ## Chạy trên máy
 
-Cần có Docker (Docker Desktop trên Windows/macOS, đang mở) và JDK 21.
+Cần có Docker (Docker Desktop trên Windows/macOS, đang mở), JDK 21, Node.js 22 trở lên và pnpm (`npm install -g pnpm`).
 
 1. Tạo file `.env` từ mẫu:
 
@@ -32,6 +32,18 @@ Cần có Docker (Docker Desktop trên Windows/macOS, đang mở) và JDK 21.
    ```
 
    Tài liệu API: `http://localhost:8080/api/v1/swagger-ui` (cổng theo `BACKEND_PORT`).
+
+5. Chạy frontend (terminal riêng):
+
+   ```bash
+   cd frontend
+   pnpm install
+   pnpm dev
+   ```
+
+   Mở `http://localhost:3000` (cổng theo `FRONTEND_PORT`).
+
+Kiểm tra frontend: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e` trong `frontend/`. Lần đầu chạy `test:e2e` cần `pnpm exec playwright install chromium`.
 
 Chạy test backend: `./gradlew test` trong `backend/`. Test tự tạo database tạm bằng Docker, không đụng tới database local.
 

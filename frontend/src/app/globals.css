@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+/* Token màu: docs/UI_GUIDELINES.md §2.1 và §6.2. Sửa ở đây thì sửa cả tài liệu. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #ffffff;
+  --surface: #f9f9fb;
+  --card: #ffffff;
+  --foreground: #18181b;
+  --foreground-inverse: #ffffff;
+  --muted-foreground: #656b8a;
+  --subtle: #9ca0b3;
+  --border: #e8eaed;
+  --input: #e8eaed;
+  --accent: #6366f1;
+  --accent-solid: #5558e8;
+  --accent-hover: #4f46e5;
+  --accent-text: #4f46e5;
+  --accent-soft: #eef0ff;
+  --income: #15803d;
+  --income-soft: #dcfce7;
+  --expense: #dc2626;
+  --expense-soft: #fee2e2;
+  --expense-on-soft: #b91c1c;
+  --expense-solid: #dc2626;
+  --warning: #b45309;
+  --warning-soft: #fef3c7;
+  --inverse: #181818;
+  --ring: #6366f1;
+  --chart-primary: #6366f1;
+  --chart-income: #16a34a;
+  --chart-expense: #ef4444;
+  --chart-warning: #d97706;
+  --chart-muted: #c7cad6;
+  --card-shadow: 0 1px 2px rgb(16 24 40 / 0.04);
+  --popover-shadow: 0 8px 24px rgb(16 24 40 / 0.08);
+  --page-gradient: linear-gradient(180deg, #ffffff 0%, #fdf1ea 55%, #eef0ff 100%);
+  color-scheme: light;
+}
+
+.dark {
+  --background: #111113;
+  --surface: #18181b;
+  --card: #18181b;
+  --foreground: #f4f4f5;
+  --foreground-inverse: #18181b;
+  --muted-foreground: #a1a1aa;
+  --subtle: #71717a;
+  --border: #27272a;
+  --input: #3f3f46;
+  --accent: #6366f1;
+  --accent-solid: #5558e8;
+  --accent-hover: #4f46e5;
+  --accent-text: #a5b4fc;
+  --accent-soft: #1e1b4b;
+  --income: #22c55e;
+  --income-soft: #052e16;
+  --expense: #ef4444;
+  --expense-soft: #450a0a;
+  --expense-on-soft: #f87171;
+  --expense-solid: #dc2626;
+  --warning: #f59e0b;
+  --warning-soft: #451a03;
+  --inverse: #fafafa;
+  --ring: #818cf8;
+  --chart-primary: #818cf8;
+  --chart-income: #22c55e;
+  --chart-expense: #f87171;
+  --chart-warning: #f59e0b;
+  --chart-muted: #3f3f46;
+  --card-shadow: none;
+  --popover-shadow: none;
+  --page-gradient: linear-gradient(180deg, #111113 40%, #1e1b4b 160%);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-foreground-inverse: var(--foreground-inverse);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle: var(--subtle);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-accent: var(--accent);
+  --color-accent-solid: var(--accent-solid);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+  --color-income: var(--income);
+  --color-income-soft: var(--income-soft);
+  --color-expense: var(--expense);
+  --color-expense-soft: var(--expense-soft);
+  --color-expense-on-soft: var(--expense-on-soft);
+  --color-expense-solid: var(--expense-solid);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-inverse: var(--inverse);
+  --color-ring: var(--ring);
+  --color-chart-primary: var(--chart-primary);
+  --color-chart-income: var(--chart-income);
+  --color-chart-expense: var(--chart-expense);
+  --color-chart-warning: var(--chart-warning);
+  --color-chart-muted: var(--chart-muted);
+  --font-sans: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
+  --shadow-card: var(--card-shadow);
+  --shadow-popover: var(--popover-shadow);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-property: opacity, color, background-color !important;
+  }
+}

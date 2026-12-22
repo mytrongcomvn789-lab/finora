@@ -1,0 +1,18 @@
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  turbopack: {
+    rules: {
+      "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },
+    },
+  },
+  // Trình duyệt chỉ thấy một domain nên cookie session dùng được mà không cần CORS (ARCHITECTURE.md §5.1)
+  async rewrites() {
+    const backendUrl = process.env.BACKEND_URL;
+    if (!backendUrl) throw new Error("Thiếu BACKEND_URL (local: tạo .env ở gốc repo từ .env.example)");
+    return [{ source: "/api/:path*", destination: `${backendUrl}/api/:path*` }];
+  },
+};
+
+export default nextConfig;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatMoney, formatMoneyCompact, parseMoneyInput } from "./money";
+import { caretAfterDigits, cleanMoneyDraft, formatMoney, formatMoneyCompact, formatMoneyDraft, parseMoneyInput, subtractMoney } from "./money";
 
 const plain = (text: string) => text.replaceAll("\u00a0", " ");
 
@@ -60,3 +60,30 @@ describe("parseMoneyInput", () => {
     expect(parseMoneyInput(formatMoney("1250000.00", { format: "COMMA_GROUPING" }))).toBe("1250000");
   });
 });
+
+describe("ô nhập tiền", () => {
+  it.each([
+    ["1.2505", false, "12505"],
+    ["007", false, "7"],
+    ["−1.250", true, "-1250"],
+    ["2−", true, "-2"],
+    ["-5", false, "5"],
+    ["-", true, "-"],
+    ["abc", false, ""],
+    ["9".repeat(18), false, null],
+  ])("gõ %s", (text, allowNegative, expected) => expect(cleanMoneyDraft(text, allowNegative)).toBe(expected));
+
+  it("nhóm nghìn trong lúc gõ và giữ vị trí con trỏ", () => {
+    expect(formatMoneyDraft("-1250000", "DOT_GROUPING")).toBe("−1.250.000");
+    expect(formatMoneyDraft("", "DOT_GROUPING")).toBe("");
+    expect(caretAfterDigits("−1.250.000", 2)).toBe(4);
+    expect(caretAfterDigits("1.250", 0)).toBe(0);
+  });
+});
+
+it.each([
+  ["1500000", "1250000.00", "250000.00"],
+  ["0", "85000.00", "-85000.00"],
+  ["-5", "-5.00", "0.00"],
+  ["99999999999999999", "0.01", "99999999999999998.99"],
+])("subtractMoney %s − %s", (a, b, expected) => expect(subtractMoney(a, b)).toBe(expected));

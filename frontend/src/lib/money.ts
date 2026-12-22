@@ -13,6 +13,8 @@ const MINUS = "\u2212";
 const NBSP = "\u00a0";
 const MILLION = 1_000_000n;
 const BILLION = 1_000_000_000n;
+/** `NUMERIC(19,2)` chứa được 17 chữ số phần nguyên. */
+const MAX_DIGITS = 17;
 
 export type FormatMoneyOptions = {
   format?: NumberFormat;
@@ -56,8 +58,45 @@ export function parseMoneyInput(text: string): string | null {
   const match = /^(-?)(\d+|\d{1,3}(?:\.\d{3})+|\d{1,3}(?:,\d{3})+)(?:[.,]0{1,2})?$/.exec(cleaned);
   if (!match) return null;
   const digits = match[2].replace(/[.,]/g, "").replace(/^0+(?=\d)/, "");
-  if (digits.length > 17) return null;
+  if (digits.length > MAX_DIGITS) return null;
   return digits === "0" ? "0" : match[1] + digits;
+}
+
+/** Nội dung ô đang gõ → chuỗi chữ số (`"-1250000"`). Quá dài thì trả `null`, tức là không nhận phím vừa gõ. */
+export function cleanMoneyDraft(text: string, allowNegative: boolean): string | null {
+  const digits = text.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
+  if (digits.length > MAX_DIGITS) return null;
+  // Dấu trừ đứng đâu cũng nhận: con trỏ có thể đang ở trước dấu khi người dùng gõ tiếp
+  return (allowNegative && /[-\u2212]/.test(text) ? "-" : "") + digits;
+}
+
+/** `"-1250000"` → `−1.250.000`, để hiện trong ô nhập. */
+export function formatMoneyDraft(draft: string, format: NumberFormat): string {
+  const negative = draft.startsWith("-");
+  const digits = negative ? draft.slice(1) : draft;
+  return (negative ? MINUS : "") + digits.replace(/\B(?=(\d{3})+$)/g, SEPARATORS[format].group);
+}
+
+/** Vị trí con trỏ ngay sau chữ số thứ `digits`. */
+export function caretAfterDigits(shown: string, digits: number): number {
+  let position = shown.startsWith(MINUS) ? 1 : 0;
+  for (let seen = 0; seen < digits && position < shown.length; position++) {
+    if (/\d/.test(shown[position])) seen++;
+  }
+  return position;
+}
+
+/** `a − b`, chỉ để xem trước; số chính thức do backend tính. */
+export function subtractMoney(a: string, b: string): string {
+  const cents = toCents(a) - toCents(b);
+  const size = cents < 0n ? -cents : cents;
+  return `${cents < 0n ? "-" : ""}${size / 100n}.${(size % 100n).toString().padStart(2, "0")}`;
+}
+
+function toCents(value: string): bigint {
+  const { negative, units, fraction } = parse(value);
+  const cents = units * 100n + BigInt(fraction);
+  return negative ? -cents : cents;
 }
 
 function parse(value: string) {

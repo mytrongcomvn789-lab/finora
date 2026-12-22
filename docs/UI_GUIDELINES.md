@@ -144,7 +144,7 @@ Kích thước: `sm` `h-8`, mặc định `h-10`, `lg` `h-12`. Nút đang xử l
 ### 5.2. Ô nhập
 
 - `Input`, `Select`, `Textarea`: `h-10 rounded-lg`, viền `--input`, nền `--card`, focus `ring-2 ring-[--ring] ring-offset-2`.
-- `MoneyInput`: bàn phím số (`inputMode="numeric"`), hiển thị nhóm nghìn theo tuỳ chọn khi gõ, hậu tố `₫`, giá trị gửi đi là chuỗi số nguyên. Không cho nhập phần thập phân.
+- `MoneyInput`: bàn phím số (`inputMode="numeric"`), hiển thị nhóm nghìn theo tuỳ chọn khi gõ, hậu tố `₫`, giá trị gửi đi là chuỗi số nguyên. Không cho nhập phần thập phân. Ô nhận số âm (số dư đầu kỳ, điều chỉnh số dư) có nút `±` bên trái vì bàn phím số không có dấu trừ. Dán số không đọc chắc được (`12.5`) thì giữ giá trị cũ và báo bằng toast.
 - `DatePicker`: popover lịch tuần bắt đầu thứ Hai, tiếng Việt; hiển thị theo `dateFormat` của người dùng.
 - Nhãn luôn hiển thị phía trên ô (không chỉ dùng placeholder). Lỗi hiển thị bằng chữ `text-sm text-[--expense]` dưới ô, kèm `aria-describedby`.
 
@@ -164,7 +164,7 @@ Kích thước: `sm` `h-8`, mặc định `h-10`, `lg` `h-12`. Nút đang xử l
 
 ### 5.6. Dialog, Sheet, Toast
 
-- `Dialog`: `rounded-2xl`, tối đa `max-w-lg`; trên mobile form dài dùng `Sheet` từ dưới lên.
+- `Dialog`: `rounded-2xl`, tối đa `max-w-lg`; trên mobile trượt lên từ cạnh dưới (cùng component). Hàng nút dính ở đáy khi nội dung phải cuộn. Bấm ra ngoài không đóng, để không mất dữ liệu đang nhập.
 - `ConfirmDialog` cho mọi thao tác nguy hiểm (xoá ví, xoá danh mục, xoá mục tiêu, xoá ngân sách, xoá quy tắc định kỳ): tiêu đề nêu rõ đối tượng, mô tả hậu quả, nút `destructive` "Xoá" và `secondary` "Huỷ". Xoá giao dịch **không** cần dialog vì có hoàn tác.
 - `Toast` (sonner): góc dưới phải (mobile: trên thanh điều hướng dưới), tự đóng sau 4 giây; toast "Đã xoá giao dịch" có nút "Hoàn tác" và tồn tại 10 giây (A7).
 
@@ -319,7 +319,8 @@ Toàn bộ định dạng nằm trong `lib/money.ts` và `lib/date.ts`, đọc t
 | `DateLabel`, `DatePicker`, `DateRangeFilter` | `components/common/` | §5.2, §8 |
 | `KpiCard` | `components/common/` | Nhãn, số lớn, chú thích nhỏ |
 | `EmptyState`, `ErrorState`, `SkeletonBlock` | `components/common/` | §7 |
-| `ConfirmDialog` | `components/common/` | §5.6 |
+| `ConfirmDialog` | `components/common/` | §5.6. Backend từ chối thì giải thích trong dialog và đề xuất việc thay thế (lưu trữ) |
+| `ActionMenu` | `components/common/` | Nút ba chấm mở danh sách thao tác |
 | `UndoToast` | `components/common/` | Toast hoàn tác 10 giây |
 | `ProgressBar` | `components/common/` | Thanh tiến độ ngân sách/mục tiêu §5.7 |
 | `StatusBadge` | `components/common/` | Badge theo trạng thái/loại |

@@ -60,35 +60,6 @@ export const SCREENS: Record<string, Screen> = {
   },
   "transactions/new": { title: "Thêm giao dịch", child: true, blocks: TRANSACTION_FORM },
   "transactions/[id]/edit": { title: "Sửa giao dịch", child: true, blocks: TRANSACTION_FORM },
-  wallets: {
-    title: "Ví",
-    actions: ["Thêm ví"],
-    links: [{ label: "Chi tiết ví", href: "/wallets/1" }],
-    blocks: [
-      { label: "Tổng số dư" },
-      { label: "Đang hoạt động / Đã lưu trữ", height: "sm" },
-      ...repeat(3, { label: "Thẻ ví", note: "Icon loại · Tên · Số dư · Nhãn", width: "third" }),
-    ],
-  },
-  "wallets/[id]": {
-    title: "Chi tiết ví",
-    child: true,
-    actions: ["Sửa", "Điều chỉnh số dư", "Lưu trữ", "Xoá"],
-    blocks: [
-      { label: "Tên · Loại · Số dư lớn", note: "Ví tiết kiệm có liên kết tới mục tiêu" },
-      { label: "Biến động số dư 30 ngày", height: "lg" },
-      { label: "Giao dịch của ví", height: "lg" },
-    ],
-  },
-  categories: {
-    title: "Danh mục",
-    actions: ["Thêm danh mục"],
-    blocks: [
-      { label: "Chi tiêu / Thu nhập", height: "sm" },
-      ...repeat(6, { label: "Danh mục", note: "Icon màu · Tên · Nhãn · Menu", width: "third", height: "sm" }),
-      { label: "Đã lưu trữ", note: "Thu gọn", height: "sm" },
-    ],
-  },
   budgets: {
     title: "Ngân sách",
     actions: ["Thêm ngân sách"],

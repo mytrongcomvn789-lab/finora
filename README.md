@@ -43,7 +43,9 @@ Cần có Docker (Docker Desktop trên Windows/macOS, đang mở), JDK 21, Node.
 
    Mở `http://localhost:3000` (cổng theo `FRONTEND_PORT`).
 
-Kiểm tra frontend: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e` trong `frontend/`. Lần đầu chạy `test:e2e` cần `pnpm exec playwright install chromium`.
+Kiểm tra frontend: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e` trong `frontend/`. Lần đầu chạy `test:e2e` cần `pnpm exec playwright install chromium`. `test:e2e` cần PostgreSQL đang chạy và tự khởi động backend, frontend nếu chưa chạy.
+
+Thử đăng nhập giả (tạm thời, xoá ở giai đoạn 2): đặt `SPRING_PROFILES_ACTIVE=local,spike` trong `.env`, chạy lại backend rồi mở `http://localhost:3000/spike`. Không bật `spike` khi đã có dữ liệu thật.
 
 Chạy test backend: `./gradlew test` trong `backend/`. Test tự tạo database tạm bằng Docker, không đụng tới database local.
 

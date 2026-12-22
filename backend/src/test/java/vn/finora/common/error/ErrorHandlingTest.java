@@ -22,6 +22,8 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.security.autoconfigure.web.servlet.SecurityFilterAutoConfiguration;
+import org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSecurityAutoConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -38,7 +40,8 @@ import org.springframework.web.bind.annotation.RestController;
 import vn.finora.common.web.PageResponse;
 import vn.finora.common.web.TraceIdFilter;
 
-@WebMvcTest(controllers = {ErrorHandlingTest.ProbeController.class, FallbackErrorController.class})
+@WebMvcTest(controllers = {ErrorHandlingTest.ProbeController.class, FallbackErrorController.class},
+        excludeAutoConfiguration = {ServletWebSecurityAutoConfiguration.class, SecurityFilterAutoConfiguration.class})
 @Import(ErrorHandlingTest.ProbeController.class)
 class ErrorHandlingTest {
 

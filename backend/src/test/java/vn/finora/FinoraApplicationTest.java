@@ -23,8 +23,8 @@ class FinoraApplicationTest {
     private JdbcTemplate jdbcTemplate;
 
     @Test
-    void startsWithTestProfileOnly() {
-        assertThat(environment.getActiveProfiles()).containsExactly("test");
+    void startsWithTestProfiles() {
+        assertThat(environment.getActiveProfiles()).containsExactly("test", "spike");
         assertThat(clock.getZone()).isEqualTo(AppClock.ZONE);
     }
 

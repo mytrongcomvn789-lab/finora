@@ -1,0 +1,3 @@
+finora:
+  proxy:
+    shared-secret: test-only-proxy-secret-0123456789abcdef

@@ -32,16 +32,16 @@ class MigrationTest {
 
     private static <S extends Session> void saveFindAndDelete(FindByIndexNameSessionRepository<S> repository) {
         S session = repository.createSession();
-        session.setAttribute(FindByIndexNameSessionRepository.PRINCIPAL_NAME_INDEX_NAME, "42");
+        session.setAttribute(FindByIndexNameSessionRepository.PRINCIPAL_NAME_INDEX_NAME, "migration-test");
         session.setAttribute("note", "Xin chào");
         repository.save(session);
 
-        assertThat(repository.findByPrincipalName("42")).containsOnlyKeys(session.getId());
+        assertThat(repository.findByPrincipalName("migration-test")).containsOnlyKeys(session.getId());
         S loaded = repository.findById(session.getId());
         assertThat(loaded.<String>getAttribute("note")).isEqualTo("Xin chào");
         assertThat(loaded.getMaxInactiveInterval()).hasDays(7);
 
         repository.deleteById(session.getId());
-        assertThat(repository.findByPrincipalName("42")).isEmpty();
+        assertThat(repository.findByPrincipalName("migration-test")).isEmpty();
     }
 }

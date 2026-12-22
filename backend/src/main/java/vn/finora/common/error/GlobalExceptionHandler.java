@@ -18,6 +18,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -67,6 +69,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return code.isPresent()
                 ? respond(code.get(), code.get().title(), List.of(), new HttpHeaders(), request)
                 : handleUnexpected(ex, request);
+    }
+
+    /** Để Spring Security xử lý ({@code SecurityProblemHandler}), nếu không sẽ bị coi là lỗi 500. */
+    @ExceptionHandler({AuthenticationException.class, AccessDeniedException.class})
+    void rethrowSecurityErrors(RuntimeException ex) {
+        throw ex;
     }
 
     @ExceptionHandler

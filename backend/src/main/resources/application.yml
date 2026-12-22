@@ -28,9 +28,16 @@ spring:
 server:
   port: ${BACKEND_PORT:8080}
 
+finora:
+  cookies:
+    # Bật ở production, nơi luôn có HTTPS
+    secure: false
+  proxy:
+    shared-secret: ${PROXY_SHARED_SECRET}
+
 logging:
   pattern:
-    correlation: "[%X{traceId:-}] "
+    correlation: "[%X{traceId:-}] [%X{userId:-}] "
 
 # Tài liệu API chỉ bật ở profile local
 springdoc:

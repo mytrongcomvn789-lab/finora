@@ -9,6 +9,9 @@ export default defineConfig({
   fullyParallel: true,
   // Next.js dev biên dịch từng trang ở lần mở đầu tiên
   timeout: 60_000,
+  expect: { timeout: 10_000 },
+  // Backend, Next.js dev và database chạy chung máy; nhiều trình duyệt hơn thì nghẽn và test hỏng ngẫu nhiên
+  workers: process.env.CI ? undefined : 3,
   use: { baseURL, locale: "vi-VN", trace: "retain-on-failure" },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } } },

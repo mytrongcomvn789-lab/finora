@@ -2,9 +2,11 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { afterLoginUrl, openPage } from "@/lib/navigation";
 import { authApi } from "./api";
 
+export const CURRENT_USER_KEY = ["current-user"];
+
 /** Chưa đăng nhập hoặc phiên hết hạn thì api-client tự chuyển về trang đăng nhập. */
 export function useCurrentUser() {
-  return useQuery({ queryKey: ["current-user"], queryFn: ({ signal }) => authApi.me(signal), staleTime: 5 * 60_000 });
+  return useQuery({ queryKey: CURRENT_USER_KEY, queryFn: ({ signal }) => authApi.me(signal), staleTime: 5 * 60_000 });
 }
 
 const openRequestedPage = () => openPage(afterLoginUrl(new URLSearchParams(window.location.search).get("next")));

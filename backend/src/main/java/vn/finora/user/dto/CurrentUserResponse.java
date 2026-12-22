@@ -1,4 +1,4 @@
-package vn.finora.auth.dto;
+package vn.finora.user.dto;
 
 import java.time.OffsetDateTime;
 import java.util.Locale;

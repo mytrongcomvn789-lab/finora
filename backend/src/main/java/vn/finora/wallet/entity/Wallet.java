@@ -65,4 +65,8 @@ public class Wallet {
 
     protected Wallet() {
     }
+
+    public WalletStatus getStatus() {
+        return status;
+    }
 }

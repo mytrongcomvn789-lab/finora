@@ -3,9 +3,9 @@
 
 import Link from "next/link";
 import { vi } from "@/messages/vi";
-import { AccountPanel } from "./account-panel";
 import { MAIN_NAV, NAV } from "./nav-items";
 import { NavLink } from "./nav-link";
+import { UserMenu } from "./user-menu";
 
 /** Từ `lg` trở lên. */
 export function Sidebar() {
@@ -23,8 +23,7 @@ export function Sidebar() {
         </ul>
       </nav>
       <div className="border-t p-3">
-        <NavLink item={NAV.profile} />
-        <AccountPanel />
+        <UserMenu />
       </div>
     </aside>
   );

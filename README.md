@@ -2,7 +2,7 @@
 
 Website quản lý tài chính cá nhân: theo dõi thu chi, ví, ngân sách, mục tiêu tiết kiệm, giao dịch định kỳ và báo cáo. Tiền tệ: VND.
 
-> Dự án đang ở giai đoạn 2 (tài khoản). Hiện đăng ký, đăng nhập và đặt lại mật khẩu được; các màn hình bên trong còn là bản phác.
+> Dự án đang ở giai đoạn 2 (tài khoản). Hiện dùng được đăng ký, đăng nhập, đặt lại mật khẩu, hồ sơ và cài đặt; các màn hình còn lại là bản phác.
 
 ## Chạy trên máy
 

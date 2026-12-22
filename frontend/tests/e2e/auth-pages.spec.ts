@@ -2,7 +2,7 @@ import { expect, logIn, newEmail, signUp, test } from "./support";
 
 test("đăng ký, đăng xuất rồi đăng nhập lại đúng trang đang mở", async ({ page, isMobile }) => {
   const email = await signUp(page);
-  if (isMobile) await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await page.getByRole("button", isMobile ? { name: "Menu", exact: true } : { name: /^Tài khoản: / }).click();
   await expect(page.getByText(email).filter({ visible: true })).toBeVisible();
   await page.getByRole("button", { name: "Đăng xuất" }).filter({ visible: true }).click();
   await page.waitForURL(/\/login$/);

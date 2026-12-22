@@ -61,4 +61,41 @@ public class UserPreferences {
     public UserPreferences(Long userId) {
         this.userId = userId;
     }
+
+    public void update(ThemePreference theme, DateFormat dateFormat, NumberFormat numberFormat, Long defaultWalletId,
+            Map<String, Boolean> notificationSettings) {
+        this.theme = theme;
+        this.dateFormat = dateFormat;
+        this.numberFormat = numberFormat;
+        this.defaultWalletId = defaultWalletId;
+        this.notificationSettings = notificationSettings;
+    }
+
+    public ThemePreference getTheme() {
+        return theme;
+    }
+
+    public DateFormat getDateFormat() {
+        return dateFormat;
+    }
+
+    public NumberFormat getNumberFormat() {
+        return numberFormat;
+    }
+
+    public BigDecimal getBudgetWarningThreshold() {
+        return budgetWarningThreshold;
+    }
+
+    public BigDecimal getBudgetExceededThreshold() {
+        return budgetExceededThreshold;
+    }
+
+    public Long getDefaultWalletId() {
+        return defaultWalletId;
+    }
+
+    public Map<String, Boolean> getNotificationSettings() {
+        return notificationSettings;
+    }
 }

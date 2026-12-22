@@ -71,6 +71,7 @@ Các DTO của ví, giao dịch, ngân sách, mục tiêu, quy tắc định k�
 | `POST /auth/register` | 5 lần/giờ theo IP |
 | `POST /auth/forgot-password` | 3 lần/giờ theo email; 10 lần/giờ theo IP |
 | `POST /auth/reset-password` | 10 lần/giờ theo IP |
+| `PUT /users/me/password` | 10 lần/giờ theo người dùng |
 
 Vượt → `429 RATE_LIMITED` kèm header `Retry-After` (giây).
 
@@ -264,11 +265,11 @@ Request `UpdateProfileRequest`: `fullName` (bắt buộc, 1–100). Response `20
 
 ### 4.2. `PUT /users/me/password`
 
-Request `ChangePasswordRequest`: `currentPassword` (bắt buộc), `newPassword` (quy tắc như `password` ở §3.2, khác `currentPassword`), `confirmPassword`.
+Request `ChangePasswordRequest`: `currentPassword` (bắt buộc), `newPassword` (quy tắc như `password` ở §3.2, khác `currentPassword`, nếu trùng trả `PASSWORD_UNCHANGED` trong `errors`), `confirmPassword`.
 
 Xử lý: kiểm tra mật khẩu hiện tại, đổi mật khẩu, huỷ mọi session khác (giữ session hiện tại), tạo thông báo `ACCOUNT_PASSWORD_CHANGED`.
 
-Response `204`. Lỗi: `400 VALIDATION_FAILED`, `422 CURRENT_PASSWORD_INCORRECT`.
+Response `204`. Lỗi: `400 VALIDATION_FAILED`, `422 CURRENT_PASSWORD_INCORRECT`, `429 RATE_LIMITED`.
 
 ### 4.3. `POST /users/me/avatar`
 

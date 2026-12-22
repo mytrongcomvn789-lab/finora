@@ -1,4 +1,4 @@
-package vn.finora.auth.dto;
+package vn.finora.user.dto;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

@@ -158,24 +158,6 @@ export const SCREENS: Record<string, Screen> = {
       ...repeat(4, { label: "Thông báo", note: "Icon · Tiêu đề · Nội dung · Thời gian · Chấm chưa đọc", height: "sm" }),
     ],
   },
-  profile: {
-    title: "Hồ sơ",
-    blocks: [
-      { label: "Ảnh đại diện", note: "Ảnh hoặc chữ cái đầu tên, nút đổi ảnh", width: "third", height: "lg" },
-      { label: "Thông tin", note: "Họ tên · Email (chỉ đọc)", width: "twoThirds", height: "lg" },
-      { label: "Đổi mật khẩu", note: "Mật khẩu hiện tại · Mật khẩu mới · Xác nhận" },
-    ],
-  },
-  settings: {
-    title: "Cài đặt",
-    links: [{ label: "Quản lý danh mục", href: "/categories" }],
-    blocks: [
-      { label: "Định dạng", note: "Ngày · Số · Xem trước" },
-      { label: "Giao dịch", note: "Ví mặc định", height: "sm" },
-      { label: "Thông báo", note: "Ngân sách · Mục tiêu · Định kỳ · Tài khoản (luôn bật)" },
-      { label: "Thông tin chỉ đọc", note: "Tiền tệ · Ngôn ngữ · Múi giờ · Ngưỡng ngân sách" },
-    ],
-  },
 };
 
 /** `["wallets", "7"]` → bản phác `wallets/[id]`. */

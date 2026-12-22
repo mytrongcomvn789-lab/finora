@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import vn.finora.auth.dto.CurrentUserResponse;
+import vn.finora.user.dto.CurrentUserResponse;
 import vn.finora.auth.dto.ForgotPasswordRequest;
 import vn.finora.auth.dto.LoginRequest;
 import vn.finora.auth.dto.RegisterRequest;

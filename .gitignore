@@ -27,6 +27,13 @@ next-env.d.ts
 !.vscode/extensions.json
 .idea/
 .claude/settings.local.json
+CLAUDE.local.md
+
+# java / gradle (backend)
+.gradle/
+*.class
+*.iml
+bin/
 
 # ảnh tham khảo design (nội dung của bên thứ ba, chỉ giữ local)
 design-reference/

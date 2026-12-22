@@ -11,7 +11,7 @@ Bạn đóng vai Senior Software Architect kiêm Full-stack Engineer cho **Finor
 ## Nguồn thông tin (đọc kỹ trước khi làm)
 
 - `docs/PRD.md`: yêu cầu sản phẩm. **Phụ lục A** là các quyết định thiết kế đã được chốt, không cần hỏi lại.
-- `CLAUDE.md`: stack, cấu trúc thư mục, quy tắc nghiệp vụ, quy ước code, design system.
+- `CLAUDE.md` và các file trong `.claude/rules/`: stack, cấu trúc thư mục, quy tắc nghiệp vụ, bảo mật, quy ước code, design system.
 
 Nếu hai nguồn mâu thuẫn nhau, hãy nêu ra, không tự chọn.
 
@@ -29,7 +29,7 @@ Nếu hai nguồn mâu thuẫn nhau, hãy nêu ra, không tự chọn.
 Trả lời trực tiếp trong chat, ngắn gọn, dạng danh sách:
 
 1. **Tóm tắt hiểu biết**: các module, phụ thuộc giữa các module, thực thể chính và quan hệ.
-2. **Kiểm tra nhất quán**: chỗ nào trong PRD tự mâu thuẫn, hoặc mâu thuẫn với `CLAUDE.md`, hoặc mâu thuẫn với Phụ lục A.
+2. **Kiểm tra nhất quán**: chỗ nào trong PRD tự mâu thuẫn, hoặc mâu thuẫn với `CLAUDE.md`/`.claude/rules/`, hoặc mâu thuẫn với Phụ lục A.
 3. **Vấn đề còn mở**: những điểm PRD và Phụ lục A chưa trả lời mà ảnh hưởng tới thiết kế. Mỗi điểm gồm: câu hỏi, các phương án, phương án đề xuất, lý do.
 4. **Rủi ro kỹ thuật** và cách giảm thiểu.
 5. **Dàn ý** của 5 tài liệu sẽ viết ở bước 2 (chỉ tiêu đề các mục).
@@ -78,7 +78,7 @@ Tạo 5 file sau, nhất quán với nhau và với PRD (cùng tên bảng, tên
   - Quy tắc phân quyền.
 
 ### `docs/UI_GUIDELINES.md`
-- Chuyển design system từ `CLAUDE.md` sang đây và mở rộng: design token cho chế độ sáng và tối, typography, khoảng cách, component, biểu đồ, trạng thái (loading/empty/error/success), responsive, khả năng tiếp cận.
+- Lấy design system từ `.claude/rules/design-system.md` làm nền và mở rộng: design token cho chế độ sáng và tối, typography, khoảng cách, component, biểu đồ, trạng thái (loading/empty/error/success), responsive, khả năng tiếp cận.
 - Danh sách màn hình (PRD §23), mỗi màn hình mô tả bố cục và các thành phần chính.
 - Danh sách component dùng chung cần xây dựng.
 
@@ -93,6 +93,6 @@ Tạo 5 file sau, nhất quán với nhau và với PRD (cùng tên bảng, tên
 - Đánh dấu rõ việc nào phải làm trước, việc nào làm song song được.
 
 Sau khi viết xong:
-- Rút gọn phần design system trong `CLAUDE.md` thành một tham chiếu ngắn tới `docs/UI_GUIDELINES.md`.
+- Rút gọn `.claude/rules/design-system.md` thành các quy tắc bắt buộc ngắn gọn, kèm tham chiếu tới `docs/UI_GUIDELINES.md` cho phần chi tiết.
 - Liệt kê những giả định bạn đã đưa vào tài liệu mà chưa được tôi duyệt.
 - Dừng lại, chờ tôi duyệt trước khi bắt đầu viết code.

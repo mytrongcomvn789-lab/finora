@@ -552,7 +552,7 @@ Cách mỗi phía đọc `.env` (không thêm dependency):
 
 Chỉ đặt giá trị gốc trong `.env` (không viết `DB_URL=...${POSTGRES_PORT}...`), vì Node không nội suy biến trong `.env`; giá trị dẫn xuất được tính ở code như bảng trên.
 
-**Cookie khi nhiều worktree cùng chạy trên `localhost`.** Cookie không phân biệt cổng, nên `localhost:3000` và `localhost:3010` dùng chung `FINORA_SESSION` và `XSRF-TOKEN`: đăng nhập ở worktree này sẽ ghi đè phiên ở worktree kia. Cách xử lý: mỗi worktree mở bằng tên miền con riêng của `localhost`, ví dụ `http://budget.localhost:3010` (trình duyệt tự trỏ `*.localhost` về máy mình; cookie không có `Domain` nên chỉ gắn với đúng tên đó). Đặt `APP_BASE_URL` theo tên này. Next.js dev cho phép sẵn `*.localhost`, không cần khai báo `allowedDevOrigins`.js dev không chặn request từ các tên đó.
+**Cookie khi nhiều worktree cùng chạy trên `localhost`.** Cookie không phân biệt cổng, nên `localhost:3000` và `localhost:3010` dùng chung `FINORA_SESSION` và `XSRF-TOKEN`: đăng nhập ở worktree này sẽ ghi đè phiên ở worktree kia. Cách xử lý: mỗi worktree mở bằng tên miền con riêng của `localhost`, ví dụ `http://budget.localhost:3010` (trình duyệt tự trỏ `*.localhost` về máy mình; cookie không có `Domain` nên chỉ gắn với đúng tên đó). Đặt `APP_BASE_URL` theo tên này. Next.js dev cho phép sẵn `*.localhost`, không cần khai báo `allowedDevOrigins`. Đã chạy thử ngày 22/12/2026 (G1-11); các bước nằm trong `README.md`.
 
 Quy ước giá trị: worktree thứ `n` (thư mục chính là `n = 0`) cộng `10 × n` vào mỗi cổng.
 

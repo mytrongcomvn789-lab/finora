@@ -2,7 +2,7 @@
 
 Website quản lý tài chính cá nhân: theo dõi thu chi, ví, ngân sách, mục tiêu tiết kiệm, giao dịch định kỳ và báo cáo. Tiền tệ: VND.
 
-> Dự án đang ở giai đoạn 1 (dựng nền tảng). Hiện chạy được database local, khung backend và khung frontend, chưa có tính năng.
+> Dự án đang ở giai đoạn 1 (dựng nền tảng). Hiện chạy được database local, khung backend, khung giao diện và bản phác các màn hình, chưa có tính năng.
 
 ## Chạy trên máy
 
@@ -64,7 +64,38 @@ Lưu ý:
 
 - **Cổng 5432 đã bị chiếm:** đổi `POSTGRES_PORT` trong `.env` rồi chạy lại bước 3.
 - **Đổi `POSTGRES_PASSWORD` sau lần chạy đầu:** không có tác dụng, vì mật khẩu được lưu cùng dữ liệu. Đổi bằng `ALTER USER` trong `psql`, hoặc xoá dữ liệu và tạo lại.
-- **Chạy nhiều worktree cùng lúc:** mỗi worktree cần `.env` với cổng và tên project riêng, xem [ARCHITECTURE.md §13.1](docs/ARCHITECTURE.md).
+- **Chạy nhiều worktree cùng lúc:** xem mục dưới.
+
+## Chạy nhiều bản cùng lúc (git worktree)
+
+Mỗi worktree có cổng, database và phiên đăng nhập riêng. Ví dụ với tính năng `budget`, chạy từ thư mục chính bằng Git Bash:
+
+1. Tạo worktree và `.env` riêng:
+
+   ```bash
+   git worktree add -b feature/budget .claude/worktrees/budget main
+   sed -e 's/^COMPOSE_PROJECT_NAME=.*/COMPOSE_PROJECT_NAME=finora-budget/' \
+       -e 's/^FRONTEND_PORT=.*/FRONTEND_PORT=3010/' \
+       -e 's/^BACKEND_PORT=.*/BACKEND_PORT=8090/' \
+       -e 's/^POSTGRES_PORT=.*/POSTGRES_PORT=5442/' \
+       -e 's|^APP_BASE_URL=.*|APP_BASE_URL=http://budget.localhost:3010|' \
+       .env > .claude/worktrees/budget/.env
+   ```
+
+   Worktree thứ hai cộng thêm 10 vào mỗi cổng (`3020`, `8100`, `5452`).
+
+2. Trong thư mục worktree, chạy như các bước 3–5 ở trên. Database mới còn trống, backend tự tạo bảng khi khởi động.
+
+3. Mở `http://budget.localhost:3010`, **không** mở `http://localhost:3010`: cookie không phân biệt cổng, nên dùng chung `localhost` thì đăng nhập bản này làm mất phiên của bản kia.
+
+4. Xong việc: dừng backend và frontend của worktree, rồi xoá database trước khi xoá worktree. `down -v` xoá toàn bộ dữ liệu của worktree đó, nên kiểm tra đang đứng đúng thư mục:
+
+   ```bash
+   (cd .claude/worktrees/budget && docker compose down -v)
+   git worktree remove .claude/worktrees/budget
+   ```
+
+Quy ước đầy đủ: [ARCHITECTURE.md §13.1](docs/ARCHITECTURE.md).
 
 ## Tài liệu
 

@@ -92,8 +92,11 @@ Mỗi worktree có cổng, database và phiên đăng nhập riêng. Ví dụ v�
 
    ```bash
    (cd .claude/worktrees/budget && docker compose down -v)
+   rm -rf .claude/worktrees/budget/frontend/node_modules
    git worktree remove .claude/worktrees/budget
    ```
+
+   Trên Windows phải xoá `node_modules` trước, nếu không Git báo `Directory not empty` và để sót thư mục.
 
 Quy ước đầy đủ: [ARCHITECTURE.md §13.1](docs/ARCHITECTURE.md).
 

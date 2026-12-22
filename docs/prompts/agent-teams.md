@@ -97,6 +97,7 @@ Merge **lần lượt từng nhánh**, chạy lại toàn bộ test sau mỗi l�
 git push -u origin feature/budget   # rồi mở pull request, chờ GitHub Actions đạt, squash merge
 # cập nhật nhánh tiếp theo theo main mới, Actions đạt rồi mới merge tiếp
 (cd .claude/worktrees/budget && docker compose down -v)   # xoá database của worktree này
+rm -rf .claude/worktrees/budget/frontend/node_modules     # Windows: không xoá trước thì Git để sót thư mục
 git worktree remove .claude/worktrees/budget
 git branch -d feature/budget
 ```

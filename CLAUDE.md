@@ -33,3 +33,24 @@ Chỉ nạp khi làm việc với file khớp đường dẫn:
 | [database-migrations.md](.claude/rules/database-migrations.md) | migration Flyway, entity |
 | [frontend.md](.claude/rules/frontend.md) | `frontend/**` |
 | [design-system.md](.claude/rules/design-system.md) | `frontend/**`, `docs/UI_GUIDELINES.md` |
+
+## Agent team và sub-agent
+
+Khi có từ 2 tính năng độc lập làm song song được, đề xuất dùng agent team và chờ đồng ý rồi mới lập. Quy trình và prompt mẫu: [docs/prompts/agent-teams.md](docs/prompts/agent-teams.md).
+
+- Trưởng nhóm (phiên chính) tạo worktree, giữ file dùng chung và merge.
+- Mỗi tính năng có một `feature-lead` làm trong worktree và nhánh riêng.
+- Mỗi `feature-lead` dùng sub-agent của riêng mình: `backend-dev`, `frontend-dev`, `qa-tester`, `finance-reviewer`.
+
+Các vai trò được định nghĩa trong [.claude/agents/](.claude/agents/).
+
+## Git Worktrees Workflow
+
+Khi cần phát triển nhiều tính năng song song:
+
+1. Tạo worktree riêng cho mỗi tính năng: `git worktree add -b [feature] ../[project]-[feature]` (ví dụ: `git worktree add -b wallet ../finora-wallet`)
+2. Mỗi worktree là thư mục độc lập: agent chỉ làm việc trong thư mục của mình
+3. Mỗi agent chỉ sửa các file thuộc công việc được giao. Không sửa file không liên quan, kể cả file trung tâm hay file shared, trừ khi được yêu cầu rõ ràng. Nếu công việc bắt buộc phải sửa file ngoài phạm vi thì dừng lại và hỏi trước
+4. Sau khi xong merge về `main`, xoá worktree đã dùng: `git worktree remove ../[project]-[feature]`
+
+Worktree của agent team đặt trong `.claude/worktrees/[feature]` thay vì `../[project]-[feature]`, để agent không phải xin quyền truy cập ngoài thư mục dự án.

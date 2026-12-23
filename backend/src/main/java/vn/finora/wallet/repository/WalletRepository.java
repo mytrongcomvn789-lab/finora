@@ -19,4 +19,7 @@ public interface WalletRepository extends JpaRepository<Wallet, Long> {
 
     @Query("SELECT COALESCE(SUM(w.currentBalance), 0) FROM Wallet w WHERE w.userId = :userId AND w.status = ACTIVE")
     BigDecimal totalActiveBalance(Long userId);
+
+    @Query("SELECT w FROM Wallet w WHERE w.userId = :userId AND w.status = ACTIVE AND w.currentBalance < 0 ORDER BY w.createdAt, w.id")
+    List<Wallet> findActiveNegative(Long userId);
 }

@@ -899,8 +899,11 @@ Dữ liệu cho Dashboard. Tham số: `range` (`TODAY`, `THIS_WEEK`, `THIS_MONTH
 ```
 
 - `bucketUnit`: `DAY` nếu khoảng ≤ 62 ngày, ngược lại `MONTH`.
+- `incomeExpenseSeries` có đủ mọi mốc trong khoảng, mốc không có giao dịch thì bằng `"0.00"`. Mốc tháng luôn là ngày 1, nhưng chỉ cộng giao dịch nằm trong khoảng lọc.
+- `percent`: chuỗi 2 chữ số thập phân, làm tròn `HALF_UP`, nên tổng có thể lệch 100 một chút.
+- `totalBalance` là số dư hiện tại, không phụ thuộc khoảng lọc. `negativeWallets` chỉ gồm ví đang hoạt động.
 - `monthlyExpenseTrend`: 6 tháng gần nhất tính tới tháng của `to`.
-- `budgets`: kỳ hiện tại của các ngân sách đang hiệu lực.
+- `budgets`: kỳ hiện tại của các ngân sách đang hiệu lực (rỗng cho tới khi xong G5-3).
 - Giao dịch gần đây lấy riêng qua `GET /transactions?size=5`.
 
 ### 12.2. `GET /reports/income-expense`

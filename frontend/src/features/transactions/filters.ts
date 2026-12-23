@@ -49,9 +49,9 @@ export function hasFilters(filters: TransactionFilters): boolean {
   return toSearch({ ...filters, page: undefined, sort: undefined }) !== "";
 }
 
-/** Trang quay về sau khi lưu; chỉ nhận trang danh sách giao dịch, trang ví, trang ngân sách và trang tổng quan. */
+/** Trang quay về sau khi lưu; chỉ nhận trang danh sách giao dịch, trang ví, ngân sách, mục tiêu và trang tổng quan. */
 export function returnPath(value: string | null): string {
-  return value && /^\/(transactions|wallets|budgets|dashboard)([/?]|$)/.test(value) ? value : "/transactions";
+  return value && /^\/(transactions|wallets|budgets|goals|dashboard)([/?]|$)/.test(value) ? value : "/transactions";
 }
 
 export function editPath(id: number, returnTo: string): string {

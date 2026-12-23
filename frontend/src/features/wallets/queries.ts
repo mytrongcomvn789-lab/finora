@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { GOALS_KEY } from "@/features/goals/keys";
 import { REPORTS_KEY } from "@/features/reports/keys";
 import { SETTINGS_KEY } from "@/features/settings/queries";
 import { TRANSACTIONS_KEY } from "@/features/transactions/keys";
@@ -25,6 +26,8 @@ function useWalletMutation<T, R>(mutationFn: (input: T) => Promise<R>) {
     onSettled: () => {
       client.invalidateQueries({ queryKey: WALLETS_KEY });
       client.invalidateQueries({ queryKey: TRANSACTIONS_KEY });
+      // Tiến độ mục tiêu là số dư ví tiết kiệm
+      client.invalidateQueries({ queryKey: GOALS_KEY });
       client.invalidateQueries({ queryKey: REPORTS_KEY });
       // Lưu trữ ví mặc định thì backend bỏ chọn ví đó trong cài đặt
       client.invalidateQueries({ queryKey: SETTINGS_KEY });

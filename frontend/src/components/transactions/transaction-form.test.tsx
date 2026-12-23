@@ -1,6 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
+import { goalsApi } from "@/features/goals/api";
+import type { Goal } from "@/features/goals/types";
 import type { Category } from "@/features/categories/types";
 import { settingsApi } from "@/features/settings/api";
 import { transactionsApi } from "@/features/transactions/api";
@@ -106,4 +108,18 @@ it("sửa điều chỉnh số dư: form rút gọn, nhận số âm", async () 
   expect(screen.getByLabelText("Số tiền")).toHaveValue("−20.000");
   save();
   await waitFor(() => expect(update.mock.calls[0]?.[1]).toMatchObject({ type: "ADJUSTMENT", amount: "-20000", walletId: 3, categoryId: null }));
+});
+
+it("chuyển tiền vào hoặc ra ví của mục tiêu thì nói trước là góp hoặc rút", async () => {
+  vi.spyOn(goalsApi, "list").mockResolvedValue([{ id: 9, name: "Du lịch" } as Goal]);
+  show({ wallets: [wallet(1, "Tiền mặt"), wallet(4, "Quỹ", { type: "SAVINGS", linkedGoalId: 9 })] });
+  expect(goalsApi.list).not.toHaveBeenCalled();
+  pick("Chuyển tiền");
+  type("Đến ví", "4");
+  expect(await screen.findByText("Sẽ ghi nhận là góp cho mục tiêu “Du lịch”.")).toBeInTheDocument();
+  type("Từ ví", "4");
+  type("Đến ví", "1");
+  expect(await screen.findByText("Sẽ ghi nhận là rút từ mục tiêu “Du lịch”.")).toBeInTheDocument();
+  pick("Chi");
+  expect(screen.queryByText(/Sẽ ghi nhận/)).toBeNull();
 });

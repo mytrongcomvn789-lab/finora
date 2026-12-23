@@ -23,9 +23,9 @@ it("thứ tự và số trang không tính là đang lọc", () => {
   expect(hasFilters({ q: "a" })).toBe(true);
 });
 
-it("chỉ quay về trang giao dịch hoặc ví", () => {
+it("chỉ quay về các trang có danh sách giao dịch", () => {
   const back = "/transactions?q=a&page=2";
   expect(returnPath(new URL(editPath(5, back), "http://x").searchParams.get("returnTo"))).toBe(back);
-  for (const path of ["/wallets/7", "/budgets/3", "/dashboard", "/dashboard?range=TODAY"]) expect(returnPath(path)).toBe(path);
+  for (const path of ["/wallets/7", "/budgets/3", "/goals/4", "/dashboard", "/dashboard?range=TODAY"]) expect(returnPath(path)).toBe(path);
   for (const bad of [null, "", "//evil.com", "https://evil.com", "/transactionsx", "/settings"]) expect(returnPath(bad)).toBe("/transactions");
 });

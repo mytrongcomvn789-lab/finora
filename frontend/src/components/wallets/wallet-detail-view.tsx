@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { vi } from "@/messages/vi";
 import { AdjustBalanceDialog } from "./adjust-balance-dialog";
 import { NegativeBadge } from "./wallet-card";
+import { WalletBalanceHistory } from "./wallet-balance-history";
 import { WalletFormDialog } from "./wallet-form-dialog";
 
 const text = vi.wallets;
@@ -91,6 +92,7 @@ function WalletDetail({ wallet }: { wallet: Wallet }) {
           </Button>
         )}
       </section>
+      <WalletBalanceHistory walletId={wallet.id} />
       <WalletTransactions walletId={wallet.id} />
 
       {open === "edit" && <WalletFormDialog wallet={wallet} onClose={close} />}

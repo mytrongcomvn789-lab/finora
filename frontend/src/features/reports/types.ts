@@ -17,5 +17,9 @@ export type BucketUnit = "DAY" | "MONTH";
 /** `bucket` là ngày, hoặc ngày 1 của tháng. */
 export type IncomeExpensePoint = { bucket: string; income: string; expense: string };
 export type CategoryTotal = { categoryId: number; name: string; color: string; icon: string; total: string; percent: string };
+/** `GET /reports/wallet`, API_SPECIFICATION.md §12.5. Tổng vào, tổng ra và bút toán thêm ở G6-8. */
+export type WalletReport = { from: string; to: string; openingBalance: string; closingBalance: string; balanceSeries: DailyBalance[] };
+/** Số dư cuối ngày. */
+export type DailyBalance = { date: string; balance: string };
 /** `month` dạng `2026-07`. */
 export type MonthlyExpense = { month: string; expense: string };

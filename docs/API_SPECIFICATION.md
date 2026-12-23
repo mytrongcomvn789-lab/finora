@@ -940,7 +940,9 @@ Dòng tiền theo kỳ: thu, chi, ròng và luỹ kế ròng. Tham số `groupBy
 
 ### 12.5. `GET /reports/wallet`
 
-Tham số `walletId` bắt buộc (một ví). Gồm mọi loại giao dịch như biến động số dư (§12.4 PRD), lấy từ `ledger_entries`.
+Tham số `walletId` bắt buộc (một ví). Gồm mọi loại giao dịch như biến động số dư (§12.4 PRD), lấy từ `ledger_entries`. `from`, `to` bắt buộc. `balanceSeries` có đủ mọi ngày trong khoảng, `balance` là số dư cuối ngày; ngày không có giao dịch thì bằng ngày trước.
+
+G4-5 trả `wallet`, `from`, `to`, `openingBalance`, `closingBalance`, `balanceSeries`; các trường còn lại thêm ở G6-8.
 
 ```json
 {

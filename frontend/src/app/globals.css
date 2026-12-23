@@ -120,6 +120,12 @@
     scroll-padding: 4.5rem 0 5.5rem;
   }
 
+  /* Popover nổi trên thanh điều hướng nên không bị che. Còn chừa chỗ thì nhấn chuột vào mục sát mép dưới
+     làm trang tự cuộn, menu chạy theo và cú bấm bị trượt */
+  html:has([popover]:popover-open) {
+    scroll-padding: 0;
+  }
+
   body {
     background: var(--background);
     color: var(--foreground);

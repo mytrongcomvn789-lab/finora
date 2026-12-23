@@ -26,6 +26,6 @@ it("thứ tự và số trang không tính là đang lọc", () => {
 it("chỉ quay về trang giao dịch hoặc ví", () => {
   const back = "/transactions?q=a&page=2";
   expect(returnPath(new URL(editPath(5, back), "http://x").searchParams.get("returnTo"))).toBe(back);
-  expect(returnPath("/wallets/7")).toBe("/wallets/7");
+  for (const path of ["/wallets/7", "/dashboard", "/dashboard?range=TODAY"]) expect(returnPath(path)).toBe(path);
   for (const bad of [null, "", "//evil.com", "https://evil.com", "/transactionsx", "/settings"]) expect(returnPath(bad)).toBe("/transactions");
 });

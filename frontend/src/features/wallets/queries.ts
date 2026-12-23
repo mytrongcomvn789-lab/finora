@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { REPORTS_KEY } from "@/features/reports/keys";
 import { SETTINGS_KEY } from "@/features/settings/queries";
 import { TRANSACTIONS_KEY } from "@/features/transactions/keys";
 import { walletsApi } from "./api";
@@ -24,6 +25,7 @@ function useWalletMutation<T, R>(mutationFn: (input: T) => Promise<R>) {
     onSettled: () => {
       client.invalidateQueries({ queryKey: WALLETS_KEY });
       client.invalidateQueries({ queryKey: TRANSACTIONS_KEY });
+      client.invalidateQueries({ queryKey: REPORTS_KEY });
       // Lưu trữ ví mặc định thì backend bỏ chọn ví đó trong cài đặt
       client.invalidateQueries({ queryKey: SETTINGS_KEY });
     },
@@ -42,6 +44,7 @@ export function useDeleteWallet() {
     mutationFn: walletsApi.delete,
     onSuccess: () => {
       client.invalidateQueries({ queryKey: LIST_KEY });
+      client.invalidateQueries({ queryKey: REPORTS_KEY });
       client.invalidateQueries({ queryKey: SETTINGS_KEY });
       // Trang chi tiết đang mở sắp chuyển đi; tải lại lúc này chỉ nhận lỗi 404
       client.invalidateQueries({ queryKey: WALLETS_KEY, refetchType: "none" });

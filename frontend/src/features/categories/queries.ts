@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { REPORTS_KEY } from "@/features/reports/keys";
 import { TRANSACTIONS_KEY } from "@/features/transactions/keys";
 import { categoriesApi } from "./api";
 import type { SaveCategory } from "./types";
@@ -16,8 +17,9 @@ function useCategoryMutation<T, R>(mutationFn: (input: T) => Promise<R>) {
     mutationFn,
     onSettled: () => {
       client.invalidateQueries({ queryKey: CATEGORIES_KEY });
-      // Giao dịch hiện tên, icon và màu của danh mục
+      // Giao dịch và biểu đồ hiện tên, icon và màu của danh mục
       client.invalidateQueries({ queryKey: TRANSACTIONS_KEY });
+      client.invalidateQueries({ queryKey: REPORTS_KEY });
     },
   });
 }

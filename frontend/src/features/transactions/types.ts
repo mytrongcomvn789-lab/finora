@@ -34,6 +34,8 @@ export type TransactionFilters = {
   sort?: string;
   /** Đếm từ 0 như API. */
   page?: number;
+  /** Số dòng mỗi trang; bỏ trống thì theo mặc định của API. */
+  size?: number;
 };
 
 export type SaveTransaction = {

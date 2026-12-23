@@ -29,8 +29,8 @@
   --inverse: #181818;
   --ring: #6366f1;
   --chart-primary: #6366f1;
-  --chart-income: #16a34a;
-  --chart-expense: #ef4444;
+  --chart-income: #15803d;
+  --chart-expense: #f87171;
   --chart-warning: #d97706;
   --chart-muted: #c7cad6;
   --card-shadow: 0 1px 2px rgb(16 24 40 / 0.04);
@@ -66,7 +66,7 @@
   --ring: #818cf8;
   --chart-primary: #818cf8;
   --chart-income: #22c55e;
-  --chart-expense: #f87171;
+  --chart-expense: #dc2626;
   --chart-warning: #f59e0b;
   --chart-muted: #3f3f46;
   --card-shadow: none;

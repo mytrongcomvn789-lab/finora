@@ -533,7 +533,7 @@ Quy tắc không thể hiện được bằng ràng buộc DB (service đảm b�
 - `CHECK (end_date IS NULL OR end_date >= start_date)`.
 - `CHECK ((status = 'ENDED') = (next_run_date IS NULL))`.
 - Lịch: kỳ thứ `k` = `start_date + k × chu kỳ`, luôn tính từ `start_date` (không cộng dồn) để ngày 31 rơi về cuối tháng ngắn rồi quay lại ngày 31 ở tháng dài. Java `LocalDate.plusMonths/plusYears` tự đưa về ngày cuối tháng (29/02 → 28/02 ở năm không nhuận).
-- Index `ix_recurring_due (next_run_date) WHERE status = 'ACTIVE'` cho bộ lập lịch; `(user_id)`.
+- Index `ix_recurring_due (next_run_date) WHERE status = 'ACTIVE'` cho bộ lập lịch; `(user_id)`; `(wallet_id)`, `(to_wallet_id)`, `(category_id)` để kiểm tra khi xoá ví, danh mục.
 
 ### 4.12. `recurring_execution_logs`
 
@@ -546,7 +546,7 @@ Quy tắc không thể hiện được bằng ràng buộc DB (service đảm b�
 | `status` | `VARCHAR(24)` | N | | `ExecutionStatus` |
 | `transaction_id` | `BIGINT` | Y | | Có khi `COMPLETED` |
 | `amount` | `NUMERIC(19,2)` | N | | Số tiền thực tế (có thể khác quy tắc khi xác nhận) |
-| `expires_on` | `DATE` | Y | | Chỉ với kỳ `CONFIRM`: `min(kỳ kế tiếp, scheduled_date + 7 ngày)` |
+| `expires_on` | `DATE` | Y | | Chỉ với kỳ `CONFIRM`: `min(kỳ kế tiếp, scheduled_date + 7 ngày)`; kỳ cuối cùng không có kỳ kế tiếp nên là 7 ngày |
 | `failure_reason` | `VARCHAR(500)` | Y | | Bắt buộc khi `FAILED` |
 | `processed_at` | `TIMESTAMPTZ` | Y | | Thời điểm chuyển sang trạng thái cuối |
 | `created_at`, `updated_at` | `TIMESTAMPTZ` | N | `now()` | |
@@ -559,7 +559,7 @@ Quy tắc không thể hiện được bằng ràng buộc DB (service đảm b�
   - `CHECK (status <> 'FAILED' OR failure_reason IS NOT NULL)`.
   - `CHECK (status <> 'PENDING_CONFIRMATION' OR expires_on IS NOT NULL)`.
   - Không có `CHECK` "`COMPLETED` phải có `transaction_id`" vì job xoá vĩnh viễn giao dịch sẽ đặt nó về `NULL`.
-- Index `ix_execution_pending (expires_on) WHERE status = 'PENDING_CONFIRMATION'`; `(recurring_transaction_id, scheduled_date DESC)`.
+- Index `ix_execution_pending (expires_on) WHERE status = 'PENDING_CONFIRMATION'`; `(transaction_id)`. Danh sách theo quy tắc dùng index của `uq_execution_rule_date`.
 
 ### 4.13. `notifications`
 

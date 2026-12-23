@@ -198,7 +198,7 @@ Quy tắc:
 
 - Module chỉ gọi **service** của module khác, không gọi repository của module khác.
 - `transaction` không phụ thuộc `savings`. `transaction` khai báo interface `TransactionLifecycleHook`; `savings` cài đặt `GoalContributionHook`. Hook chạy **đồng bộ, trong cùng transaction** (không dùng event bất đồng bộ cho phần cần nhất quán).
-- Tương tự, `wallet` và `category` không phụ thuộc module dùng chúng: `wallet` khai báo `WalletTransactions` (số dư đầu kỳ, ví đã có giao dịch chưa), `category` khai báo `CategoryUsage` (danh mục có đang được dùng không); `transaction` cài đặt cả hai. `wallet` còn khai báo `WalletGoals` (ví gắn mục tiêu nào) và `transaction` khai báo `TransactionGoalLinks` (giao dịch là lần góp, rút của mục tiêu nào); `savings` cài đặt cả hai. `budget` cũng cài đặt `CategoryUsage`; giao dịch định kỳ sẽ cài đặt thêm sau. `report` khai báo `OverviewBudgets` cho phần ngân sách của Dashboard và `budget` cài đặt, để `report` không phụ thuộc ngược vào `budget`.
+- Tương tự, `wallet` và `category` không phụ thuộc module dùng chúng: `wallet` khai báo `WalletTransactions` (số dư đầu kỳ, ví đã có giao dịch chưa), `category` khai báo `CategoryUsage` (danh mục có đang được dùng không); `transaction` cài đặt cả hai. `wallet` còn khai báo `WalletRecurring` (ví có đang được quy tắc định kỳ dùng không; `recurring` cài đặt, cùng với `CategoryUsage`), `WalletGoals` (ví gắn mục tiêu nào) và `transaction` khai báo `TransactionGoalLinks` (giao dịch là lần góp, rút của mục tiêu nào); `savings` cài đặt cả hai. `budget` cũng cài đặt `CategoryUsage`; giao dịch định kỳ sẽ cài đặt thêm sau. `report` khai báo `OverviewBudgets` cho phần ngân sách của Dashboard và `budget` cài đặt, để `report` không phụ thuộc ngược vào `budget`.
 - `notification` không được module nghiệp vụ gọi trực tiếp; nó lắng nghe event sau commit (§9).
 
 ### 4.2. Tầng trong mỗi module
@@ -389,13 +389,13 @@ lặp:
       ORDER BY next_run_date, id LIMIT 1 FOR UPDATE SKIP LOCKED
     không còn → dừng
     d = next_run_date
-    INSERT recurring_execution_logs (rule, d, ...) ON CONFLICT (recurring_transaction_id, scheduled_date) DO NOTHING
-    nếu không insert được (đã có log): chỉ đẩy next_run_date, commit
+    đã có log của (rule, d) → chỉ đẩy next_run_date, commit
     AUTO:
       TransactionService.createFromRecurring(rule, d)  -- transactionDate = d
       thành công → COMPLETED, transaction_id
     CONFIRM:
-      expires_on = min(occurrence kế tiếp, d + 7 ngày)
+      kiểm tra ví, danh mục còn ACTIVE (lỗi thì FAILED như AUTO, không hỏi một kỳ không ghi được)
+      expires_on = min(occurrence kế tiếp nếu còn trong end_date, d + 7 ngày)
       expires_on <= today → EXPIRED ngay (kỳ bù đã quá hạn), event RecurringExpired
       ngược lại → PENDING_CONFIRMATION, event RecurringPendingConfirmation
     next_run_date = occurrence kế tiếp; vượt end_date → ENDED
@@ -403,16 +403,18 @@ lặp:
   T1 ném lỗi nghiệp vụ (ví/danh mục ARCHIVED, ví SAVINGS âm):
     rollback toàn bộ T1, rồi T2 = transaction mới:
       khoá lại quy tắc; không còn ACTIVE hoặc next_run_date <> d → bỏ qua
-      ghi log FAILED + failure_reason (cùng ON CONFLICT), đẩy next_run_date, event RecurringFailed
+      ghi log FAILED + failure_reason (nếu chưa có log), đẩy next_run_date, event RecurringFailed
   T1 hoặc T2 ném lỗi bất ngờ:
     rollback, log ERROR, thêm quy tắc vào skipped; lượt chạy giờ sau thử lại
 ```
 
 - Mỗi kỳ là một transaction: lỗi ở một kỳ chỉ rollback kỳ đó. Danh sách `skipped` bảo đảm một quy tắc lỗi không bị chọn lại liên tục và không chặn các quy tắc khác.
-- `FOR UPDATE SKIP LOCKED` + unique `(recurring_transaction_id, scheduled_date)`: chạy lại hoặc chạy song song không tạo trùng (A29).
+- `RecurringScheduler` chạy theo `finora.recurring.cron` (phút thứ 5 mỗi giờ, giờ Việt Nam). Test tắt lịch này và tự gọi `run()`.
+- Các event `Recurring…` ở trên và ở §7.4 được phát từ G6-7, khi có module thông báo.
+- `FOR UPDATE SKIP LOCKED` + kiểm tra log khi đang giữ khoá quy tắc + unique `(recurring_transaction_id, scheduled_date)`: chạy lại hoặc chạy song song không tạo trùng (A29).
 - Bù kỳ lỡ: vòng lặp tự xử lý mọi kỳ `<= today`, đúng một lần mỗi kỳ, theo thứ tự ngày.
 - Không dùng `PROPAGATION_NESTED`: `JpaTransactionManager` mặc định không hỗ trợ, và savepoint không hoàn tác trạng thái persistence context. Cũng không tạo giao dịch bằng `REQUIRES_NEW` bên trong T1, vì khoá ngoại tới quy tắc sẽ chờ chính khoá mà T1 đang giữ.
-- Tạm dừng: quy tắc `PAUSED` không được chọn. Tiếp tục: `next_run_date = nextOnOrAfter(today)`, không bù.
+- Tạm dừng: quy tắc `PAUSED` không được chọn. Tiếp tục: `next_run_date = nextOnOrAfter(max(today, kỳ đã ghi log gần nhất + 1))`, không bù và không lặp lại kỳ đã xử lý hay đã bỏ qua.
 
 ### 7.4. Hết hạn kỳ chờ
 

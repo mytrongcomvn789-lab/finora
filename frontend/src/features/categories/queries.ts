@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { TRANSACTIONS_KEY } from "@/features/transactions/queries";
+import { TRANSACTIONS_KEY } from "@/features/transactions/keys";
 import { categoriesApi } from "./api";
 import type { SaveCategory } from "./types";
 

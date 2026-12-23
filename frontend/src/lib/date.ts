@@ -46,6 +46,36 @@ export function addDays(date: string, days: number): string {
   return new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
 }
 
+/** Chuỗi `yyyy-MM-dd` là ngày có thật. */
+export function isDate(text: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(text) && !Number.isNaN(Date.parse(`${text}T00:00:00Z`)) && addDays(text, 0) === text;
+}
+
+/** Cùng ngày ở tháng khác; tháng đó ngắn hơn thì lấy ngày cuối tháng. */
+export function addMonths(date: string, months: number): string {
+  const [year, month, day] = date.split("-").map(Number);
+  const lastDay = new Date(Date.UTC(year, month + months, 0));
+  return `${lastDay.toISOString().slice(0, 8)}${String(Math.min(day, lastDay.getUTCDate())).padStart(2, "0")}`;
+}
+
+/** 0 là thứ Hai, 6 là Chủ nhật. */
+export function weekdayOf(date: string): number {
+  return (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
+}
+
+export type DateRange = { from?: string; to?: string };
+
+/** Các khoảng thời gian chọn nhanh, tuần bắt đầu thứ Hai. */
+export function dateRanges(today: string = todayInVietnam()) {
+  const monthStart = `${today.slice(0, 8)}01`;
+  return {
+    today: { from: today, to: today },
+    week: { from: addDays(today, -weekdayOf(today)), to: today },
+    month: { from: monthStart, to: today },
+    lastMonth: { from: addMonths(monthStart, -1), to: addDays(monthStart, -1) },
+  } satisfies Record<string, DateRange>;
+}
+
 function toVietnam(moment: Date) {
   const parts = Object.fromEntries(vietnamParts.formatToParts(moment).map(({ type, value }) => [type, value]));
   return { date: `${parts.year}-${parts.month}-${parts.day}`, time: `${parts.hour}:${parts.minute}` };

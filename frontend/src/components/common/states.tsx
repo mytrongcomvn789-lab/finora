@@ -17,11 +17,11 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry: () 
   );
 }
 
-type EmptyStateProps = { icon: LucideIcon; title: string; description: string; action?: React.ReactNode };
+type EmptyStateProps = { icon: LucideIcon; title: string; description: string; action?: React.ReactNode; /** Không vẽ khung, khi đã nằm trong card. */ bare?: boolean };
 
-export function EmptyState({ icon: Icon, title, description, action }: EmptyStateProps) {
+export function EmptyState({ icon: Icon, title, description, action, bare = false }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-2xl border bg-card px-6 py-12 text-center">
+    <div className={cn("flex flex-col items-center gap-2 px-6 py-12 text-center", !bare && "rounded-2xl border bg-card")}>
       <Icon aria-hidden size={40} strokeWidth={1.5} className="text-subtle" />
       <p className="mt-2 font-medium">{title}</p>
       <p className="max-w-sm text-sm text-muted-foreground">{description}</p>

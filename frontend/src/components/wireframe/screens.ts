@@ -22,16 +22,6 @@ const repeat = (count: number, block: Block): Block[] => Array.from({ length: co
 
 const FILTER_BAR: Block = { label: "Bộ lọc", note: "Khoảng thời gian · Ví · Danh mục · Loại; lưu trên URL", height: "sm" };
 
-const TRANSACTION_FORM: Block[] = [
-  { label: "Loại: Chi / Thu / Chuyển tiền", width: "twoThirds", height: "sm" },
-  { label: "Ảnh hưởng tới số dư", note: "Xem trước số dư ví sau khi lưu", width: "third", height: "sm" },
-  { label: "Số tiền", note: "Ô lớn ở đầu form, bàn phím số", width: "twoThirds", height: "sm" },
-  { label: "Ví", note: "Chuyển tiền: thêm ví đích", width: "twoThirds", height: "sm" },
-  { label: "Danh mục", note: "Lưới icon, lọc theo loại", width: "twoThirds" },
-  { label: "Ngày · Tên · Ghi chú", width: "twoThirds" },
-  { label: "Lưu / Huỷ", width: "twoThirds", height: "sm" },
-];
-
 export const SCREENS: Record<string, Screen> = {
   dashboard: {
     title: "Tổng quan",
@@ -49,17 +39,6 @@ export const SCREENS: Record<string, Screen> = {
       { label: "Giao dịch gần đây", note: "5 dòng, liên kết Xem tất cả" },
     ],
   },
-  transactions: {
-    title: "Giao dịch",
-    links: [{ label: "Sửa giao dịch", href: "/transactions/1/edit" }],
-    blocks: [
-      { label: "Bộ lọc", note: "Khoảng ngày · Loại · Ví · Danh mục · Bộ lọc khác · Tìm kiếm; lưu trên URL", height: "sm" },
-      { label: "Danh sách giao dịch", note: "Bảng; trên điện thoại là danh sách thẻ. Mỗi dòng có menu Sửa, Xoá (hoàn tác trong 10 giây)", height: "lg" },
-      { label: "Phân trang", height: "sm" },
-    ],
-  },
-  "transactions/new": { title: "Thêm giao dịch", child: true, blocks: TRANSACTION_FORM },
-  "transactions/[id]/edit": { title: "Sửa giao dịch", child: true, blocks: TRANSACTION_FORM },
   budgets: {
     title: "Ngân sách",
     actions: ["Thêm ngân sách"],

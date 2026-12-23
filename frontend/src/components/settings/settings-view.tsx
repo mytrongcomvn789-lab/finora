@@ -2,14 +2,17 @@
 
 import Link from "next/link";
 import { toast } from "sonner";
+import { FormField } from "@/components/common/form-field";
 import { SegmentedControl } from "@/components/common/segmented-control";
 import { ErrorState, SkeletonBlock } from "@/components/common/states";
 import { THEME_OPTIONS } from "@/components/common/theme-toggle";
+import { WalletSelect } from "@/components/common/wallet-select";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { useSettings, useUpdateSettings } from "@/features/settings/queries";
 import type { EditableSettings, NotificationGroup, Settings, ThemePreference } from "@/features/settings/types";
+import { useWallets } from "@/features/wallets/queries";
 import { type DateFormat, formatDate, todayInVietnam } from "@/lib/date";
 import { formatMoney, type NumberFormat } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -65,6 +68,8 @@ function SettingsCards({ settings }: { settings: Settings }) {
         </div>
       </Card>
 
+      <DefaultWalletCard value={settings.defaultWalletId} onChange={(defaultWalletId) => save({ defaultWalletId })} />
+
       <Card title={text.notifications} description={text.notificationsHint}>
         <ul className="divide-y">
           {GROUPS.map((group) => (
@@ -91,6 +96,28 @@ function SettingsCards({ settings }: { settings: Settings }) {
 
       <Link href="/categories" className={cn(buttonVariants({ variant: "link" }), "h-11 self-start px-0")}>{text.manageCategories} ›</Link>
     </div>
+  );
+}
+
+function DefaultWalletCard({ value, onChange }: { value: number | null; onChange: (id: number | null) => void }) {
+  const wallets = useWallets().data?.items ?? [];
+  return (
+    <Card title={text.transactions} description={text.transactionsHint}>
+      <div className="max-w-md">
+        <FormField label={text.defaultWallet}>
+          {(control) => (
+            <WalletSelect
+              {...control}
+              wallets={wallets}
+              placeholder={text.noDefaultWallet}
+              value={value ?? ""}
+              onChange={(event) => onChange(event.target.value ? Number(event.target.value) : null)}
+              className="max-md:h-11"
+            />
+          )}
+        </FormField>
+      </div>
+    </Card>
   );
 }
 

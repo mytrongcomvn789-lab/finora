@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { SETTINGS_KEY } from "@/features/settings/queries";
-import { TRANSACTIONS_KEY } from "@/features/transactions/queries";
+import { TRANSACTIONS_KEY } from "@/features/transactions/keys";
 import { walletsApi } from "./api";
 import type { Adjustment, SaveWallet } from "./types";
 

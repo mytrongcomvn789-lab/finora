@@ -7,7 +7,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { CategorySelect } from "@/components/common/category-select";
 import { DatePicker } from "@/components/common/date-picker";
-import { FormAlert, FormField, FormNotice } from "@/components/common/form-field";
+import { FormAlert, FormField } from "@/components/common/form-field";
 import { Money } from "@/components/common/money";
 import { MoneyInput } from "@/components/common/money-input";
 import { SegmentedControl } from "@/components/common/segmented-control";
@@ -16,7 +16,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { Category } from "@/features/categories/types";
-import { useGoals } from "@/features/goals/queries";
 import { type BalancePreview, previewBalances } from "@/features/transactions/preview";
 import { useCreateTransaction, useUpdateTransaction } from "@/features/transactions/queries";
 import { transactionSchema, type TransactionValues } from "@/features/transactions/schemas";
@@ -27,6 +26,7 @@ import { showApiError } from "@/lib/form-errors";
 import { parseMoneyInput } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { vi } from "@/messages/vi";
+import { GoalNote } from "./goal-note";
 
 const text = vi.transactions;
 const TYPE_OPTIONS = (["EXPENSE", "INCOME", "TRANSFER"] satisfies TransactionType[]).map((value) => ({ value, label: text.types[value] }));
@@ -171,18 +171,6 @@ export function TransactionForm({ transaction, wallets, categories, defaultWalle
       </div>
     </form>
   );
-}
-
-/** Chuyển tiền vào hoặc ra ví của mục tiêu được ghi nhận là góp hoặc rút, nên nói trước cho người dùng biết. */
-function GoalNote({ wallets, sourceId, targetId }: { wallets: Wallet[]; sourceId: number | null; targetId: number | null }) {
-  const goalOf = (walletId: number | null) => wallets.find(({ id }) => id === walletId)?.linkedGoalId ?? null;
-  const links = ([["WITHDRAWAL", goalOf(sourceId)], ["DEPOSIT", goalOf(targetId)]] as const).filter(([, goalId]) => goalId !== null);
-  const goals = useGoals({ enabled: links.length > 0 });
-  const notes = sourceId === targetId ? [] : links.flatMap(([direction, goalId]) => {
-    const goal = goals.data?.find(({ id }) => id === goalId);
-    return goal ? [vi.goals.transferNote[direction](goal.name)] : [];
-  });
-  return notes.length > 0 ? <FormNotice>{notes.join(" ")}</FormNotice> : null;
 }
 
 function PreviewCard({ items }: { items: BalancePreview[] }) {

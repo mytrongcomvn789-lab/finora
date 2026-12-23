@@ -45,7 +45,7 @@ Cần có Docker (Docker Desktop trên Windows/macOS, đang mở), JDK 21, Node.
 
 Email ở máy phát triển không gửi đi thật mà vào Mailpit: mở `http://localhost:8025` (cổng theo `MAILPIT_UI_PORT`) để xem, ví dụ thư đặt lại mật khẩu.
 
-Kiểm tra frontend: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e` trong `frontend/`. Lần đầu chạy `test:e2e` cần `pnpm exec playwright install chromium`. `test:e2e` cần PostgreSQL và Mailpit đang chạy và tự khởi động backend, frontend nếu chưa chạy.
+Kiểm tra frontend: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e` trong `frontend/`. Lần đầu chạy `test:e2e` cần `pnpm exec playwright install chromium`. `test:e2e` cần PostgreSQL và Mailpit đang chạy và tự khởi động backend, frontend nếu chưa chạy. Tắt backend đang chạy trước khi chạy `test:e2e`: Playwright tự bật backend với bộ lập lịch định kỳ chạy vài giây một lần, còn backend mở sẵn chỉ chạy mỗi giờ nên test định kỳ sẽ lỗi.
 
 Chạy test backend: `./gradlew test` trong `backend/`. Test tự tạo database tạm bằng Docker, không đụng tới database local.
 

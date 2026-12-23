@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
-import { buttonVariants } from "@/components/ui/button";
 import { findScreen } from "@/components/wireframe/screens";
 import { WireframeAction, WireframeBadge, WireframeBlock } from "@/components/wireframe/wireframe";
-import { cn } from "@/lib/utils";
 
 type Props = { params: Promise<{ screen: string[] }> };
 
@@ -22,15 +19,10 @@ export default async function WireframePage({ params }: Props) {
     <>
       <PageHeader
         title={screen.title}
-        titleInTopbar={!screen.child}
+        titleInTopbar
         actions={screen.actions?.map((label) => <WireframeAction key={label} label={label} />)}
       />
-      <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <WireframeBadge />
-        {screen.links?.map(({ label, href }) => (
-          <Link key={href} href={href} className={cn(buttonVariants({ variant: "link" }), "h-11 px-0")}>{label} ›</Link>
-        ))}
-      </div>
+      <div className="mb-4"><WireframeBadge /></div>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:gap-6">
         {screen.blocks.map((block, index) => <WireframeBlock key={index} {...block} />)}
       </div>

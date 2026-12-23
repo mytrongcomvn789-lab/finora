@@ -1,17 +1,11 @@
 import { z } from "zod";
 import { todayInVietnam } from "@/lib/date";
 import { parseMoneyInput, subtractMoney } from "@/lib/money";
+import { amountProblem } from "@/lib/money-validation";
 import { vi } from "@/messages/vi";
 import type { ContributionDirection, Goal } from "./types";
 
 const text = vi.goals.validation;
-
-/** Lỗi của ô số tiền phải lớn hơn 0, hoặc `null` nếu hợp lệ. */
-function amountProblem(amount: string): string | null {
-  const units = parseMoneyInput(amount);
-  if (units === null) return vi.money.required;
-  return units === "0" || units.startsWith("-") ? text.amountPositive : null;
-}
 
 /** Tên trường trùng với API để lỗi từ backend hiện đúng ô. */
 export const goalSchema = z

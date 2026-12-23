@@ -99,8 +99,7 @@ export function CategoriesView() {
           description={text.deleteHint}
           onConfirm={() => remove.mutateAsync(open.category.id).then(() => toast.success(text.deleted))}
           blocked={{
-            codes: ["CATEGORY_HAS_TRANSACTIONS", "CATEGORY_IN_USE"],
-            reason: text.deleteBlocked,
+            reasons: { CATEGORY_HAS_TRANSACTIONS: text.deleteBlocked, CATEGORY_IN_USE: text.deleteBlocked },
             alternative: open.category.status === "ACTIVE"
               ? { hint: text.archiveHint, label: vi.common.archive, onSelect: () => archiveNow(open.category.id) }
               : undefined,

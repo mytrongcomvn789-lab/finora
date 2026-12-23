@@ -299,7 +299,7 @@ Toàn bộ định dạng nằm trong `lib/money.ts` và `lib/date.ts`, đọc t
 | Quản lý danh mục | `/categories` | Tab Chi tiêu / Thu nhập; danh sách dạng lưới: icon tròn màu danh mục, tên, badge "Mặc định"/"Hệ thống"; menu Sửa, Lưu trữ, Xoá (ẩn với danh mục "Khác"); dialog tạo/sửa với bộ chọn icon và bộ chọn màu (bảng §6.3); mục "Đã lưu trữ" thu gọn ở cuối |
 | Quản lý ngân sách | `/budgets`, `/budgets/[id]` | Danh sách `BudgetCard`: tên, danh mục (hoặc "Tổng chi tiêu"), kỳ hiện tại, đã chi / ngân sách, thanh tiến độ, còn lại; dialog tạo/sửa; trang chi tiết có biểu đồ cột các kỳ trước và bảng giao dịch chi thuộc kỳ đang xem |
 | Mục tiêu tiết kiệm | `/goals`, `/goals/[id]` | Lưới `GoalCard`: tên, tiến độ %, hiện có / mục tiêu, ngày mục tiêu, trạng thái; trang chi tiết: tiến độ lớn, nút "Góp tiền" (accent) và "Rút tiền" (secondary), thông tin ví tiết kiệm, lịch sử góp/rút phân trang, menu Sửa, Đánh dấu hoàn thành, Mở lại (khi đã hoàn thành hoặc đã huỷ), Huỷ, Xoá. Mục tiêu đã hoàn thành rồi rút tiền vẫn giữ badge "Hoàn thành". Dialog góp/rút: ví nguồn/đích, số tiền, ngày, ghi chú |
-| Giao dịch định kỳ | `/recurring`, `/recurring/[id]` | Khối "Chờ xác nhận" ở đầu nếu có (mỗi kỳ: tên, ngày, số tiền có thể sửa, nút Xác nhận / Bỏ qua, hạn chót); danh sách quy tắc: tên, loại, số tiền, tần suất, chế độ, lần tiếp theo, trạng thái, menu Tạm dừng/Tiếp tục/Bỏ qua kỳ tới/Sửa/Xoá; trang chi tiết có lịch sử thực hiện với badge trạng thái và lý do lỗi |
+| Giao dịch định kỳ | `/recurring`, `/recurring/[id]` | Khối "Chờ xác nhận" ở đầu nếu có (mỗi kỳ: tên, ngày, số tiền có thể sửa, nút Xác nhận / Bỏ qua, hạn chót); danh sách quy tắc: tên, loại, số tiền, tần suất, chế độ, lần tiếp theo, trạng thái, menu Bỏ qua kỳ tới (ghi rõ ngày, vì không lấy lại được)/Tạm dừng/Tiếp tục/Sửa/Xoá; quy tắc đã kết thúc nằm trong mục thu gọn; trang chi tiết có lịch sử thực hiện với badge trạng thái và lý do lỗi |
 | Báo cáo | `/reports` | Tab: Thu chi, Danh mục, Dòng tiền, Theo ví, (Tháng/Năm là lựa chọn nhanh của khoảng thời gian); thanh lọc chung (khoảng thời gian, ví, danh mục, loại) phản ánh lên URL; mỗi tab: KPI tóm tắt, biểu đồ, bảng chi tiết; nút "Xuất" (menu Excel / PDF) dùng đúng bộ lọc đang xem |
 | Thông báo | `/notifications` | Tab Tất cả / Chưa đọc; danh sách: icon theo loại, tiêu đề, nội dung, thời gian tương đối, chấm chưa đọc; bấm → đánh dấu đã đọc và mở `link`; nút "Đánh dấu tất cả đã đọc" |
 | Hồ sơ | `/profile` | Card ảnh đại diện (avatar hoặc chữ cái đầu, nút đổi ảnh, gợi ý định dạng/dung lượng); card thông tin (họ tên, email chỉ đọc); card đổi mật khẩu |
@@ -332,7 +332,7 @@ Toàn bộ định dạng nằm trong `lib/money.ts` và `lib/date.ts`, đọc t
 | `WalletCard`, `AdjustBalanceDialog` | `components/wallets/` | |
 | `BudgetCard`, `BudgetForm` | `components/budgets/` | |
 | `GoalCard`, `ContributionDialog` | `components/goals/` | |
-| `RecurringRuleRow`, `PendingExecutionCard` | `components/recurring/` | |
+| `RecurringRuleRow`, `PendingExecutionCard`, `RecurringFormDialog` | `components/recurring/` | |
 | `ChartCard`, `IncomeExpenseChart`, `CategoryDonut`, `TrendLineChart`, `CashFlowChart`, `BalanceAreaChart`, `ChartTooltip` | `components/charts/` | §6 |
 | `NotificationBell`, `NotificationItem` | `components/notifications/` | |
 | `Pagination` | `components/common/` | Dùng `PageResponse` |

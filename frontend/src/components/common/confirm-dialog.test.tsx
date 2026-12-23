@@ -4,7 +4,7 @@ import { ApiError } from "@/lib/api-client";
 import { ConfirmDialog } from "./confirm-dialog";
 
 const blocked = new ApiError(409, "WALLET_HAS_TRANSACTIONS", "Bạn có thể lưu trữ ví");
-const refusal = { codes: ["WALLET_HAS_TRANSACTIONS"], reason: "Ví đã có giao dịch" };
+const refusal = { reasons: { WALLET_HAS_TRANSACTIONS: "Ví đã có giao dịch" } };
 const props = { title: "Xoá ví?", description: "Không hoàn tác được." };
 
 it("xoá xong thì đóng", async () => {

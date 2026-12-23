@@ -22,6 +22,10 @@ class SchemaConstraintTest {
     @Autowired
     private UserService users;
 
+    private static final String BUDGET = """
+            INSERT INTO budgets (user_id, name, category_id, amount, period, start_date, end_date)
+            VALUES (?, 'Thử', ?, ?::numeric, ?, ?::date, ?::date)""";
+
     private long userA;
     private long userB;
 
@@ -95,10 +99,32 @@ class SchemaConstraintTest {
         rejects("fk_transactions_wallet", "DELETE FROM wallets WHERE id = ?", wallet);
     }
 
+    private int budget(long userId, Long categoryId, String amount, String period, String start, String end) {
+        return jdbc.update(BUDGET, userId, categoryId, amount, period, start, end);
+    }
+
+    @Test
+    void budgetRulesHoldInTheDatabase() {
+        long category = category(userA, "EXPENSE");
+        budget(userA, category, "1000", "MONTHLY", "2026-06-01", null);
+        budget(userA, null, "1000", "MONTHLY", "2026-06-01", null);
+        assertThatCode(() -> budget(userB, null, "1000", "MONTHLY", "2026-06-01", null)).doesNotThrowAnyException();
+        rejects("uq_budgets_category_period", BUDGET, userA, category, "1", "MONTHLY", "2027-06-01", null);
+        rejects("uq_budgets_total_period", BUDGET, userA, null, "1", "MONTHLY", "2027-06-01", null);
+        rejects("fk_budgets_category", BUDGET, userB, category, "1", "MONTHLY", "2026-06-01", null);
+        rejects("fk_budgets_category", "DELETE FROM categories WHERE id = ?", category);
+        rejects("ck_budgets_amount", BUDGET, userA, null, "0", "WEEKLY", "2026-06-01", null);
+        rejects("ck_budgets_amount", BUDGET, userA, null, "0.5", "WEEKLY", "2026-06-01", null);
+        rejects("ck_budgets_custom_end", BUDGET, userA, null, "1", "CUSTOM", "2026-06-01", null);
+        rejects("ck_budgets_dates", BUDGET, userA, null, "1", "WEEKLY", "2026-06-01", "2026-05-31");
+    }
+
     @Test
     void deletingAUserRemovesTheirMoneyData() {
         long wallet = wallet(userA, "CASH", "-1000");
-        long id = expense(userA, wallet, category(userA, "EXPENSE"));
+        long category = category(userA, "EXPENSE");
+        long id = expense(userA, wallet, category);
+        budget(userA, category, "1000", "MONTHLY", "2026-06-01", null);
         jdbc.update("INSERT INTO ledger_entries (user_id, transaction_id, wallet_id, amount, entry_date) VALUES (?, ?, ?, -1000, '2026-06-15')",
                 userA, id, wallet);
         assertThatCode(() -> jdbc.update("DELETE FROM users WHERE id = ?", userA)).doesNotThrowAnyException();

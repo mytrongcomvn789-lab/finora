@@ -1,12 +1,15 @@
 package vn.finora.transaction.service;
 
 import java.util.Optional;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import vn.finora.category.service.CategoryUsage;
 import vn.finora.common.error.ErrorCode;
 import vn.finora.transaction.repository.TransactionRepository;
 
+/** Kiểm tra trước các module khác: danh mục đã có giao dịch thì lối thoát duy nhất là lưu trữ. */
 @Component
+@Order(1)
 class TransactionCategoryUsage implements CategoryUsage {
 
     private final TransactionRepository transactions;

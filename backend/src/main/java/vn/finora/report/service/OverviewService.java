@@ -1,7 +1,6 @@
 package vn.finora.report.service;
 
 import java.time.YearMonth;
-import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.finora.category.entity.CategoryType;
@@ -22,10 +21,12 @@ public class OverviewService {
 
     private final ReportCalculationService calculations;
     private final WalletService wallets;
+    private final OverviewBudgets budgets;
 
-    OverviewService(ReportCalculationService calculations, WalletService wallets) {
+    OverviewService(ReportCalculationService calculations, WalletService wallets, OverviewBudgets budgets) {
         this.calculations = calculations;
         this.wallets = wallets;
+        this.budgets = budgets;
     }
 
     @Transactional(readOnly = true)
@@ -42,7 +43,7 @@ public class OverviewService {
                         .map(c -> new CategoryExpense(c.categoryId(), c.name(), c.color(), c.icon(), c.total(), c.percent())).toList(),
                 calculations.series(userId, BucketUnit.MONTH, trend).stream()
                         .map(bucket -> new MonthlyExpense(YearMonth.from(bucket.start()), bucket.expense())).toList(),
-                List.of(),
+                budgets.current(userId),
                 wallets.findNegative(userId).stream()
                         .map(wallet -> new NegativeWallet(wallet.getId(), wallet.getName(), wallet.getCurrentBalance())).toList());
     }

@@ -182,6 +182,8 @@ flowchart TD
     savings --> transaction
     savings --> wallet
     budget --> report
+    budget --> category
+    budget --> settings
     recurring --> transaction
     report --> transaction
     report --> wallet
@@ -195,7 +197,7 @@ Quy tắc:
 
 - Module chỉ gọi **service** của module khác, không gọi repository của module khác.
 - `transaction` không phụ thuộc `savings`. `transaction` khai báo interface `TransactionLifecycleHook`; `savings` cài đặt `GoalContributionHook`. Hook chạy **đồng bộ, trong cùng transaction** (không dùng event bất đồng bộ cho phần cần nhất quán).
-- Tương tự, `wallet` và `category` không phụ thuộc module dùng chúng: `wallet` khai báo `WalletTransactions` (số dư đầu kỳ, ví đã có giao dịch chưa), `category` khai báo `CategoryUsage` (danh mục có đang được dùng không); `transaction` cài đặt cả hai. Ngân sách và giao dịch định kỳ sau này cài đặt thêm `CategoryUsage`.
+- Tương tự, `wallet` và `category` không phụ thuộc module dùng chúng: `wallet` khai báo `WalletTransactions` (số dư đầu kỳ, ví đã có giao dịch chưa), `category` khai báo `CategoryUsage` (danh mục có đang được dùng không); `transaction` cài đặt cả hai. `budget` cũng cài đặt `CategoryUsage`; giao dịch định kỳ sẽ cài đặt thêm sau. `report` khai báo `OverviewBudgets` cho phần ngân sách của Dashboard và `budget` cài đặt, để `report` không phụ thuộc ngược vào `budget`.
 - `notification` không được module nghiệp vụ gọi trực tiếp; nó lắng nghe event sau commit (§9).
 
 ### 4.2. Tầng trong mỗi module
@@ -441,8 +443,8 @@ Một instance backend nên không cần khoá phân tán. Các job đều idemp
 ## 8. Ngân sách
 
 - Không lưu mức đã chi; tính trực tiếp từ `transactions` (A12).
-- `DateRange.periodContaining(period, date)`: tuần thứ Hai–Chủ nhật, tháng, năm dương lịch; `CUSTOM` = `[start_date, end_date]`. Kỳ đầu bị cắt ở `start_date`, kỳ cuối bị cắt ở `end_date`.
-- `BudgetService` dùng `ReportCalculationService.sumExpense(...)` để cùng một cách tính với báo cáo.
+- `Budget.periodAt(date)`: tuần thứ Hai–Chủ nhật, tháng, năm dương lịch; `CUSTOM` = `[start_date, end_date]`. Kỳ đầu bị cắt ở `start_date`, kỳ cuối bị cắt ở `end_date`.
+- `BudgetViews` dùng `ReportCalculationService.expenses(...)` để cùng một cách tính với báo cáo; mọi ngân sách và mọi kỳ lấy trong một truy vấn.
 
 ---
 

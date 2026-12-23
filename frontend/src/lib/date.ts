@@ -29,6 +29,11 @@ export function formatDate(date: string, format: DateFormat = "DD_MM_YYYY"): str
   return format === "DD_MM_YYYY" ? `${day}/${month}/${year}` : date;
 }
 
+/** `01/12/2026 – 31/12/2026`; cùng một ngày thì chỉ ghi một lần. */
+export function formatRange(from: string, to: string, format?: DateFormat): string {
+  return from === to ? formatDate(from, format) : `${formatDate(from, format)} – ${formatDate(to, format)}`;
+}
+
 /** "Hôm nay", "Hôm qua", hoặc ngày đầy đủ. */
 export function formatRelativeDate(date: string, format?: DateFormat, today: string = todayInVietnam()): string {
   if (date === today) return vi.date.today;

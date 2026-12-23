@@ -35,6 +35,15 @@ export async function logIn(page: Page, email: string, password = PASSWORD) {
   await page.getByRole("button", { name: "Đăng nhập" }).click();
 }
 
+/** Tạo dữ liệu bằng API cho nhanh; form đã có test riêng. */
+export async function call<T>(page: Page, method: string, path: string, data?: object): Promise<T> {
+  if (!(await page.context().cookies()).some(({ name }) => name === "XSRF-TOKEN")) await page.request.get("/api/v1/auth/csrf");
+  const token = (await page.context().cookies()).find(({ name }) => name === "XSRF-TOKEN")?.value ?? "";
+  const response = await page.request.fetch(`/api/v1${path}`, { method, data, headers: { "X-XSRF-TOKEN": token } });
+  expect(response.ok(), `${method} ${path}: ${await response.text()}`).toBe(true);
+  return response.json();
+}
+
 const mailpit = `http://localhost:${process.env.MAILPIT_UI_PORT ?? 8025}/api/v1`;
 
 /** Chờ thư gửi tới địa chỉ này trong Mailpit rồi trả về nội dung chữ. */

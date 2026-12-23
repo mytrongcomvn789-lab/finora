@@ -23,22 +23,6 @@ const repeat = (count: number, block: Block): Block[] => Array.from({ length: co
 const FILTER_BAR: Block = { label: "Bộ lọc", note: "Khoảng thời gian · Ví · Danh mục · Loại; lưu trên URL", height: "sm" };
 
 export const SCREENS: Record<string, Screen> = {
-  budgets: {
-    title: "Ngân sách",
-    actions: ["Thêm ngân sách"],
-    links: [{ label: "Chi tiết ngân sách", href: "/budgets/1" }],
-    blocks: repeat(3, { label: "Thẻ ngân sách", note: "Tên · Danh mục · Kỳ · Đã chi / Ngân sách · Thanh tiến độ · Còn lại", width: "third", height: "lg" }),
-  },
-  "budgets/[id]": {
-    title: "Chi tiết ngân sách",
-    child: true,
-    actions: ["Sửa", "Xoá"],
-    blocks: [
-      { label: "Tiến độ kỳ đang xem", note: "Đã chi · Còn lại · Phần trăm" },
-      { label: "Các kỳ trước", note: "Biểu đồ cột", height: "lg" },
-      { label: "Giao dịch chi trong kỳ", height: "lg" },
-    ],
-  },
   goals: {
     title: "Mục tiêu tiết kiệm",
     actions: ["Thêm mục tiêu"],

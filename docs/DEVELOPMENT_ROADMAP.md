@@ -53,7 +53,7 @@ GĐ4 và GĐ5 làm song song được sau GĐ3. Phần "service tính toán chun
 
 **Mục tiêu**: tài liệu thiết kế được duyệt; khung frontend/backend chạy được; chứng minh rewrite `/api` + cookie session + CSRF hoạt động qua Vercel (A28, A41).
 
-Đã xong: PRD, `CLAUDE.md`, `.claude/rules/`, 5 tài liệu thiết kế (prompt 01), G1-1 (duyệt ngày 22/12/2026, PRD A30–A39), G1-2 đến G1-12 (22/12/2026). Giai đoạn 1 hoàn thành. Giai đoạn 2: G2-1 đến G2-10 (22/12/2026), trừ ảnh đại diện của G2-6. Trang giới thiệu G2-11 làm sau. Giai đoạn 3: G3-1 đến G3-13 (23/12/2026), hoàn thành. Giai đoạn 4: G4-1 đến G4-5 (23/12/2026), hoàn thành (tiến độ ngân sách trên Tổng quan thêm ở G5-9). Giai đoạn 5: G5-1 đến G5-3 (23/12/2026).
+Đã xong: PRD, `CLAUDE.md`, `.claude/rules/`, 5 tài liệu thiết kế (prompt 01), G1-1 (duyệt ngày 22/12/2026, PRD A30–A39), G1-2 đến G1-12 (22/12/2026). Giai đoạn 1 hoàn thành. Giai đoạn 2: G2-1 đến G2-10 (22/12/2026), trừ ảnh đại diện của G2-6. Trang giới thiệu G2-11 làm sau. Giai đoạn 3: G3-1 đến G3-13 (23/12/2026), hoàn thành. Giai đoạn 4: G4-1 đến G4-5 (23/12/2026), hoàn thành. Giai đoạn 5: G5-1 đến G5-3, G5-7, G5-9 (23/12/2026).
 
 | Mã | Việc | Phía | Cần trước | |
 |---|---|---|---|---|
@@ -170,9 +170,9 @@ GĐ4 và GĐ5 làm song song được sau GĐ3. Phần "service tính toán chun
 | G5-4 | `V6__savings.sql`; CRUD mục tiêu (tạo ví mới hoặc chọn ví có sẵn), huỷ, đánh dấu hoàn thành; chặn xoá và đổi loại ví đang gắn mục tiêu, trả `linkedGoalId` | BE | GĐ3 | ∥ |
 | G5-5 | `GoalContributionHook`: đồng bộ `goal_contributions` khi tạo/sửa/xoá/hoàn tác `TRANSFER`; chuyển trạng thái mục tiêu | BE | G5-4 | ⛓ |
 | G5-6 | `POST .../contributions`, `POST .../withdrawals`, `GET .../contributions` | BE | G5-5 | ⛓ |
-| G5-7 | Trang Ngân sách và chi tiết ngân sách | FE | G5-2 | ∥ |
+| G5-7 | (Đã xong) Trang Ngân sách và chi tiết ngân sách | FE | G5-2 | ∥ |
 | G5-8 | Trang Mục tiêu, chi tiết mục tiêu, dialog góp/rút; ghi chú góp/rút trên form giao dịch | FE | G5-6 | ∥ |
-| G5-9 | Khối tiến độ ngân sách trên Dashboard | FE | G5-3 | ∥ |
+| G5-9 | (Đã xong) Khối tiến độ ngân sách trên Dashboard | FE | G5-3 | ∥ |
 
 Thông báo ngân sách và mục tiêu được nối ở GĐ6 (G6-7); event cũng thêm cùng lúc với listener.
 

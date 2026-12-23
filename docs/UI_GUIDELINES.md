@@ -192,17 +192,19 @@ lucide-react, `stroke-width={1.5}`, cỡ 16px trong chữ, 20px trong nút, 24px
 - Trục tiền rút gọn (`1,2 tr`, `3,5 tỷ`); tooltip hiển thị đầy đủ `1.250.000 ₫`.
 - Không dùng dải màu cầu vồng. Series chính màu accent; thu/chi dùng màu thu/chi.
 - Dữ liệu đã tổng hợp ở backend; frontend không cộng dồn giao dịch.
-- Mỗi biểu đồ có tiêu đề, và có bảng số liệu ẩn (`sr-only`) hoặc tóm tắt bằng chữ cho trình đọc màn hình.
+- Mỗi biểu đồ có tiêu đề, và có số liệu dạng chữ: mục "Xem bảng số liệu" mở ra được (`ChartTable`), hoặc danh sách kèm số tiền bên cạnh.
 
 ### 6.2. Token biểu đồ
 
 | Token | Sáng | Tối |
 |---|---|---|
 | `--chart-primary` | `#6366F1` | `#818CF8` |
-| `--chart-income` | `#16A34A` | `#22C55E` |
-| `--chart-expense` | `#EF4444` | `#F87171` |
+| `--chart-income` | `#15803D` | `#22C55E` |
+| `--chart-expense` | `#F87171` | `#DC2626` |
 | `--chart-warning` | `#D97706` | `#F59E0B` |
 | `--chart-muted` | `#C7CAD6` | `#3F3F46` |
+
+Màu thu và chi trong biểu đồ chênh rõ về độ sáng để người mù màu đỏ – xanh vẫn phân biệt được, nên khác đôi chút với `--income`/`--expense` của chữ.
 
 ### 6.3. Màu danh mục
 

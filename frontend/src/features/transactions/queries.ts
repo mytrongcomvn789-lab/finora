@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { REPORTS_KEY } from "@/features/reports/keys";
 import { WALLETS_KEY } from "@/features/wallets/queries";
 import { transactionsApi } from "./api";
 import { TRANSACTIONS_KEY } from "./keys";
@@ -27,6 +28,7 @@ function useTransactionMutation<T, R>(mutationFn: (input: T) => Promise<R>) {
     onSettled: () => {
       client.invalidateQueries({ queryKey: LIST_KEY });
       client.invalidateQueries({ queryKey: WALLETS_KEY });
+      client.invalidateQueries({ queryKey: REPORTS_KEY });
     },
   });
 }

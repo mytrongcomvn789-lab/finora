@@ -53,7 +53,7 @@ GĐ4 và GĐ5 làm song song được sau GĐ3. Phần "service tính toán chun
 
 **Mục tiêu**: tài liệu thiết kế được duyệt; khung frontend/backend chạy được; chứng minh rewrite `/api` + cookie session + CSRF hoạt động qua Vercel (A28, A41).
 
-Đã xong: PRD, `CLAUDE.md`, `.claude/rules/`, 5 tài liệu thiết kế (prompt 01), G1-1 (duyệt ngày 22/12/2026, PRD A30–A39), G1-2 đến G1-12 (22/12/2026). Giai đoạn 1 hoàn thành. Giai đoạn 2: G2-1 đến G2-10 (22/12/2026), trừ ảnh đại diện của G2-6. Trang giới thiệu G2-11 làm sau. Giai đoạn 3: G3-1 đến G3-13 (23/12/2026), hoàn thành. Giai đoạn 4: G4-1, G4-2 (23/12/2026).
+Đã xong: PRD, `CLAUDE.md`, `.claude/rules/`, 5 tài liệu thiết kế (prompt 01), G1-1 (duyệt ngày 22/12/2026, PRD A30–A39), G1-2 đến G1-12 (22/12/2026). Giai đoạn 1 hoàn thành. Giai đoạn 2: G2-1 đến G2-10 (22/12/2026), trừ ảnh đại diện của G2-6. Trang giới thiệu G2-11 làm sau. Giai đoạn 3: G3-1 đến G3-13 (23/12/2026), hoàn thành. Giai đoạn 4: G4-1 đến G4-4 (23/12/2026), còn G4-5.
 
 | Mã | Việc | Phía | Cần trước | |
 |---|---|---|---|---|
@@ -146,8 +146,8 @@ GĐ4 và GĐ5 làm song song được sau GĐ3. Phần "service tính toán chun
 |---|---|---|---|---|
 | G4-1 | (Đã xong) `ReportCalculationService`: tổng số dư, tổng thu/chi, theo danh mục, chuỗi theo bucket, xu hướng tháng; `DateRange` theo giờ VN | BE | GĐ3 | ⛓ |
 | G4-2 | (Đã xong) `GET /reports/overview` (chưa có phần ngân sách, bổ sung ở G5-3) | BE | G4-1 | ⛓ |
-| G4-3 | Wrapper biểu đồ `components/charts/` theo `UI_GUIDELINES.md` §6 | FE | GĐ3 | ∥ |
-| G4-4 | Trang Tổng quan: bộ lọc thời gian, 4 KPI, biểu đồ, giao dịch gần đây, cảnh báo ví âm | FE | G4-2, G4-3 | ⛓ |
+| G4-3 | (Đã xong) Wrapper biểu đồ `components/charts/` theo `UI_GUIDELINES.md` §6 | FE | GĐ3 | ∥ |
+| G4-4 | (Đã xong) Trang Tổng quan: bộ lọc thời gian, 4 KPI, biểu đồ, giao dịch gần đây, cảnh báo ví âm | FE | G4-2, G4-3 | ⛓ |
 | G4-5 | Biểu đồ biến động số dư trên Chi tiết ví (thêm `walletMovements` vào `ReportCalculationService`) | FE + BE | G4-1, G4-3 | ∥ |
 
 **Phụ thuộc**: GĐ3.

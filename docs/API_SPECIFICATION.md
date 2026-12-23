@@ -991,7 +991,7 @@ Excel: Apache POI, cột tiền kiểu số định dạng `#,##0`. PDF: Thymele
 
 ### 13.1. `GET /notifications`
 
-Tham số: `isRead` (tuỳ chọn), phân trang, sắp theo `createdAt desc`.
+Tham số: `isRead` (tuỳ chọn), `page`, `size`; mới nhất trước, không nhận `sort`. `link` là đường dẫn trong app, có thể `null`.
 
 ### 13.2. `GET /notifications/unread-count`
 
@@ -999,7 +999,7 @@ Response `200` `{ "count": 3 }`. Frontend hỏi định kỳ 60 giây khi tab đ
 
 ### 13.3. `PATCH /notifications/{id}/read`
 
-Đánh dấu đã đọc, idempotent. Response `200` `NotificationResponse`.
+Đánh dấu đã đọc, idempotent. Response `200` `NotificationResponse`. Lỗi: `404`.
 
 ### 13.4. `PATCH /notifications/read-all`
 

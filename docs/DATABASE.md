@@ -583,7 +583,8 @@ Quy tắc không thể hiện được bằng ràng buộc DB (service đảm b�
   - `recurring-upcoming:{ruleId}:{scheduledDate}`
   - `recurring-pending:{executionId}`, `recurring-expired:{executionId}`, `recurring-failed:{executionId}`
   - Thông báo tài khoản: `NULL`.
-- Index `(user_id, created_at DESC)` và `(user_id) WHERE is_read = false` (đếm số chưa đọc).
+- Check: `type` thuộc `NotificationType`; `is_read = (read_at IS NOT NULL)`.
+- Index `(user_id, created_at DESC, id DESC)` và `(user_id) WHERE is_read = false` (đếm số chưa đọc).
 
 ### 4.14. `spring_session`, `spring_session_attributes`
 
@@ -742,7 +743,7 @@ Thư mục `backend/src/main/resources/db/migration/`. Mỗi file chỉ thêm, k
 | `V7__recurring.sql` | 6 | `recurring_transactions`, `recurring_execution_logs`; `ALTER TABLE transactions ADD CONSTRAINT fk_transactions_recurring` |
 | `V8__notifications.sql` | 6 | `notifications` và index |
 
-Nếu thông báo tài khoản (đổi mật khẩu) cần có trước giai đoạn 6, đưa `V8` lên sớm hơn và đánh số lại trước khi merge; số thứ tự chỉ cố định khi đã merge.
+Số thứ tự migration cố định sau khi đã merge.
 
 Test: một integration test chạy toàn bộ migration trên Testcontainers PostgreSQL và kiểm tra Hibernate `ddl-auto=validate` khớp entity.
 

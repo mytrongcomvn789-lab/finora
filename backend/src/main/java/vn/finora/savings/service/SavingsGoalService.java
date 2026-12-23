@@ -5,6 +5,7 @@ import java.time.Clock;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.finora.common.error.ApiException;
@@ -34,12 +35,15 @@ public class SavingsGoalService {
     private final SavingsGoalRepository goals;
     private final WalletService wallets;
     private final LedgerService ledger;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
-    SavingsGoalService(SavingsGoalRepository goals, WalletService wallets, LedgerService ledger, Clock clock) {
+    SavingsGoalService(SavingsGoalRepository goals, WalletService wallets, LedgerService ledger,
+            ApplicationEventPublisher events, Clock clock) {
         this.goals = goals;
         this.wallets = wallets;
         this.ledger = ledger;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -90,6 +94,7 @@ public class SavingsGoalService {
         }
         if (targetChanged && goal.getStatus() == GoalStatus.IN_PROGRESS && goal.isReachedBy(balance)) {
             goal.complete(clock.instant());
+            events.publishEvent(GoalCompletedEvent.of(userId, goal));
         } else if (targetChanged && goal.getStatus() == GoalStatus.COMPLETED && !goal.isReachedBy(balance)) {
             goal.reopen();
         }

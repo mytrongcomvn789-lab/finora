@@ -232,6 +232,7 @@ class SchemaConstraintTest {
         long rule = rule(userA, wallet, category);
         jdbc.update("UPDATE transactions SET recurring_transaction_id = ? WHERE id = ?", rule, id);
         jdbc.update(EXECUTION, userA, rule, "2026-06-15", "COMPLETED", id);
+        jdbc.update("INSERT INTO notifications (user_id, type, title, body) VALUES (?, 'GOAL_COMPLETED', 'a', 'b')", userA);
         assertThatCode(() -> jdbc.update("DELETE FROM users WHERE id = ?", userA)).doesNotThrowAnyException();
     }
 }

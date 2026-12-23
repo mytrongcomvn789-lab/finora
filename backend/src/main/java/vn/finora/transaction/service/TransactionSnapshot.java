@@ -10,15 +10,17 @@ import vn.finora.transaction.entity.Transaction;
 import vn.finora.transaction.entity.TransactionType;
 
 /** Phần của giao dịch có ảnh hưởng tới tiền. */
-public record TransactionSnapshot(TransactionType type, Long walletId, Long toWalletId, BigDecimal amount, LocalDate transactionDate) {
+public record TransactionSnapshot(TransactionType type, Long walletId, Long toWalletId, Long categoryId, BigDecimal amount,
+        LocalDate transactionDate) {
 
     static TransactionSnapshot of(Transaction transaction) {
         return new TransactionSnapshot(transaction.getType(), transaction.getWalletId(), transaction.getToWalletId(),
-                transaction.getAmount(), transaction.getTransactionDate());
+                transaction.getCategoryId(), transaction.getAmount(), transaction.getTransactionDate());
     }
 
     static TransactionSnapshot of(TransactionInput input) {
-        return new TransactionSnapshot(input.type(), input.walletId(), input.toWalletId(), input.amount(), input.transactionDate());
+        return new TransactionSnapshot(input.type(), input.walletId(), input.toWalletId(), input.categoryId(), input.amount(),
+                input.transactionDate());
     }
 
     public List<Long> walletIds() {

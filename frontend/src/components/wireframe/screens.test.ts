@@ -8,7 +8,7 @@ test("tìm bản phác theo đường dẫn", () => {
 });
 
 // Trang đã làm xong; Playwright kiểm tra chúng mở được
-const DONE = new Set(["/dashboard", "/profile", "/settings", "/wallets", "/categories", "/transactions", "/budgets", "/goals", "/recurring"]);
+const DONE = new Set(["/dashboard", "/profile", "/settings", "/wallets", "/categories", "/transactions", "/budgets", "/goals", "/recurring", "/notifications"]);
 
 test("mọi mục điều hướng chưa làm đều có bản phác", () => {
   for (const { href } of Object.values(NAV).filter(({ href }) => !DONE.has(href))) expect(findScreen(href.slice(1).split("/")), href).toBeDefined();

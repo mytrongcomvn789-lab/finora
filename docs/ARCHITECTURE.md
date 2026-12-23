@@ -487,7 +487,7 @@ public void on(ExpenseRecordedEvent event) { ... }
 
 ### 9.3. Phía frontend
 
-Chuông trên topbar gọi `GET /notifications/unread-count` mỗi 60 giây khi tab hiển thị (`refetchInterval` + `refetchIntervalInBackground: false`).
+Chuông trên topbar gọi `GET /notifications/unread-count` mỗi 60 giây khi tab hiển thị (`refetchInterval` + `refetchIntervalInBackground: false`). Danh sách ở trang Thông báo hỏi lại cùng nhịp. Tab và số trang nằm trên URL (`?tab=unread&page=1`).
 
 ---
 

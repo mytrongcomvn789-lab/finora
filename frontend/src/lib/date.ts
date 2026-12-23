@@ -47,6 +47,19 @@ export function formatDateTime(instant: string, format?: DateFormat): string {
   return `${formatDate(date, format)} ${time}`;
 }
 
+/** "Vừa xong", "5 phút trước", "3 giờ trước" trong ngày; "Hôm qua 09:15"; cũ hơn thì ngày giờ đầy đủ. */
+export function formatRelativeTime(instant: string, format?: DateFormat, now: Date = new Date()): string {
+  const { date, time } = toVietnam(new Date(instant));
+  const today = todayInVietnam(now);
+  // Đồng hồ máy chạy chậm hơn máy chủ thì ra số âm
+  const minutes = Math.floor((now.getTime() - Date.parse(instant)) / 60_000);
+  if (minutes < 1) return vi.date.justNow;
+  if (minutes < 60) return vi.date.minutesAgo(minutes);
+  if (date === today) return vi.date.hoursAgo(Math.floor(minutes / 60));
+  if (date === addDays(today, -1)) return `${vi.date.yesterday} ${time}`;
+  return formatDateTime(instant, format);
+}
+
 export function addDays(date: string, days: number): string {
   return new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
 }

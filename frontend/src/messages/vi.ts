@@ -456,6 +456,17 @@ export const vi = {
       endBeforeStart: "Phải từ ngày bắt đầu trở đi",
     },
   },
+  notifications: {
+    unreadCount: (count: number) => `${count} thông báo chưa đọc`,
+    filter: "Lọc thông báo",
+    all: "Tất cả",
+    unread: "Chưa đọc",
+    markAllRead: "Đánh dấu tất cả đã đọc",
+    empty: "Chưa có thông báo nào",
+    emptyHint: "Finora sẽ báo khi ngân sách gần hết, mục tiêu hoàn thành hoặc có khoản định kỳ cần xem.",
+    noneUnread: "Bạn đã đọc hết thông báo",
+    noneUnreadHint: "Thông báo mới sẽ hiện ở đây.",
+  },
   dashboard: {
     ranges: { TODAY: "Hôm nay", THIS_WEEK: "Tuần này", THIS_MONTH: "Tháng này", LAST_MONTH: "Tháng trước", CUSTOM: "Tuỳ chọn" },
     totalBalance: "Tổng số dư",
@@ -511,6 +522,9 @@ export const vi = {
   date: {
     today: "Hôm nay",
     yesterday: "Hôm qua",
+    justNow: "Vừa xong",
+    minutesAgo: (minutes: number) => `${minutes} phút trước`,
+    hoursAgo: (hours: number) => `${hours} giờ trước`,
     choose: "Chọn ngày",
     previousMonth: "Tháng trước",
     nextMonth: "Tháng sau",

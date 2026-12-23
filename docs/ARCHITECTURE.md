@@ -181,6 +181,7 @@ flowchart TD
     transaction --> category
     savings --> transaction
     savings --> wallet
+    savings --> ledger
     budget --> report
     budget --> category
     budget --> settings
@@ -197,7 +198,7 @@ Quy tắc:
 
 - Module chỉ gọi **service** của module khác, không gọi repository của module khác.
 - `transaction` không phụ thuộc `savings`. `transaction` khai báo interface `TransactionLifecycleHook`; `savings` cài đặt `GoalContributionHook`. Hook chạy **đồng bộ, trong cùng transaction** (không dùng event bất đồng bộ cho phần cần nhất quán).
-- Tương tự, `wallet` và `category` không phụ thuộc module dùng chúng: `wallet` khai báo `WalletTransactions` (số dư đầu kỳ, ví đã có giao dịch chưa), `category` khai báo `CategoryUsage` (danh mục có đang được dùng không); `transaction` cài đặt cả hai. `budget` cũng cài đặt `CategoryUsage`; giao dịch định kỳ sẽ cài đặt thêm sau. `report` khai báo `OverviewBudgets` cho phần ngân sách của Dashboard và `budget` cài đặt, để `report` không phụ thuộc ngược vào `budget`.
+- Tương tự, `wallet` và `category` không phụ thuộc module dùng chúng: `wallet` khai báo `WalletTransactions` (số dư đầu kỳ, ví đã có giao dịch chưa), `category` khai báo `CategoryUsage` (danh mục có đang được dùng không); `transaction` cài đặt cả hai. `wallet` còn khai báo `WalletGoals` (ví gắn mục tiêu nào) và `transaction` khai báo `TransactionGoalLinks` (giao dịch là lần góp, rút của mục tiêu nào); `savings` cài đặt cả hai. `budget` cũng cài đặt `CategoryUsage`; giao dịch định kỳ sẽ cài đặt thêm sau. `report` khai báo `OverviewBudgets` cho phần ngân sách của Dashboard và `budget` cài đặt, để `report` không phụ thuộc ngược vào `budget`.
 - `notification` không được module nghiệp vụ gọi trực tiếp; nó lắng nghe event sau commit (§9).
 
 ### 4.2. Tầng trong mỗi module
@@ -345,7 +346,8 @@ Entity `Wallet` map `current_balance` với `@Column(updatable = false)`. Nếu 
 - Tìm các mục tiêu có `wallet_id` thuộc {ví nguồn, ví đích} của giao dịch mới khi giao dịch là `TRANSFER`.
 - Với mỗi mục tiêu: ví tiết kiệm là ví đích → `DEPOSIT`; là ví nguồn → `WITHDRAWAL`.
 - So với các bản ghi `goal_contributions` hiện có của giao dịch: cập nhật `amount`/`contribution_date`, tạo mới, hoặc xoá cứng bản ghi không còn đúng (giao dịch đổi ví hoặc đổi loại). Xoá mềm/hoàn tác giao dịch thì đặt/xoá `deleted_at` tương ứng.
-- Với mỗi ví tiết kiệm bị ảnh hưởng (kể cả do `EXPENSE`/`INCOME`/`ADJUSTMENT`), nếu mục tiêu `IN_PROGRESS` vừa đạt thì chuyển `COMPLETED` và publish `GoalCompletedEvent`. Không bao giờ tự chuyển `COMPLETED` về `IN_PROGRESS` khi số dư giảm (A30, `API_SPECIFICATION.md` §9.6).
+- Với mỗi ví tiết kiệm bị ảnh hưởng (kể cả do `EXPENSE`/`INCOME`/`ADJUSTMENT`), nếu mục tiêu `IN_PROGRESS` và số dư vừa đi từ dưới lên tới mức mục tiêu thì chuyển `COMPLETED` (publish `GoalCompletedEvent` được thêm ở G6-7). Mục tiêu người dùng mở lại lúc đã đủ tiền thì không tự hoàn thành lại khi góp thêm. Không bao giờ tự chuyển `COMPLETED` về `IN_PROGRESS` khi số dư giảm (A30, `API_SPECIFICATION.md` §9.6).
+- `SavingsGoalService` cũng khoá ví tiết kiệm trước khi đọc và đổi mục tiêu, nên trạng thái không bao giờ được quyết định theo số dư cũ. Góp và rút gọi `TransactionCreator` ngoài transaction, vì xử lý gửi lặp cần mở transaction mới.
 
 ### 6.6. Ranh giới transaction
 

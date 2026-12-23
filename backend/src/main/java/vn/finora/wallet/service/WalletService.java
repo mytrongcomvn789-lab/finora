@@ -36,15 +36,17 @@ public class WalletService {
 
     private final WalletRepository wallets;
     private final WalletTransactions transactions;
+    private final WalletGoals goals;
     private final LedgerService ledger;
     private final UserService users;
     private final EntityManager entities;
     private final Clock clock;
 
-    WalletService(WalletRepository wallets, WalletTransactions transactions, LedgerService ledger, UserService users,
-            EntityManager entities, Clock clock) {
+    WalletService(WalletRepository wallets, WalletTransactions transactions, WalletGoals goals, LedgerService ledger,
+            UserService users, EntityManager entities, Clock clock) {
         this.wallets = wallets;
         this.transactions = transactions;
+        this.goals = goals;
         this.ledger = ledger;
         this.users = users;
         this.entities = entities;
@@ -62,9 +64,12 @@ public class WalletService {
         List<Wallet> found = wallets.findByUserIdOrderByStatusAscCreatedAtAscIdAsc(userId).stream()
                 .filter(wallet -> status.accepts(wallet.getStatus()) && (types.isEmpty() || types.contains(wallet.getType())))
                 .toList();
-        Map<Long, BigDecimal> opening = transactions.openingBalances(userId, found.stream().map(Wallet::getId).toList());
+        List<Long> ids = found.stream().map(Wallet::getId).toList();
+        Map<Long, BigDecimal> opening = transactions.openingBalances(userId, ids);
+        Map<Long, Long> linkedGoals = goals.findLinked(userId, ids);
         return new WalletListResponse(
-                found.stream().map(wallet -> WalletResponse.of(wallet, opening.getOrDefault(wallet.getId(), BigDecimal.ZERO))).toList(),
+                found.stream().map(wallet -> WalletResponse.of(wallet, opening.getOrDefault(wallet.getId(), BigDecimal.ZERO),
+                        linkedGoals.get(wallet.getId()))).toList(),
                 totalBalance(userId));
     }
 
@@ -101,6 +106,9 @@ public class WalletService {
         if (wallet.getVersion() != request.version()) {
             throw ApiException.changedElsewhere();
         }
+        if (request.type() != wallet.getType() && linkedGoal(userId, id) != null) {
+            throw ApiException.onField(ErrorCode.WALLET_TYPE_CHANGE_NOT_ALLOWED, "type", ErrorCode.WALLET_TYPE_CHANGE_NOT_ALLOWED.title());
+        }
         BigDecimal oldOpening = openingBalance(userId, id);
         BigDecimal newOpening = request.initialBalance();
         requireSavingsNotNegative(request.type(), wallet.getCurrentBalance().subtract(oldOpening).add(newOpening));
@@ -131,6 +139,9 @@ public class WalletService {
         Wallet wallet = find(userId, id);
         if (transactions.hasTransactions(userId, id)) {
             throw new ApiException(ErrorCode.WALLET_HAS_TRANSACTIONS, "Bạn có thể lưu trữ ví để ẩn khỏi danh sách mà vẫn giữ lịch sử.");
+        }
+        if (linkedGoal(userId, id) != null) {
+            throw new ApiException(ErrorCode.WALLET_LINKED_TO_GOAL, "Xoá mục tiêu trước, hoặc lưu trữ ví để ẩn khỏi danh sách.");
         }
         users.clearDefaultWallet(userId, id);
         transactions.purge(userId, id);
@@ -180,13 +191,18 @@ public class WalletService {
         return transactions.openingBalances(userId, List.of(id)).getOrDefault(id, BigDecimal.ZERO);
     }
 
+    /** Id mục tiêu đang gắn với ví, hoặc null. */
+    private Long linkedGoal(Long userId, Long id) {
+        return goals.findLinked(userId, List.of(id)).get(id);
+    }
+
     private WalletResponse respondSaved(Long userId, Wallet wallet) {
         wallets.saveAndFlush(wallet);
         return respond(userId, wallet);
     }
 
     private WalletResponse respond(Long userId, Wallet wallet) {
-        return WalletResponse.of(wallet, openingBalance(userId, wallet.getId()));
+        return WalletResponse.of(wallet, openingBalance(userId, wallet.getId()), linkedGoal(userId, wallet.getId()));
     }
 
     private static void requireSavingsNotNegative(WalletType type, BigDecimal balance) {

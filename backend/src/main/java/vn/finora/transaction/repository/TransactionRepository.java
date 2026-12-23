@@ -16,6 +16,8 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long>,
 
     Optional<Transaction> findByIdAndUserId(Long id, Long userId);
 
+    List<Transaction> findByUserIdAndIdIn(Long userId, Collection<Long> ids);
+
     @Query(nativeQuery = true, value = "SELECT * FROM transactions WHERE id = :id AND user_id = :userId")
     Optional<Transaction> findIncludingDeleted(Long id, Long userId);
 

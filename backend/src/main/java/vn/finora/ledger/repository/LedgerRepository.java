@@ -26,4 +26,14 @@ public interface LedgerRepository extends JpaRepository<LedgerEntry, Long> {
             UPDATE wallets SET current_balance = current_balance + :delta, updated_at = now()
             WHERE id = :walletId AND user_id = :userId""")
     int addToBalance(Long userId, Long walletId, BigDecimal delta);
+
+    /** Ví của mọi người dùng có số dư khác tổng bút toán. Chỉ dùng cho job đối soát, không dùng cho request. */
+    @Query(nativeQuery = true, value = """
+            SELECT w.id
+            FROM wallets w
+            LEFT JOIN ledger_entries l ON l.wallet_id = w.id
+            GROUP BY w.id, w.current_balance
+            HAVING w.current_balance <> COALESCE(SUM(l.amount), 0)
+            ORDER BY w.id""")
+    List<Long> findMismatchedWalletIds();
 }

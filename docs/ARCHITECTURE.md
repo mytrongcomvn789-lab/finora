@@ -128,7 +128,7 @@ backend/
     │   │   ├── common/
     │   │   │   ├── error/         # ApiException, ErrorCode, GlobalExceptionHandler (@RestControllerAdvice)
     │   │   │   ├── money/         # MoneyJson (mọi BigDecimal trong JSON là chuỗi)
-    │   │   │   ├── time/          # AppClock (Clock zone Asia/Ho_Chi_Minh), DateRanges (tuần/tháng/năm)
+    │   │   │   ├── time/          # AppClock (Clock zone Asia/Ho_Chi_Minh), DateRange (tuần/tháng/năm)
     │   │   │   ├── security/      # CurrentUser, @AuthenticatedUserId resolver
     │   │   │   ├── web/           # PageResponse, SortWhitelist, TraceIdFilter
     │   │   │   └── event/         # các domain event dùng chung
@@ -441,7 +441,7 @@ Một instance backend nên không cần khoá phân tán. Các job đều idemp
 ## 8. Ngân sách
 
 - Không lưu mức đã chi; tính trực tiếp từ `transactions` (A12).
-- `DateRanges.periodContaining(period, date)`: tuần thứ Hai–Chủ nhật, tháng, năm dương lịch; `CUSTOM` = `[start_date, end_date]`. Kỳ đầu bị cắt ở `start_date`, kỳ cuối bị cắt ở `end_date`.
+- `DateRange.periodContaining(period, date)`: tuần thứ Hai–Chủ nhật, tháng, năm dương lịch; `CUSTOM` = `[start_date, end_date]`. Kỳ đầu bị cắt ở `start_date`, kỳ cuối bị cắt ở `end_date`.
 - `BudgetService` dùng `ReportCalculationService.sumExpense(...)` để cùng một cách tính với báo cáo.
 
 ---
@@ -582,7 +582,7 @@ Sau khi tạo worktree: chép `.env` từ thư mục chính, sửa 4 giá trị 
 
 ### 14.1. Backend
 
-- **Unit test (JUnit + Mockito)**: hàm thuần và service có phụ thuộc mock: sinh bút toán, `RecurrenceCalculator`, `DateRanges`, đánh giá mức ngân sách, chuyển trạng thái mục tiêu, kiểm tra quy tắc giao dịch, parse/serialize tiền.
+- **Unit test (JUnit + Mockito)**: hàm thuần và service có phụ thuộc mock: sinh bút toán, `RecurrenceCalculator`, `DateRange`, đánh giá mức ngân sách, chuyển trạng thái mục tiêu, kiểm tra quy tắc giao dịch, parse/serialize tiền.
 - **Integration test (Testcontainers PostgreSQL 17)**: `@SpringBootTest` + MockMvc, migration Flyway thật, `MutableClock`. Bắt buộc cho sổ cái/số dư, cô lập dữ liệu, chống trùng, giao dịch định kỳ (`testing.md`). Sau mỗi kịch bản sổ cái chạy truy vấn đối soát.
 - **Test đồng thời**: dùng `ExecutorService` + `CountDownLatch` gửi nhiều request song song.
 - Không dùng `double`/`float` trong test; so sánh tiền bằng `compareTo` hoặc chuỗi.

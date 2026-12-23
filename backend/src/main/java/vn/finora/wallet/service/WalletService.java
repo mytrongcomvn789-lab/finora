@@ -74,6 +74,12 @@ public class WalletService {
         return wallets.totalActiveBalance(userId);
     }
 
+    /** Các ví đang hoạt động có số dư âm, để cảnh báo. */
+    @Transactional(readOnly = true)
+    public List<Wallet> findNegative(Long userId) {
+        return wallets.findActiveNegative(userId);
+    }
+
     @Transactional(readOnly = true)
     public WalletResponse get(Long userId, Long id) {
         return respond(userId, find(userId, id));

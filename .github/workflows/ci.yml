@@ -87,7 +87,8 @@ jobs:
         run: |
           npm install -g "$(node -p "require('./package.json').packageManager")"
           pnpm install --frozen-lockfile
-          pnpm exec playwright install --with-deps chromium
+          # Không dùng --with-deps: máy của GitHub đã đủ thư viện, còn bước apt có lúc tải mất hơn 7 phút
+          pnpm exec playwright install chromium
       - run: pnpm test:e2e
         working-directory: frontend
       - uses: actions/upload-artifact@v7

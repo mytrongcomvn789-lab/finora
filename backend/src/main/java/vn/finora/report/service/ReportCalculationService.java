@@ -62,6 +62,18 @@ public class ReportCalculationService {
     public record DayBalance(LocalDate date, BigDecimal balance) {
     }
 
+    /** @param categoryId null là mọi danh mục */
+    public record ExpenseScope(Long categoryId, DateRange range) {
+    }
+
+    /** Tổng chi của từng phạm vi, cùng thứ tự với {@code scopes}; chỉ một truy vấn. */
+    public List<BigDecimal> expenses(Long userId, List<ExpenseScope> scopes) {
+        return reports.sumExpenses(userId,
+                scopes.stream().map(ExpenseScope::categoryId).toArray(Long[]::new),
+                scopes.stream().map(scope -> scope.range().from()).toArray(LocalDate[]::new),
+                scopes.stream().map(scope -> scope.range().to()).toArray(LocalDate[]::new));
+    }
+
     public Totals totals(Long userId, DateRange range) {
         Map<TransactionType, BigDecimal> totals = new EnumMap<>(TransactionType.class);
         for (TypeTotal row : reports.sumByType(userId, range.from(), range.to())) {

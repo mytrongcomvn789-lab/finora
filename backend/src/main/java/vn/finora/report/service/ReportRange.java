@@ -5,6 +5,7 @@ import java.time.YearMonth;
 import vn.finora.common.error.ApiException;
 import vn.finora.common.error.ErrorCode;
 import vn.finora.common.time.DateRange;
+import vn.finora.common.validation.Dates;
 
 /** Khoảng thời gian chọn trên trang Tổng quan (PRD §5.4). */
 public enum ReportRange {
@@ -37,13 +38,10 @@ public enum ReportRange {
         return new DateRange(from, to);
     }
 
-    /** Năm quá xa vẫn đúng cú pháp ISO nhưng PostgreSQL không lưu được. */
     private static void requireUsable(String field, LocalDate date, String missing) {
         if (date == null) {
             throw ApiException.onField(ErrorCode.VALIDATION_FAILED, field, missing);
         }
-        if (date.getYear() < 1 || date.getYear() > 9999) {
-            throw ApiException.onField(ErrorCode.VALIDATION_FAILED, field, "Ngày không hợp lệ");
-        }
+        Dates.requireUsable(field, date);
     }
 }

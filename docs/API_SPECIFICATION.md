@@ -583,11 +583,13 @@ Response `200` `TransactionResponse`. Lỗi: `404` (không tồn tại hoặc đ
 - `category = null` là ngân sách tổng.
 - `level`: `NORMAL` (< ngưỡng cảnh báo), `NEAR_LIMIT` (≥ ngưỡng cảnh báo và < ngưỡng vượt), `EXCEEDED` (≥ ngưỡng vượt). Ngưỡng lấy từ `user_preferences`.
 - `usagePercent`: chuỗi 2 chữ số thập phân, làm tròn `HALF_UP`; `remaining` có thể âm.
+- Kỳ đầu và kỳ cuối bị cắt theo `startDate` và `endDate`: ngân sách tháng bắt đầu ngày 10 thì tháng đầu chỉ tính khoản chi từ ngày 10.
+- `level` so bằng số tiền, không bằng `usagePercent` đã làm tròn.
 - `currentPeriod`: kỳ chứa ngày tham chiếu; `null` nếu ngày đó nằm ngoài `[startDate, endDate]`. `isActive` = ngày tham chiếu nằm trong khoảng hiệu lực.
 
 ### 8.1. `GET /budgets`
 
-Tham số: `date` (ngày tham chiếu, mặc định hôm nay). Response `200`: mảng `BudgetResponse`, tính mức dùng bằng truy vấn gộp (không N+1).
+Tham số: `date` (ngày tham chiếu, mặc định hôm nay). Response `200`: mảng `BudgetResponse`, ngân sách tổng trước rồi theo tên, tính mức dùng bằng truy vấn gộp (không N+1).
 
 ### 8.2. `POST /budgets`
 
@@ -596,7 +598,7 @@ Request `CreateBudgetRequest`:
 | Trường | Quy tắc |
 |---|---|
 | `name` | bắt buộc, 1–100 |
-| `categoryId` | tuỳ chọn; nếu có phải là danh mục `EXPENSE` `ACTIVE` của người dùng |
+| `categoryId` | tuỳ chọn; nếu có phải là danh mục `EXPENSE` `ACTIVE` của người dùng; khi sửa được giữ danh mục cũ dù đã lưu trữ |
 | `amount` | tiền > 0 |
 | `period` | `BudgetPeriod` |
 | `startDate` | bắt buộc |
@@ -606,7 +608,7 @@ Response `201` `BudgetResponse`. Lỗi: `400`, `404`, `409 BUDGET_DUPLICATE`, `4
 
 ### 8.3. `GET /budgets/{id}`
 
-Tham số: `periods` (số kỳ trước cần xem, mặc định 6, tối đa 24; với `CUSTOM` bỏ qua). Response `200` `BudgetResponse` có thêm:
+Tham số: `periods` (số kỳ trước cần xem, mặc định 6, từ 1 tới 24). Response `200` `BudgetResponse` có thêm:
 
 ```json
 "history": [
@@ -614,7 +616,7 @@ Tham số: `periods` (số kỳ trước cần xem, mặc định 6, tối đa 2
 ]
 ```
 
-Các kỳ trước tính bằng số tiền ngân sách hiện tại (A12, hạn chế đã biết). Không trả kỳ trước `startDate`.
+Các kỳ trước tính bằng số tiền ngân sách hiện tại (A12, hạn chế đã biết). Không trả kỳ trước `startDate`. `history` gồm các kỳ đã kết thúc, mới nhất trước; ngân sách đã hết hạn (kể cả `CUSTOM`) thì kỳ cuối nằm ở đây.
 
 ### 8.4. `PUT /budgets/{id}`
 
@@ -903,7 +905,7 @@ Dữ liệu cho Dashboard. Tham số: `range` (`TODAY`, `THIS_WEEK`, `THIS_MONTH
 - `percent`: chuỗi 2 chữ số thập phân, làm tròn `HALF_UP`, nên tổng có thể lệch 100 một chút.
 - `totalBalance` là số dư hiện tại, không phụ thuộc khoảng lọc. `negativeWallets` chỉ gồm ví đang hoạt động.
 - `monthlyExpenseTrend`: 6 tháng gần nhất tính tới tháng của `to`.
-- `budgets`: kỳ hiện tại của các ngân sách đang hiệu lực (rỗng cho tới khi xong G5-3).
+- `budgets`: kỳ hiện tại của các ngân sách đang hiệu lực, dùng nhiều nhất trước, không phụ thuộc khoảng lọc.
 - Giao dịch gần đây lấy riêng qua `GET /transactions?size=5`.
 
 ### 12.2. `GET /reports/income-expense`

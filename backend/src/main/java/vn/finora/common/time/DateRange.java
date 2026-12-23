@@ -29,6 +29,10 @@ public record DateRange(LocalDate from, LocalDate to) {
         return new DateRange(month.atDay(1), month.atEndOfMonth());
     }
 
+    public static DateRange year(int year) {
+        return new DateRange(LocalDate.of(year, 1, 1), LocalDate.of(year, 12, 31));
+    }
+
     /** Số ngày trong khoảng. */
     public long days() {
         return ChronoUnit.DAYS.between(from, to) + 1;

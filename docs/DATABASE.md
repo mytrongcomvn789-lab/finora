@@ -444,7 +444,7 @@ Quy tắc không thể hiện được bằng ràng buộc DB (service đảm b�
 | `category_id` | `BIGINT` | Y | | `NULL` = ngân sách tổng |
 | `amount` | `NUMERIC(19,2)` | N | | `CHECK (amount > 0 AND amount = TRUNC(amount))` |
 | `period` | `VARCHAR(16)` | N | | `BudgetPeriod` |
-| `start_date` | `DATE` | N | | Kỳ đầu tiên có hiệu lực là kỳ chứa ngày này |
+| `start_date` | `DATE` | N | | Kỳ đầu tiên là kỳ chứa ngày này, chỉ tính khoản chi từ ngày này |
 | `end_date` | `DATE` | Y | | Bắt buộc với `CUSTOM` |
 | `version` | `BIGINT` | N | `0` | |
 | `created_at`, `updated_at` | `TIMESTAMPTZ` | N | `now()` | |
@@ -674,7 +674,7 @@ WHERE user_id = :userId AND deleted_at IS NULL
   AND (:categoryId IS NULL OR category_id = :categoryId);
 ```
 
-Danh sách ngân sách tính một truy vấn gộp cho mọi ngân sách (`GROUP BY category_id` trong khoảng bao trùm các kỳ hiện tại) để tránh N+1.
+Danh sách ngân sách và lịch sử kỳ tính trong một truy vấn để tránh N+1: các cặp (danh mục, kỳ) truyền vào bằng `unnest(...) WITH ORDINALITY` rồi `LEFT JOIN transactions` với điều kiện như trên. Không gộp theo danh mục trên một khoảng chung, vì các ngân sách có kỳ khác nhau.
 
 **6.6. Biến động số dư ví (báo cáo theo ví)**: `ledger_entries (wallet_id, entry_date)`
 

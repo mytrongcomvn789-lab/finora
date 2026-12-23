@@ -19,7 +19,7 @@ public record OverviewResponse(LocalDate from, LocalDate to, BigDecimal totalBal
     public record MonthlyExpense(YearMonth month, BigDecimal expense) {
     }
 
-    /** Luôn rỗng cho tới khi có ngân sách (G5-3). */
+    /** @param level mức cảnh báo, xem docs/API_SPECIFICATION.md §8 */
     public record BudgetUsage(Long budgetId, String name, BigDecimal amount, BigDecimal spent, BigDecimal usagePercent, String level) {
     }
 

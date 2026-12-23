@@ -60,6 +60,21 @@ public interface ReportRepository extends Repository<Transaction, Long> {
     List<BucketTotal> sumByBucket(Long userId, String unit, LocalDate from, LocalDate to);
 
     /**
+     * Tổng chi của từng phạm vi, theo đúng thứ tự truyền vào. Ba mảng cùng độ dài; danh mục null là mọi danh mục. Tính riêng
+     * từng phạm vi vì các ngân sách có kỳ khác nhau, có thể chồng lên nhau.
+     */
+    @Query(nativeQuery = true, value = """
+            SELECT COALESCE(SUM(t.amount), 0)
+            FROM unnest(CAST(:categoryIds AS bigint[]), CAST(:froms AS date[]), CAST(:tos AS date[]))
+                 WITH ORDINALITY AS s (category_id, from_date, to_date, position)
+            LEFT JOIN transactions t ON t.user_id = :userId AND t.deleted_at IS NULL AND t.type = 'EXPENSE'
+                 AND t.transaction_date BETWEEN s.from_date AND s.to_date
+                 AND (s.category_id IS NULL OR t.category_id = s.category_id)
+            GROUP BY s.position
+            ORDER BY s.position""")
+    List<BigDecimal> sumExpenses(Long userId, Long[] categoryIds, LocalDate[] froms, LocalDate[] tos);
+
+    /**
      * Tổng bút toán theo ngày của một ví. Mọi bút toán tới hết {@code before} gộp vào đúng ngày đó, để số dư đầu kỳ và biến động
      * luôn lấy từ cùng một thời điểm. Giao dịch đã xoá không còn bút toán.
      */

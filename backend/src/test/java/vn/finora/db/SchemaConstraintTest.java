@@ -1,5 +1,6 @@
 package vn.finora.db;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -25,6 +26,14 @@ class SchemaConstraintTest {
     private static final String BUDGET = """
             INSERT INTO budgets (user_id, name, category_id, amount, period, start_date, end_date)
             VALUES (?, 'Thử', ?, ?::numeric, ?, ?::date, ?::date)""";
+
+    private static final String GOAL = """
+            INSERT INTO savings_goals (user_id, wallet_id, name, target_amount, start_date, target_date, status, completed_at)
+            VALUES (?, ?, 'Thử', ?::numeric, ?::date, ?::date, ?, ?::timestamptz)""";
+
+    private static final String CONTRIBUTION = """
+            INSERT INTO goal_contributions (user_id, goal_id, transaction_id, direction, amount, contribution_date)
+            VALUES (?, ?, ?, 'DEPOSIT', ?, '2026-06-15')""";
 
     private long userA;
     private long userB;
@@ -119,6 +128,47 @@ class SchemaConstraintTest {
         rejects("ck_budgets_dates", BUDGET, userA, null, "1", "WEEKLY", "2026-06-01", "2026-05-31");
     }
 
+    private long count(String table) {
+        return jdbc.queryForObject("SELECT COUNT(*) FROM " + table + " WHERE user_id = ?", Long.class, userA);
+    }
+
+    private long goal(long userId, long walletId) {
+        return jdbc.queryForObject(GOAL + " RETURNING id", Long.class, userId, walletId, "1000", "2026-06-01", null, "IN_PROGRESS", null);
+    }
+
+    @Test
+    void savingsGoalRulesHoldInTheDatabase() {
+        long wallet = wallet(userA, "SAVINGS", "0");
+        long free = wallet(userA, "SAVINGS", "0");
+        long goal = goal(userA, wallet);
+        rejects("uq_savings_goals_wallet", GOAL, userA, wallet, "1", "2026-06-01", null, "IN_PROGRESS", null);
+        rejects("fk_savings_goals_wallet", GOAL, userB, free, "1", "2026-06-01", null, "IN_PROGRESS", null);
+        rejects("fk_savings_goals_wallet", "DELETE FROM wallets WHERE id = ?", wallet);
+        rejects("ck_savings_goals_target_amount", GOAL, userA, free, "0", "2026-06-01", null, "IN_PROGRESS", null);
+        rejects("ck_savings_goals_target_amount", GOAL, userA, free, "0.5", "2026-06-01", null, "IN_PROGRESS", null);
+        rejects("ck_savings_goals_dates", GOAL, userA, free, "1", "2026-06-01", "2026-05-31", "IN_PROGRESS", null);
+        rejects("ck_savings_goals_completed_at", GOAL, userA, free, "1", "2026-06-01", null, "COMPLETED", null);
+        rejects("ck_savings_goals_completed_at", GOAL, userA, free, "1", "2026-06-01", null, "CANCELLED", "2026-06-15");
+
+        long id = expense(userA, wallet(userA, "CASH", "0"), category(userA, "EXPENSE"));
+        rejects("fk_goal_contributions_goal", CONTRIBUTION, userB, goal, id, 1);
+        rejects("fk_goal_contributions_transaction", CONTRIBUTION, userA, goal,
+                expense(userB, wallet(userB, "CASH", "0"), category(userB, "EXPENSE")), 1);
+        rejects("ck_goal_contributions_amount", CONTRIBUTION, userA, goal, id, 0);
+        assertThatCode(() -> jdbc.update(CONTRIBUTION, userA, goal, id, 1)).doesNotThrowAnyException();
+        rejects("uq_goal_contributions_transaction_goal", CONTRIBUTION, userA, goal, id, 1);
+
+        // Job dọn dẹp xoá hẳn giao dịch thì bản ghi góp mất theo; xoá mục tiêu thì giao dịch vẫn còn
+        jdbc.update("DELETE FROM transactions WHERE id = ?", id);
+        assertThat(count("goal_contributions")).isZero();
+        long kept = expense(userA, wallet, jdbc.queryForObject(
+                "SELECT MIN(id) FROM categories WHERE user_id = ? AND type = 'EXPENSE'", Long.class, userA));
+        jdbc.update(CONTRIBUTION, userA, goal, kept, 1);
+        jdbc.update("DELETE FROM savings_goals WHERE id = ?", goal);
+        assertThat(count("goal_contributions")).isZero();
+        assertThat(count("transactions")).isEqualTo(1);
+    }
+
     @Test
     void deletingAUserRemovesTheirMoneyData() {
         long wallet = wallet(userA, "CASH", "-1000");
@@ -127,6 +177,7 @@ class SchemaConstraintTest {
         budget(userA, category, "1000", "MONTHLY", "2026-06-01", null);
         jdbc.update("INSERT INTO ledger_entries (user_id, transaction_id, wallet_id, amount, entry_date) VALUES (?, ?, ?, -1000, '2026-06-15')",
                 userA, id, wallet);
+        jdbc.update(CONTRIBUTION, userA, goal(userA, wallet(userA, "SAVINGS", "0")), id, 1000);
         assertThatCode(() -> jdbc.update("DELETE FROM users WHERE id = ?", userA)).doesNotThrowAnyException();
     }
 }

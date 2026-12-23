@@ -5,12 +5,14 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.springframework.data.domain.Page;
@@ -63,6 +65,13 @@ public class TransactionService {
     @Transactional(readOnly = true)
     public TransactionResponse get(Long userId, Long id) {
         return views.one(userId, find(userId, id));
+    }
+
+    /** Giao dịch chưa xoá theo id; id không có hoặc của người khác thì không có trong kết quả. */
+    @Transactional(readOnly = true)
+    public Map<Long, TransactionResponse> findAll(Long userId, Collection<Long> ids) {
+        return views.all(userId, transactions.findByUserIdAndIdIn(userId, ids)).stream()
+                .collect(Collectors.toMap(TransactionResponse::id, Function.identity()));
     }
 
     @Transactional(readOnly = true)

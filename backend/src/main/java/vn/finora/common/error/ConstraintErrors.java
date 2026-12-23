@@ -12,7 +12,8 @@ public final class ConstraintErrors {
             "uq_categories_name", ErrorCode.CATEGORY_NAME_DUPLICATE,
             "ck_wallets_savings_non_negative", ErrorCode.SAVINGS_BALANCE_NEGATIVE,
             "uq_budgets_category_period", ErrorCode.BUDGET_DUPLICATE,
-            "uq_budgets_total_period", ErrorCode.BUDGET_DUPLICATE);
+            "uq_budgets_total_period", ErrorCode.BUDGET_DUPLICATE,
+            "uq_savings_goals_wallet", ErrorCode.SAVINGS_WALLET_ALREADY_LINKED);
 
     private ConstraintErrors() {
     }

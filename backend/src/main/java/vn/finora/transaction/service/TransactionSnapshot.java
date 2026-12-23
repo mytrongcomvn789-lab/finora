@@ -21,8 +21,14 @@ public record TransactionSnapshot(TransactionType type, Long walletId, Long toWa
         return new TransactionSnapshot(input.type(), input.walletId(), input.toWalletId(), input.amount(), input.transactionDate());
     }
 
-    List<Long> walletIds() {
+    public List<Long> walletIds() {
         return Stream.of(walletId, toWalletId).filter(id -> id != null).toList();
+    }
+
+    /** Giao dịch làm số dư ví này tăng (dương) hay giảm (âm) bao nhiêu; 0 nếu không chạm ví. */
+    public BigDecimal effectOn(Long walletId) {
+        return postings().stream().filter(posting -> posting.walletId().equals(walletId)).map(Posting::amount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     /** Bút toán sinh ra từ giao dịch (docs/ARCHITECTURE.md §6.1). */

@@ -19,7 +19,7 @@ public record TransactionResponse(Long id, TransactionType type, WalletRef walle
     public record CategoryRef(Long id, String name, String icon, String color, CategoryStatus status) {
     }
 
-    /** Luôn rỗng cho tới khi có mục tiêu tiết kiệm (giai đoạn 5). */
+    /** Mục tiêu mà giao dịch này góp vào (DEPOSIT) hoặc rút ra (WITHDRAWAL). */
     public record GoalLink(Long goalId, String goalName, String direction) {
     }
 }

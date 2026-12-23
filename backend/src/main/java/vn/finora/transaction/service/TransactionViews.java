@@ -11,6 +11,7 @@ import vn.finora.category.service.CategoryService;
 import vn.finora.common.time.AppClock;
 import vn.finora.transaction.dto.TransactionResponse;
 import vn.finora.transaction.dto.TransactionResponse.CategoryRef;
+import vn.finora.transaction.dto.TransactionResponse.GoalLink;
 import vn.finora.transaction.dto.TransactionResponse.WalletRef;
 import vn.finora.transaction.entity.Transaction;
 import vn.finora.wallet.entity.Wallet;
@@ -22,10 +23,12 @@ class TransactionViews {
 
     private final WalletService wallets;
     private final CategoryService categories;
+    private final TransactionGoalLinks goalLinks;
 
-    TransactionViews(WalletService wallets, CategoryService categories) {
+    TransactionViews(WalletService wallets, CategoryService categories, TransactionGoalLinks goalLinks) {
         this.wallets = wallets;
         this.categories = categories;
+        this.goalLinks = goalLinks;
     }
 
     TransactionResponse one(Long userId, Transaction transaction) {
@@ -37,17 +40,19 @@ class TransactionViews {
                 .flatMap(t -> Stream.of(t.getWalletId(), t.getToWalletId())).filter(Objects::nonNull).collect(Collectors.toSet()));
         Map<Long, Category> categoryById = categories.findAll(userId, transactions.stream()
                 .map(Transaction::getCategoryId).filter(Objects::nonNull).collect(Collectors.toSet()));
+        Map<Long, List<GoalLink>> linksById = goalLinks.findLinks(userId, transactions.stream().map(Transaction::getId).toList());
         return transactions.stream()
                 .map(t -> toResponse(t, walletById.get(t.getWalletId()),
                         t.getToWalletId() == null ? null : walletById.get(t.getToWalletId()),
-                        t.getCategoryId() == null ? null : categoryById.get(t.getCategoryId())))
+                        t.getCategoryId() == null ? null : categoryById.get(t.getCategoryId()),
+                        linksById.getOrDefault(t.getId(), List.of())))
                 .toList();
     }
 
-    private static TransactionResponse toResponse(Transaction t, Wallet wallet, Wallet toWallet, Category category) {
+    private static TransactionResponse toResponse(Transaction t, Wallet wallet, Wallet toWallet, Category category, List<GoalLink> links) {
         return new TransactionResponse(t.getId(), t.getType(), toRef(wallet), toRef(toWallet), toRef(category), t.getAmount(),
                 t.getTitle(), displayTitle(t, category), t.getNote(), t.getTransactionDate(), t.isOpeningBalance(),
-                t.getRecurringTransactionId(), List.of(), AppClock.toLocal(t.getCreatedAt()), AppClock.toLocal(t.getUpdatedAt()),
+                t.getRecurringTransactionId(), links, AppClock.toLocal(t.getCreatedAt()), AppClock.toLocal(t.getUpdatedAt()),
                 AppClock.toLocal(t.getDeletedAt()), t.getVersion());
     }
 

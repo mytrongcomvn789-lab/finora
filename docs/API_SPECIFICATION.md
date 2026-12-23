@@ -652,11 +652,11 @@ Xoá cứng. Response `204`.
 }
 ```
 
-- `currentAmount` = `wallets.current_balance` của ví tiết kiệm. `remainingAmount` tối thiểu `"0.00"`. `progressPercent` có thể vượt 100.
+- `currentAmount` = `wallets.current_balance` của ví tiết kiệm. `remainingAmount` tối thiểu `"0.00"`. `progressPercent` có thể vượt 100, làm tròn xuống 2 chữ số để không hiện `100.00` khi còn thiếu tiền.
 
 ### 9.1. `GET /savings-goals`
 
-Tham số: `status` (lặp được). Response `200`: mảng.
+Tham số: `status` (lặp được). Response `200`: mảng, theo thứ tự tạo.
 
 ### 9.2. `POST /savings-goals`
 
@@ -744,7 +744,10 @@ Response `201` (hoặc `200` khi gửi lặp):
 { "contribution": { "...": "ContributionResponse" }, "transaction": { "...": "TransactionResponse" }, "goal": { "...": "SavingsGoalResponse" } }
 ```
 
-Lỗi: `400`, `404`, `422 GOAL_CANCELLED`, `422 WALLET_ARCHIVED`, `422 CONTRIBUTION_WALLET_INVALID`, `422 SAVINGS_BALANCE_NEGATIVE` (khi ví nguồn cũng là ví `SAVINGS`).
+- Gửi lặp trả kết quả cũ kể cả khi mục tiêu đã bị huỷ sau đó. `contribution` là `null` nếu giao dịch cũ không còn là lần góp, rút của mục tiêu này (ví dụ đã sửa sang ví khác).
+- Tiêu đề giao dịch tối đa 100 ký tự; tên mục tiêu dài thì được cắt bớt, kết thúc bằng "…".
+
+Lỗi: `400`, `404`, `422 GOAL_CANCELLED`, `422 WALLET_ARCHIVED`, `422 TRANSACTION_DATE_IN_FUTURE`, `422 CONTRIBUTION_WALLET_INVALID`, `422 SAVINGS_BALANCE_NEGATIVE` (khi ví nguồn cũng là ví `SAVINGS`).
 
 ### 10.3. `POST /savings-goals/{id}/withdrawals`
 

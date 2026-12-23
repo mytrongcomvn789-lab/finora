@@ -31,14 +31,6 @@ export const SCREENS: Record<string, Screen> = {
       { label: "Bảng chi tiết", height: "lg" },
     ],
   },
-  notifications: {
-    title: "Thông báo",
-    actions: ["Đánh dấu tất cả đã đọc"],
-    blocks: [
-      { label: "Tất cả / Chưa đọc", height: "sm" },
-      ...repeat(4, { label: "Thông báo", note: "Icon · Tiêu đề · Nội dung · Thời gian · Chấm chưa đọc", height: "sm" }),
-    ],
-  },
 };
 
 /** `["reports"]` → bản phác `reports`. */

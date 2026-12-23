@@ -53,7 +53,7 @@ GĐ4 và GĐ5 làm song song được sau GĐ3. Phần "service tính toán chun
 
 **Mục tiêu**: tài liệu thiết kế được duyệt; khung frontend/backend chạy được; chứng minh rewrite `/api` + cookie session + CSRF hoạt động qua Vercel (A28, A41).
 
-Đã xong: PRD, `CLAUDE.md`, `.claude/rules/`, 5 tài liệu thiết kế (prompt 01), G1-1 (duyệt ngày 22/12/2026, PRD A30–A39), G1-2 đến G1-12 (22/12/2026). Giai đoạn 1 hoàn thành. Giai đoạn 2: G2-1 đến G2-10 (22/12/2026), trừ ảnh đại diện của G2-6. Trang giới thiệu G2-11 làm sau. Giai đoạn 3: G3-1 đến G3-13 (23/12/2026), hoàn thành. Giai đoạn 4: G4-1 đến G4-5 (23/12/2026), hoàn thành. Giai đoạn 5: G5-1 đến G5-9 (23/12/2026), hoàn thành. Giai đoạn 6: G6-1 đến G6-5, G6-11 (23/12/2026).
+Đã xong: PRD, `CLAUDE.md`, `.claude/rules/`, 5 tài liệu thiết kế (prompt 01), G1-1 (duyệt ngày 22/12/2026, PRD A30–A39), G1-2 đến G1-12 (22/12/2026). Giai đoạn 1 hoàn thành. Giai đoạn 2: G2-1 đến G2-10 (22/12/2026), trừ ảnh đại diện của G2-6. Trang giới thiệu G2-11 làm sau. Giai đoạn 3: G3-1 đến G3-13 (23/12/2026), hoàn thành. Giai đoạn 4: G4-1 đến G4-5 (23/12/2026), hoàn thành. Giai đoạn 5: G5-1 đến G5-9 (23/12/2026), hoàn thành. Giai đoạn 6: G6-1 đến G6-7, G6-11, G6-13 (23/12/2026).
 
 | Mã | Việc | Phía | Cần trước | |
 |---|---|---|---|---|
@@ -202,7 +202,7 @@ Thông báo ngân sách và mục tiêu được nối ở GĐ6 (G6-7).
 | G6-10 | Xuất PDF (Thymeleaf + openhtmltopdf, font tiếng Việt); đo thời gian qua rewrite Vercel | BE | G6-8 | ∥ |
 | G6-11 | (Đã xong) Trang Giao dịch định kỳ, chi tiết, khối chờ xác nhận | FE | G6-4 | ∥ |
 | G6-12 | Trang Báo cáo (4 tab, bộ lọc trên URL, xuất file) | FE | G6-8, G6-9, G6-10 | ∥ |
-| G6-13 | `NotificationBell` (hỏi định kỳ 60 giây), trang Thông báo | FE | G6-6 | ∥ |
+| G6-13 | (Đã xong) `NotificationBell` (hỏi định kỳ 60 giây), trang Thông báo | FE | G6-6 | ∥ |
 
 **Phụ thuộc**: GĐ4, GĐ5.
 

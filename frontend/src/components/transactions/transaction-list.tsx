@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect } from "react";
 import { Pagination } from "@/components/common/pagination";
 import { ErrorState, SkeletonBlock } from "@/components/common/states";
 import { useTransactions } from "@/features/transactions/queries";
 import type { TransactionFilters } from "@/features/transactions/types";
+import { usePageInRange } from "@/lib/use-page-in-range";
 import { cn } from "@/lib/utils";
 import { vi } from "@/messages/vi";
 import { TransactionTable } from "./transaction-table";
@@ -21,13 +21,7 @@ type TransactionListProps = {
 /** Bảng giao dịch kèm phân trang và các trạng thái tải, lỗi, trống. */
 export function TransactionList({ filters, onPageChange, walletId, returnTo, empty }: TransactionListProps) {
   const { data, error, isPending, isPlaceholderData, refetch } = useTransactions(filters);
-
-  // Xoá hết giao dịch của trang cuối, hoặc mở liên kết cũ, thì trang đang xem không còn nữa
-  const lastPage = data && !isPlaceholderData ? Math.max(data.totalPages - 1, 0) : null;
-  const gone = lastPage !== null && (filters.page ?? 0) > lastPage;
-  useEffect(() => {
-    if (gone) onPageChange(lastPage);
-  }, [gone, lastPage, onPageChange]);
+  usePageInRange(isPlaceholderData ? undefined : data, filters.page ?? 0, onPageChange);
 
   if (isPending) return <div className="flex flex-col gap-3">{[1, 2, 3, 4, 5].map((key) => <SkeletonBlock key={key} className="h-11" />)}</div>;
   if (!data) return <ErrorState message={error?.message ?? vi.errors.unexpected} onRetry={() => refetch()} />;

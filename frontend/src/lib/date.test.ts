@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, addMonths, dateRanges, formatDate, formatDateTime, formatRelativeDate, isDate, todayInVietnam } from "./date";
+import { addDays, addMonths, dateRanges, formatDate, formatDateTime, formatRelativeDate, formatRelativeTime, isDate, todayInVietnam } from "./date";
 
 describe("date", () => {
   it("chạy ở múi giờ khác Việt Nam", () => expect(new Date().getTimezoneOffset()).toBeGreaterThan(0));
@@ -25,6 +25,18 @@ describe("date", () => {
     expect(formatDateTime("2026-12-21T09:15:00+07:00")).toBe("21/12/2026 09:15");
     expect(formatDateTime("2026-12-31T17:05:00Z")).toBe("01/01/2027 00:05");
   });
+
+  it.each([
+    ["2027-01-01T00:29:40+07:00", "Vừa xong"],
+    ["2027-01-01T00:31:00+07:00", "Vừa xong"],
+    ["2027-01-01T00:25:00+07:00", "5 phút trước"],
+    ["2026-12-31T23:40:00+07:00", "50 phút trước"],
+    ["2026-12-31T22:05:00+07:00", "Hôm qua 22:05"],
+    ["2026-12-30T22:05:00+07:00", "30/12/2026 22:05"],
+  ])("thời gian tương đối %s", (instant, expected) => expect(formatRelativeTime(instant, undefined, new Date("2027-01-01T00:30:00+07:00"))).toBe(expected));
+
+  it("tính giờ trong cùng một ngày", () =>
+    expect(formatRelativeTime("2027-01-01T08:10:00+07:00", undefined, new Date("2027-01-01T11:09:00+07:00"))).toBe("2 giờ trước"));
 
   it("cộng ngày qua tháng và năm nhuận", () => {
     expect(addDays("2028-02-28", 1)).toBe("2028-02-29");

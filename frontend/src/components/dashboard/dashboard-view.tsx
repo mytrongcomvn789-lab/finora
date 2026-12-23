@@ -15,10 +15,11 @@ import { parseRange, rangeSearch, type OverviewRange } from "@/features/reports/
 import type { Overview } from "@/features/reports/types";
 import { useFormats } from "@/features/settings/formats";
 import { useWallets } from "@/features/wallets/queries";
-import { formatDate } from "@/lib/date";
+import { formatRange } from "@/lib/date";
 import { isZero } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { vi } from "@/messages/vi";
+import { BudgetProgress } from "./budget-progress";
 import { CategoryBreakdown } from "./category-breakdown";
 import { OverviewRangeFilter } from "./overview-range-filter";
 import { RecentTransactions } from "./recent-transactions";
@@ -69,7 +70,7 @@ function DashboardContent() {
 function OverviewSections({ overview }: { overview: Overview }) {
   const { dateFormat } = useFormats();
   const { from, to, negativeWallets, incomeExpenseSeries, expenseByCategory, monthlyExpenseTrend } = overview;
-  const period = from === to ? formatDate(from, dateFormat) : `${formatDate(from, dateFormat)} – ${formatDate(to, dateFormat)}`;
+  const period = formatRange(from, to, dateFormat);
   const noFlow = incomeExpenseSeries.every(({ income, expense }) => isZero(income) && isZero(expense));
   return (
     <>
@@ -109,9 +110,12 @@ function OverviewSections({ overview }: { overview: Overview }) {
             : <CategoryBreakdown {...overview} />}
         </Card>
       </div>
-      {monthlyExpenseTrend.some(({ expense }) => !isZero(expense)) && (
-        <Card title={vi.charts.trend} description={text.trendHint} className="min-w-0"><ExpenseTrendChart months={monthlyExpenseTrend} /></Card>
-      )}
+      <div className="grid grid-cols-1 items-start gap-4 md:gap-6 xl:grid-cols-2">
+        {monthlyExpenseTrend.some(({ expense }) => !isZero(expense)) && (
+          <Card title={vi.charts.trend} description={text.trendHint} className="min-w-0"><ExpenseTrendChart months={monthlyExpenseTrend} /></Card>
+        )}
+        <BudgetProgress budgets={overview.budgets} className="min-w-0 xl:only:col-span-2" />
+      </div>
     </>
   );
 }

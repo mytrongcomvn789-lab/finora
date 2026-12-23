@@ -1,4 +1,6 @@
-/** `GET /reports/overview`, API_SPECIFICATION.md §12.1. Phần `budgets` thêm ở G5-3. */
+import type { BudgetLevel } from "@/features/budgets/types";
+
+/** `GET /reports/overview`, API_SPECIFICATION.md §12.1. */
 export type Overview = {
   from: string;
   to: string;
@@ -11,6 +13,8 @@ export type Overview = {
   expenseByCategory: CategoryTotal[];
   monthlyExpenseTrend: MonthlyExpense[];
   negativeWallets: { id: number; name: string; currentBalance: string }[];
+  /** Kỳ hiện tại của từng ngân sách, dùng nhiều nhất trước; không theo khoảng thời gian đang chọn. */
+  budgets: { budgetId: number; name: string; amount: string; spent: string; usagePercent: string; level: BudgetLevel }[];
 };
 
 export type BucketUnit = "DAY" | "MONTH";

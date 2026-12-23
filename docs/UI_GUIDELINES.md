@@ -170,7 +170,7 @@ Kích thước: `sm` `h-8`, mặc định `h-10`, `lg` `h-12`. Nút đang xử l
 
 ### 5.7. Thanh tiến độ
 
-- Ngân sách: cao 8px, `rounded-full`, nền `--surface`. Màu theo `level`: `NORMAL` → `--accent`, `NEAR_LIMIT` → `--chart-warning`, `EXCEEDED` → `--expense`. Luôn kèm nhãn chữ "Đã dùng 85%" và icon cảnh báo khi không bình thường.
+- Ngân sách: cao 8px, `rounded-full`, nền `--border` (`--surface` trùng màu thẻ ở chế độ tối). Màu theo `level`: `NORMAL` → `--accent`, `NEAR_LIMIT` → `--chart-warning`, `EXCEEDED` → `--expense`. Luôn kèm nhãn chữ "Đã dùng 85%" và icon cảnh báo khi không bình thường.
 - Mục tiêu: cùng kiểu, màu `--accent`; đạt 100% hiển thị badge "Hoàn thành".
 
 ### 5.8. Icon

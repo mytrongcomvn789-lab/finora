@@ -35,8 +35,10 @@ export function DatePicker({ label, value, onChange, min, max = todayInVietnam()
   const popover = useRef<HTMLDivElement>(null);
   const days = useRef<HTMLDivElement>(null);
   const { dateFormat } = useFormats();
+  const clamp = (date: string) => (date > max ? max : min && date < min ? min : date);
+  const initial = value || clamp(todayInVietnam());
   /** Ngày đang được trỏ tới bằng bàn phím; tháng đang xem là tháng của ngày này. Là object để đặt lại cùng ngày vẫn vẽ lại và chuyển focus. */
-  const [{ cursor }, setCursor] = useState({ cursor: value || max });
+  const [{ cursor }, setCursor] = useState({ cursor: initial });
   const moveFocus = useRef(false);
   useLayoutEffect(() => {
     if (!moveFocus.current) return;
@@ -44,7 +46,6 @@ export function DatePicker({ label, value, onChange, min, max = todayInVietnam()
     days.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
   });
 
-  const clamp = (date: string) => (date > max ? max : min && date < min ? min : date);
   const go = (date: string, focus: boolean) => {
     moveFocus.current = focus;
     setCursor({ cursor: clamp(date) });
@@ -79,7 +80,7 @@ export function DatePicker({ label, value, onChange, min, max = todayInVietnam()
         popover="auto"
         role="dialog"
         aria-label={label}
-        onToggle={(event) => event.newState === "open" && go(value || max, true)}
+        onToggle={(event) => event.newState === "open" && go(initial, true)}
         className={popoverClass("start", "p-3")}
       >
         <div className="flex items-center justify-between">

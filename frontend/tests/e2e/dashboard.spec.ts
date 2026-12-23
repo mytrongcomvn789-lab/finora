@@ -1,19 +1,10 @@
 import type { Page } from "@playwright/test";
 import { addDays, dateRanges, formatDate, todayInVietnam } from "../../src/lib/date";
-import { expect, signUp, test } from "./support";
+import { call, expect, signUp, test } from "./support";
 
 const kpi = (page: Page, name: string) => page.getByRole("main").getByRole("region", { name, exact: true });
 const today = todayInVietnam();
 const lastMonth = dateRanges(today).lastMonth.to;
-
-/** Tạo dữ liệu bằng API cho nhanh; form đã có test riêng. */
-async function call<T>(page: Page, method: string, path: string, data?: object): Promise<T> {
-  if (!(await page.context().cookies()).some(({ name }) => name === "XSRF-TOKEN")) await page.request.get("/api/v1/auth/csrf");
-  const token = (await page.context().cookies()).find(({ name }) => name === "XSRF-TOKEN")?.value ?? "";
-  const response = await page.request.fetch(`/api/v1${path}`, { method, data, headers: { "X-XSRF-TOKEN": token } });
-  expect(response.ok(), `${method} ${path}: ${await response.text()}`).toBe(true);
-  return response.json();
-}
 
 test("số liệu, biểu đồ và bộ lọc theo giao dịch thật", async ({ page }) => {
   await signUp(page);

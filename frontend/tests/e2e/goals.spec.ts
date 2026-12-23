@@ -75,6 +75,8 @@ test("tạo mục tiêu, góp, rút, sửa từ lịch sử, đổi trạng thá
   await expect(page.getByRole("alertdialog")).toContainText("Ví đang gắn mục tiêu tiết kiệm");
   await page.keyboard.press("Escape");
   await main(page).getByRole("link", { name: "Xem mục tiêu tiết kiệm" }).click();
+  // Trang ví cũng có nút "Thao tác với Laptop"; bấm sớm là bấm nhầm trang
+  await expect(page).toHaveURL(/\/goals\/\d+$/);
 
   // Xoá mục tiêu nhưng ví và tiền vẫn còn
   await act("Xoá");

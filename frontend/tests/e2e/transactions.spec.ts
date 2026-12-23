@@ -1,5 +1,6 @@
+import { randomUUID } from "node:crypto";
 import type { Page } from "@playwright/test";
-import { expect, signUp, test } from "./support";
+import { call, expect, signUp, test } from "./support";
 
 const row = (page: Page, text: string) => page.getByRole("main").getByRole("row").filter({ hasText: text });
 const save = (page: Page) => page.getByRole("button", { name: "Lưu", exact: true }).click();
@@ -134,4 +135,29 @@ test("bộ lọc nằm trên thanh địa chỉ, giữ nguyên khi tải lại",
   await choose(page, "Ăn uống", "Xem giao dịch");
   await expect(row(page, "Bánh mì")).toBeVisible();
   await expect(row(page, "Áo khoác")).toHaveCount(0);
+});
+
+test("bấm được mục nằm sát mép dưới của menu, trang không tự cuộn làm trượt cú bấm", async ({ page }) => {
+  await signUp(page);
+  const wallet = await call<{ id: number }>(page, "POST", "/wallets", { name: "Ví chính", type: "CASH", initialBalance: "1000000" });
+  const [category] = await call<{ id: number }[]>(page, "GET", "/categories?type=EXPENSE");
+  for (let n = 10; n < 24; n++) {
+    await call(page, "POST", "/transactions", {
+      type: "EXPENSE", walletId: wallet.id, categoryId: category.id, amount: "1000", title: `Món ${n}`,
+      transactionDate: new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }), clientRequestId: randomUUID(),
+    });
+  }
+  await page.goto("/transactions");
+  const button = page.getByRole("button", { name: "Thao tác với Món 16" });
+  // Đặt nút sao cho mục cuối của menu rơi vào vùng chừa cho thanh điều hướng dưới
+  await button.evaluate((el) => window.scrollBy({ top: el.getBoundingClientRect().top - (window.innerHeight - 200), behavior: "instant" }));
+  await button.press("Enter");
+  const before = await page.evaluate(() => window.scrollY);
+  const item = page.getByRole("button", { name: "Xoá", exact: true });
+  await item.hover();
+  await page.mouse.down();
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  await page.mouse.up();
+  await expect(row(page, "Món 16")).toHaveCount(0);
 });

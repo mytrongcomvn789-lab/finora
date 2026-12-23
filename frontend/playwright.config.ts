@@ -23,7 +23,8 @@ export default defineConfig({
       command: process.platform === "win32" ? ".\\gradlew.bat bootRun" : "./gradlew bootRun",
       cwd: "../backend",
       url: `${backendUrl}/api/v1/auth/csrf`,
-      env: { SPRING_PROFILES_ACTIVE: "local" },
+      // Bộ lập lịch định kỳ chạy liên tục để test không phải chờ tới phút thứ 5 của giờ
+      env: { SPRING_PROFILES_ACTIVE: "local", FINORA_RECURRING_CRON: "*/3 * * * * *" },
       timeout: 120_000,
       reuseExistingServer: true,
     },

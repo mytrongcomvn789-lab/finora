@@ -113,8 +113,12 @@ function WalletDetail({ wallet }: { wallet: Wallet }) {
             router.replace("/wallets");
           }}
           blocked={{
-            codes: ["WALLET_HAS_TRANSACTIONS", "WALLET_LINKED_TO_GOAL"],
-            reason: wallet.linkedGoalId !== null ? text.deleteBlockedByGoal : text.deleteBlocked,
+            reasons: {
+              // Ví của mục tiêu thường cũng đã có giao dịch; mục tiêu là lý do dễ hiểu hơn
+              WALLET_HAS_TRANSACTIONS: wallet.linkedGoalId !== null ? text.deleteBlockedByGoal : text.deleteBlocked,
+              WALLET_LINKED_TO_GOAL: text.deleteBlockedByGoal,
+              WALLET_IN_USE_BY_RECURRING: text.deleteBlockedByRecurring,
+            },
             alternative: active ? { hint: text.archiveHint, label: vi.common.archive, onSelect: archiveNow } : undefined,
           }}
           onClose={close}

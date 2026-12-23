@@ -11,10 +11,7 @@ export type Block = {
 
 export type Screen = {
   title: string;
-  /** Trang con: tên trang khác tên trên topbar. */
-  child?: boolean;
   actions?: string[];
-  links?: { label: string; href: string }[];
   blocks: Block[];
 };
 
@@ -23,24 +20,6 @@ const repeat = (count: number, block: Block): Block[] => Array.from({ length: co
 const FILTER_BAR: Block = { label: "Bộ lọc", note: "Khoảng thời gian · Ví · Danh mục · Loại; lưu trên URL", height: "sm" };
 
 export const SCREENS: Record<string, Screen> = {
-  recurring: {
-    title: "Giao dịch định kỳ",
-    actions: ["Thêm quy tắc"],
-    links: [{ label: "Chi tiết quy tắc", href: "/recurring/1" }],
-    blocks: [
-      { label: "Chờ xác nhận", note: "Tên · Ngày · Số tiền sửa được · Xác nhận / Bỏ qua · Hạn chót; chỉ hiện khi có" },
-      { label: "Danh sách quy tắc", note: "Tên · Loại · Số tiền · Tần suất · Chế độ · Lần tiếp theo · Trạng thái · Menu", height: "lg" },
-    ],
-  },
-  "recurring/[id]": {
-    title: "Chi tiết quy tắc định kỳ",
-    child: true,
-    actions: ["Tạm dừng", "Bỏ qua kỳ tới", "Sửa", "Xoá"],
-    blocks: [
-      { label: "Thông tin quy tắc" },
-      { label: "Lịch sử thực hiện", note: "Ngày · Trạng thái · Giao dịch · Lý do lỗi", height: "lg" },
-    ],
-  },
   reports: {
     title: "Báo cáo",
     actions: ["Xuất Excel / PDF"],
@@ -62,9 +41,8 @@ export const SCREENS: Record<string, Screen> = {
   },
 };
 
-/** `["wallets", "7"]` → bản phác `wallets/[id]`. */
+/** `["reports"]` → bản phác `reports`. */
 export function findScreen(segments: string[]): Screen | undefined {
-  const exact = segments.join("/");
-  const withId = segments.map((segment, index) => (index === 1 ? "[id]" : segment)).join("/");
-  return [exact, withId].filter((key) => Object.hasOwn(SCREENS, key)).map((key) => SCREENS[key])[0];
+  const key = segments.join("/");
+  return Object.hasOwn(SCREENS, key) ? SCREENS[key] : undefined;
 }

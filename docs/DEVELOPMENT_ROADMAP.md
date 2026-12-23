@@ -123,7 +123,7 @@ GĐ4 và GĐ5 làm song song được sau GĐ3. Phần "service tính toán chun
 | G3-5 | (Đã xong) Sửa giao dịch (đổi loại/ví/số tiền, `version`), xoá mềm, hoàn tác | BE | G3-4 | ⛓ |
 | G3-6 | (Đã xong) `GET /transactions` với lọc, tìm kiếm, sắp xếp whitelist, phân trang | BE | G3-4 | ∥ |
 | G3-7 | (Đã xong) API ví: CRUD, số dư đầu kỳ qua `ADJUSTMENT`, điều chỉnh số dư, lưu trữ/khôi phục, quy tắc xoá ví (A8, A26), đổi loại ví | BE | G3-5 | ⛓ |
-| G3-8 | `PurgeDeletedTransactionsJob`, `ReconciliationJob` | BE | G3-5 | ∥ |
+| G3-8 | (Đã xong) `PurgeDeletedTransactionsJob`, `ReconciliationJob` | BE | G3-5 | ∥ |
 | G3-9 | (Đã xong) Trang Danh mục (bộ chọn icon, màu) | FE | G3-1 | ∥ |
 | G3-10 | (Đã xong; lịch sử giao dịch của ví đang là danh sách, G3-12 thay bằng `TransactionTable`) Trang Danh sách ví, Chi tiết ví (chưa có biểu đồ biến động), dialog tạo/sửa, điều chỉnh số dư, xoá bị chặn | FE | G3-7 | ∥ |
 | G3-11 | Form giao dịch (`MoneyInput`, `WalletSelect`, `CategorySelect`, chuyển tiền) | FE | G3-4 | ∥ |

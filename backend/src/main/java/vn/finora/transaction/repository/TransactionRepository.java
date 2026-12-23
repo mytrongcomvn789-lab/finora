@@ -1,5 +1,6 @@
 package vn.finora.transaction.repository;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -8,6 +9,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.transaction.annotation.Transactional;
 import vn.finora.transaction.entity.Transaction;
 
 public interface TransactionRepository extends JpaRepository<Transaction, Long>, JpaSpecificationExecutor<Transaction> {
@@ -40,4 +42,16 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long>,
     /** Gồm cả bản ghi đã xoá mềm, vì hoàn tác vẫn cần danh mục. */
     @Query(nativeQuery = true, value = "SELECT EXISTS (SELECT 1 FROM transactions WHERE user_id = :userId AND category_id = :categoryId)")
     boolean existsInCategory(Long userId, Long categoryId);
+
+    /**
+     * Xoá cứng một lô giao dịch của mọi người dùng; chỉ dùng cho job dọn dẹp, không dùng cho request.
+     * Bỏ qua dòng đang bị khoá, vì có thể người dùng đang hoàn tác.
+     */
+    @Transactional
+    @Modifying
+    @Query(nativeQuery = true, value = """
+            DELETE FROM transactions WHERE id IN (
+                SELECT id FROM transactions WHERE deleted_at < :cutoff
+                ORDER BY deleted_at LIMIT :limit FOR UPDATE SKIP LOCKED)""")
+    int purgeDeletedBefore(Instant cutoff, int limit);
 }

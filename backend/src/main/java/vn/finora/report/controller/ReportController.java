@@ -9,18 +9,22 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import vn.finora.common.security.AuthenticatedUserId;
 import vn.finora.report.dto.OverviewResponse;
+import vn.finora.report.dto.WalletReportResponse;
 import vn.finora.report.service.OverviewService;
 import vn.finora.report.service.ReportRange;
+import vn.finora.report.service.WalletReportService;
 
 @RestController
 @RequestMapping("/api/v1/reports")
 public class ReportController {
 
     private final OverviewService overview;
+    private final WalletReportService walletReport;
     private final Clock clock;
 
-    ReportController(OverviewService overview, Clock clock) {
+    ReportController(OverviewService overview, WalletReportService walletReport, Clock clock) {
         this.overview = overview;
+        this.walletReport = walletReport;
         this.clock = clock;
     }
 
@@ -29,5 +33,12 @@ public class ReportController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
         return overview.overview(userId, range.resolve(LocalDate.now(clock), from, to));
+    }
+
+    @GetMapping("/wallet")
+    WalletReportResponse wallet(@AuthenticatedUserId Long userId, @RequestParam Long walletId,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        return walletReport.report(userId, walletId, ReportRange.custom(from, to));
     }
 }

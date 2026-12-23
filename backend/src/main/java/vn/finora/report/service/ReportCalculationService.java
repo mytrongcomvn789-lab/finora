@@ -16,12 +16,13 @@ import vn.finora.common.time.DateRange;
 import vn.finora.report.repository.ReportRepository;
 import vn.finora.report.repository.ReportRepository.BucketTotal;
 import vn.finora.report.repository.ReportRepository.CategoryTotal;
+import vn.finora.report.repository.ReportRepository.DayTotal;
 import vn.finora.report.repository.ReportRepository.TypeTotal;
 import vn.finora.transaction.entity.TransactionType;
 
 /**
  * Nơi duy nhất tính thu và chi: Dashboard, báo cáo, ngân sách và file xuất đều gọi vào đây để ra cùng một số (PRD §12.4).
- * Chỉ tính {@code INCOME} và {@code EXPENSE}, không tính giao dịch đã xoá.
+ * Thu chi chỉ tính {@code INCOME} và {@code EXPENSE}; biến động số dư ví tính mọi loại. Không tính giao dịch đã xoá.
  */
 @Service
 @Transactional(readOnly = true)
@@ -48,6 +49,17 @@ public class ReportCalculationService {
 
     /** @param start ngày đầu của mốc; mốc tháng luôn là ngày 1, kể cả khi khoảng lọc bắt đầu giữa tháng */
     public record Bucket(LocalDate start, BigDecimal income, BigDecimal expense) {
+    }
+
+    /** @param opening số dư cuối ngày trước khoảng; {@code days} có đủ mọi ngày trong khoảng */
+    public record WalletMovements(BigDecimal opening, List<DayBalance> days) {
+
+        public BigDecimal closing() {
+            return days.getLast().balance();
+        }
+    }
+
+    public record DayBalance(LocalDate date, BigDecimal balance) {
     }
 
     public Totals totals(Long userId, DateRange range) {
@@ -79,5 +91,20 @@ public class ReportCalculationService {
             series.add(row == null ? new Bucket(start, BigDecimal.ZERO, BigDecimal.ZERO) : new Bucket(start, row.getIncome(), row.getExpense()));
         }
         return series;
+    }
+
+    /** Số dư cuối mỗi ngày theo sổ cái; ngày không có giao dịch thì bằng ngày trước. */
+    public WalletMovements walletMovements(Long userId, Long walletId, DateRange range) {
+        LocalDate before = range.from().minusDays(1);
+        Map<LocalDate, BigDecimal> changes = reports.sumWalletByDay(userId, walletId, before, range.to()).stream()
+                .collect(Collectors.toMap(DayTotal::getDay, DayTotal::getAmount));
+        BigDecimal opening = changes.getOrDefault(before, BigDecimal.ZERO);
+        List<DayBalance> days = new ArrayList<>();
+        BigDecimal balance = opening;
+        for (LocalDate date = range.from(); !date.isAfter(range.to()); date = date.plusDays(1)) {
+            balance = balance.add(changes.getOrDefault(date, BigDecimal.ZERO));
+            days.add(new DayBalance(date, balance));
+        }
+        return new WalletMovements(opening, days);
     }
 }

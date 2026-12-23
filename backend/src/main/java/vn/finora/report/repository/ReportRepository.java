@@ -26,6 +26,13 @@ public interface ReportRepository extends Repository<Transaction, Long> {
         BigDecimal getExpense();
     }
 
+    interface DayTotal {
+
+        LocalDate getDay();
+
+        BigDecimal getAmount();
+    }
+
     @Query("""
             SELECT new vn.finora.report.repository.ReportRepository$TypeTotal(t.type, SUM(t.amount))
             FROM Transaction t
@@ -51,4 +58,15 @@ public interface ReportRepository extends Repository<Transaction, Long> {
               AND transaction_date BETWEEN :from AND :to
             GROUP BY 1""")
     List<BucketTotal> sumByBucket(Long userId, String unit, LocalDate from, LocalDate to);
+
+    /**
+     * Tổng bút toán theo ngày của một ví. Mọi bút toán tới hết {@code before} gộp vào đúng ngày đó, để số dư đầu kỳ và biến động
+     * luôn lấy từ cùng một thời điểm. Giao dịch đã xoá không còn bút toán.
+     */
+    @Query(nativeQuery = true, value = """
+            SELECT GREATEST(entry_date, CAST(:before AS date)) AS day, SUM(amount) AS amount
+            FROM ledger_entries
+            WHERE user_id = :userId AND wallet_id = :walletId AND entry_date <= :to
+            GROUP BY 1""")
+    List<DayTotal> sumWalletByDay(Long userId, Long walletId, LocalDate before, LocalDate to);
 }

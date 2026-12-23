@@ -22,6 +22,9 @@ export type FormatMoneyOptions = {
   sign?: "auto" | "always" | "never";
 };
 
+/** `"0.00"` từ API. */
+export const isZero = (amount: string) => /^0(\.0+)?$/.test(amount);
+
 /** `"1250000.00"` → `1.250.000 ₫` */
 export function formatMoney(value: string, { format = "DOT_GROUPING", sign = "auto" }: FormatMoneyOptions = {}): string {
   const { negative, units, fraction } = parse(value);

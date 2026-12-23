@@ -16,6 +16,7 @@ import type { Overview } from "@/features/reports/types";
 import { useFormats } from "@/features/settings/formats";
 import { useWallets } from "@/features/wallets/queries";
 import { formatDate } from "@/lib/date";
+import { isZero } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { vi } from "@/messages/vi";
 import { CategoryBreakdown } from "./category-breakdown";
@@ -114,8 +115,6 @@ function OverviewSections({ overview }: { overview: Overview }) {
     </>
   );
 }
-
-const isZero = (amount: string) => /^0(\.0+)?$/.test(amount);
 
 function LoadingOverview() {
   return (

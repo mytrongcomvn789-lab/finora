@@ -49,6 +49,14 @@ test("ví: tạo, sửa, điều chỉnh số dư, lưu trữ, xoá", async ({ p
   await page.getByRole("button", { name: "Lưu", exact: true }).click();
   await expect(page.getByText("Số dư âm", { exact: true })).toBeVisible();
   await expect(page.getByRole("main").getByRole("row").filter({ hasText: "Điều chỉnh số dư" })).toContainText("−5.200.000 ₫");
+
+  // Biểu đồ có đủ 30 ngày và khớp số dư mới, không cần tải lại trang
+  const history = page.getByRole("region", { name: "Biến động số dư", exact: true });
+  await expect(history.locator(".recharts-area-curve")).toBeVisible();
+  await history.getByText("Xem bảng số liệu").click();
+  await expect(history.getByRole("row")).toHaveCount(31);
+  await expect(history.getByRole("row").nth(1)).toContainText("−200.000 ₫");
+  await expect(history.getByRole("row").nth(2)).toContainText("0 ₫");
   await noOverflow(page);
 
   // Đã có giao dịch nên không xoá được, chuyển sang lưu trữ
@@ -74,6 +82,8 @@ test("ví: ví chưa dùng thì xoá được, ví không tồn tại thì báo 
   await page.getByLabel("Tên ví").fill("Ví thử");
   await page.getByRole("button", { name: "Lưu", exact: true }).click();
   await page.getByRole("link", { name: /Ví thử/ }).click();
+  await expect(page.getByText("Ví chưa có giao dịch")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Biến động số dư", exact: true })).toBeHidden();
   await choose(page, "Ví thử", "Xoá");
   await page.getByRole("alertdialog").getByRole("button", { name: "Xoá" }).click();
   await expect(page).toHaveURL(/\/wallets$/);

@@ -19,14 +19,16 @@ type ProgressBarProps = {
   /** Có thể quá 100, ví dụ `"125.50"`. */
   percent: string;
   level?: BudgetLevel;
+  /** Câu đọc phần trăm; mặc định là "Đã dùng …" của ngân sách. */
+  describe?: (percent: string) => string;
 };
 
 /** Thanh tiến độ kèm chữ, để không phải phân biệt mức chỉ bằng màu. */
-export function ProgressBar({ label, percent, level = "NORMAL" }: ProgressBarProps) {
+export function ProgressBar({ label, percent, level = "NORMAL", describe = vi.budgets.used }: ProgressBarProps) {
   const { numberFormat } = useFormats();
   const { bar, text, warning } = LEVELS[level];
   const width = Math.min(Number(percent), 100);
-  const used = vi.budgets.used(percentLabel(percent, numberFormat));
+  const used = describe(percentLabel(percent, numberFormat));
   return (
     <div>
       <div

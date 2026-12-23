@@ -1,6 +1,6 @@
 "use client";
 
-import { Archive, ArchiveRestore, ChevronLeft, Pencil, Scale, Trash2 } from "lucide-react";
+import { Archive, ArchiveRestore, ChevronLeft, ChevronRight, Pencil, Scale, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -85,6 +85,12 @@ function WalletDetail({ wallet }: { wallet: Wallet }) {
         </div>
         <p className="mt-2 text-sm text-muted-foreground">{text.openingBalance}: <Money value={wallet.initialBalance} /></p>
         {wallet.description && <p className="mt-3 text-sm wrap-break-word whitespace-pre-line">{wallet.description}</p>}
+        {wallet.linkedGoalId !== null && (
+          <Link href={`/goals/${wallet.linkedGoalId}`} className={cn(buttonVariants({ variant: "link" }), "mt-2 flex h-11 w-fit px-0")}>
+            {text.viewGoal}
+            <ChevronRight aria-hidden size={16} strokeWidth={1.5} />
+          </Link>
+        )}
         {active && (
           <Button variant="secondary" onClick={() => setOpen("adjust")} className="mt-5 max-md:h-11">
             <Scale aria-hidden size={20} strokeWidth={1.5} />
@@ -107,8 +113,8 @@ function WalletDetail({ wallet }: { wallet: Wallet }) {
             router.replace("/wallets");
           }}
           blocked={{
-            codes: ["WALLET_HAS_TRANSACTIONS"],
-            reason: text.deleteBlocked,
+            codes: ["WALLET_HAS_TRANSACTIONS", "WALLET_LINKED_TO_GOAL"],
+            reason: wallet.linkedGoalId !== null ? text.deleteBlockedByGoal : text.deleteBlocked,
             alternative: active ? { hint: text.archiveHint, label: vi.common.archive, onSelect: archiveNow } : undefined,
           }}
           onClose={close}

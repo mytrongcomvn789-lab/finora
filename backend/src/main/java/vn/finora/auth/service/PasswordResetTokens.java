@@ -10,6 +10,7 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Optional;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.finora.auth.entity.PasswordResetToken;
@@ -32,12 +33,15 @@ public class PasswordResetTokens {
     private final UserRepository users;
     private final PasswordResetTokenRepository tokens;
     private final UserSessions sessions;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
-    PasswordResetTokens(UserRepository users, PasswordResetTokenRepository tokens, UserSessions sessions, Clock clock) {
+    PasswordResetTokens(UserRepository users, PasswordResetTokenRepository tokens, UserSessions sessions,
+            ApplicationEventPublisher events, Clock clock) {
         this.users = users;
         this.tokens = tokens;
         this.sessions = sessions;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -82,6 +86,7 @@ public class PasswordResetTokens {
         usable.get().markUsed(now);
         user.changePassword(newPasswordHash, now);
         sessions.deleteAll(user.getId());
+        events.publishEvent(new PasswordResetEvent(user.getId()));
         return true;
     }
 

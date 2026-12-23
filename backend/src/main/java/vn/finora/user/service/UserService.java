@@ -2,6 +2,7 @@ package vn.finora.user.service;
 
 import java.time.Clock;
 import java.util.Optional;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,14 +22,16 @@ public class UserService {
     private final UserPreferencesRepository preferences;
     private final DefaultCategories defaultCategories;
     private final UserSessions sessions;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     UserService(UserRepository users, UserPreferencesRepository preferences, DefaultCategories defaultCategories,
-            UserSessions sessions, Clock clock) {
+            UserSessions sessions, ApplicationEventPublisher events, Clock clock) {
         this.users = users;
         this.preferences = preferences;
         this.defaultCategories = defaultCategories;
         this.sessions = sessions;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -67,6 +70,7 @@ public class UserService {
         user.ifPresent(found -> {
             found.changePassword(newHash, clock.instant());
             sessions.deleteAllExcept(userId, keptSessionId);
+            events.publishEvent(new PasswordChangedEvent(userId));
         });
         return user.isPresent();
     }

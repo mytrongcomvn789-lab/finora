@@ -31,6 +31,10 @@ public interface RecurringTransactionRepository extends JpaRepository<RecurringT
             ORDER BY next_run_date, id LIMIT 1 FOR UPDATE SKIP LOCKED""")
     Optional<RecurringTransaction> lockNextDue(LocalDate today, Long[] excludedIds);
 
+    /** Quy tắc đang chạy của mọi người dùng có kỳ kế tiếp vào ngày này; chỉ dùng cho bộ lập lịch. */
+    @Query("SELECT r FROM RecurringTransaction r WHERE r.status = ACTIVE AND r.nextRunDate = :date ORDER BY r.id")
+    List<RecurringTransaction> findActiveDueOn(LocalDate date);
+
     @Query("SELECT COUNT(r) > 0 FROM RecurringTransaction r WHERE r.userId = :userId AND (r.walletId = :walletId OR r.toWalletId = :walletId)")
     boolean existsOnWallet(Long userId, Long walletId);
 

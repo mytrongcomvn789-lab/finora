@@ -67,6 +67,10 @@ public final class Browser {
         return send(HttpMethod.PUT, path, json);
     }
 
+    public ResultActions patch(String path) throws Exception {
+        return send(HttpMethod.PATCH, path, null);
+    }
+
     public ResultActions delete(String path) throws Exception {
         return send(HttpMethod.DELETE, path, null);
     }

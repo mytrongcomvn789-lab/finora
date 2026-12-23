@@ -94,8 +94,8 @@ GĐ4 và GĐ5 làm song song được sau GĐ3. Phần "service tính toán chun
 | G2-2 | (Đã xong) `V3__wallets_and_categories.sql` (cần cho danh mục mặc định); entity `Wallet`, `Category`; `DefaultCategories` | BE | G2-1 | ⛓ |
 | G2-3 | (Đã xong) Đăng ký, đăng nhập, đăng xuất, `/auth/me`; tạo preferences + 17 danh mục trong một transaction; `@AuthenticatedUserId`; xoá đăng nhập giả: package `vn.finora.spike`, dòng `/spike/login` trong `SecurityConfig`, trang `/spike`, `session-spike.spec.ts`, profile `spike` trong `IntegrationTest` và `playwright.config.ts` | BE | G2-2 | ⛓ |
 | G2-4 | (Đã xong) Rate limit (Bucket4j) cho login/register/forgot/reset, IP client theo khoá proxy (`ARCHITECTURE.md` §5.1) | BE | G2-3 | ∥ |
-| G2-5 | (Đã xong; thông báo `ACCOUNT_PASSWORD_RESET` thêm ở G6-6) Quên/đặt lại mật khẩu: token hash, hạn 30 phút, email SMTP sau commit (mẫu Thymeleaf), huỷ toàn bộ session | BE | G2-3 | ∥ |
-| G2-6 | (Đã xong trừ avatar, chờ có tài khoản R2; thông báo `ACCOUNT_PASSWORD_CHANGED` thêm ở G6-6) Hồ sơ: `PUT /users/me`, đổi mật khẩu (huỷ session khác), avatar lên R2 (kiểm tra magic bytes, URL presigned) | BE | G2-3 | ∥ |
+| G2-5 | (Đã xong) Quên/đặt lại mật khẩu: token hash, hạn 30 phút, email SMTP sau commit (mẫu Thymeleaf), huỷ toàn bộ session | BE | G2-3 | ∥ |
+| G2-6 | (Đã xong trừ avatar, chờ có tài khoản R2) Hồ sơ: `PUT /users/me`, đổi mật khẩu (huỷ session khác), avatar lên R2 (kiểm tra magic bytes, URL presigned) | BE | G2-3 | ∥ |
 | G2-7 | (Đã xong) `GET/PUT /settings` | BE | G2-3 | ∥ |
 | G2-8 | (Đã xong) Trang đăng nhập, đăng ký, quên/đặt lại mật khẩu; `proxy.ts` bảo vệ route `(app)`; xử lý `401` toàn cục | FE | G2-3 (hợp đồng API đủ để bắt đầu sớm với mock) | ∥ |
 | G2-9 | (Đã xong) `AppShell` đầy đủ (sidebar, topbar, bottom nav, menu người dùng), `ThemeProvider` đồng bộ `settings.theme` | FE | G1-10, G2-7 | ∥ |
@@ -174,7 +174,7 @@ GĐ4 và GĐ5 làm song song được sau GĐ3. Phần "service tính toán chun
 | G5-8 | (Đã xong) Trang Mục tiêu, chi tiết mục tiêu, dialog góp/rút; ghi chú góp/rút trên form giao dịch | FE | G5-6 | ∥ |
 | G5-9 | (Đã xong) Khối tiến độ ngân sách trên Dashboard | FE | G5-3 | ∥ |
 
-Thông báo ngân sách và mục tiêu được nối ở GĐ6 (G6-7); event cũng thêm cùng lúc với listener.
+Thông báo ngân sách và mục tiêu được nối ở GĐ6 (G6-7).
 
 **Phụ thuộc**: GĐ3; G4-1 cho G5-2.
 
@@ -195,8 +195,8 @@ Thông báo ngân sách và mục tiêu được nối ở GĐ6 (G6-7); event c�
 | G6-3 | (Đã xong) `RecurringScheduler` + `RecurringOccurrenceProcessor`: `SKIP LOCKED`, mỗi kỳ một transaction, `AUTO`/`CONFIRM`, `FAILED`, bù kỳ lỡ | BE | G6-2 | ⛓ |
 | G6-4 | (Đã xong) Hết hạn kỳ chờ, `confirm`, `skip` theo kỳ, lịch sử thực hiện | BE | G6-3 | ⛓ |
 | G6-5 | (Đã xong) Bộ test integration định kỳ với `MutableClock` (A29) | BE | G6-4 | ⛓ |
-| G6-6 | `V8__notifications.sql`; `NotificationService` (dedup, tuỳ chọn nhóm); API thông báo; phát thông báo khi đặt lại (G2-5) và đổi mật khẩu (G2-6) | BE | GĐ5 | ∥ |
-| G6-7 | Listener `AFTER_COMMIT`: ngân sách (ngưỡng, kỳ hiện tại), mục tiêu hoàn thành, định kỳ (chờ, hết hạn, lỗi, sắp tới), tài khoản | BE | G6-6, G6-4 | ⛓ |
+| G6-6 | (Đã xong) `V8__notifications.sql`; `NotificationService` (dedup, tuỳ chọn nhóm); API thông báo; phát thông báo khi đặt lại (G2-5) và đổi mật khẩu (G2-6) | BE | GĐ5 | ∥ |
+| G6-7 | (Đã xong) Listener `AFTER_COMMIT`: ngân sách (ngưỡng, kỳ hiện tại), mục tiêu hoàn thành, định kỳ (chờ, hết hạn, lỗi, sắp tới), tài khoản | BE | G6-6, G6-4 | ⛓ |
 | G6-8 | Báo cáo: `income-expense`, `category`, `cash-flow`, `wallet` (phần còn lại, xem G4-5) | BE | G4-1 | ∥ |
 | G6-9 | Xuất Excel (POI) | BE | G6-8 | ∥ |
 | G6-10 | Xuất PDF (Thymeleaf + openhtmltopdf, font tiếng Việt); đo thời gian qua rewrite Vercel | BE | G6-8 | ∥ |

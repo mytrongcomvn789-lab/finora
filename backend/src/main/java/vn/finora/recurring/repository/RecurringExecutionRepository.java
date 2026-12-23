@@ -1,6 +1,7 @@
 package vn.finora.recurring.repository;
 
 import jakarta.persistence.LockModeType;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Collection;
@@ -10,9 +11,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.transaction.annotation.Transactional;
 import vn.finora.recurring.entity.RecurringExecution;
 
 public interface RecurringExecutionRepository extends JpaRepository<RecurringExecution, Long> {
@@ -43,11 +42,26 @@ public interface RecurringExecutionRepository extends JpaRepository<RecurringExe
         int getTotal();
     }
 
-    /** Hết hạn các kỳ chờ của mọi người dùng; chỉ dùng cho bộ lập lịch. */
-    @Transactional
-    @Modifying
-    @Query("""
-            UPDATE RecurringExecution e SET e.status = EXPIRED, e.processedAt = :now, e.updatedAt = :now
-            WHERE e.status = PENDING_CONFIRMATION AND e.expiresOn <= :today""")
-    int expirePending(LocalDate today, Instant now);
+    /** Hết hạn các kỳ chờ của mọi người dùng và trả về các kỳ đó; chỉ dùng cho bộ lập lịch, phải gọi trong transaction. */
+    @Query(nativeQuery = true, value = """
+            UPDATE recurring_execution_logs e SET status = 'EXPIRED', processed_at = :now, updated_at = :now
+            FROM recurring_transactions r
+            WHERE r.id = e.recurring_transaction_id AND e.status = 'PENDING_CONFIRMATION' AND e.expires_on <= :today
+            RETURNING e.user_id AS "userId", r.id AS "ruleId", e.scheduled_date AS "scheduledDate", e.id, r.name, e.amount""")
+    List<ExpiredExecution> expirePending(LocalDate today, Instant now);
+
+    interface ExpiredExecution {
+
+        Long getId();
+
+        Long getUserId();
+
+        Long getRuleId();
+
+        String getName();
+
+        BigDecimal getAmount();
+
+        LocalDate getScheduledDate();
+    }
 }

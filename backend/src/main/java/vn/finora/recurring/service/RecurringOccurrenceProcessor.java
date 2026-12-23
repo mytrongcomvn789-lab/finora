@@ -3,12 +3,14 @@ package vn.finora.recurring.service;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -18,6 +20,7 @@ import vn.finora.recurring.entity.RecurringMode;
 import vn.finora.recurring.entity.RecurringStatus;
 import vn.finora.recurring.entity.RecurringTransaction;
 import vn.finora.recurring.repository.RecurringExecutionRepository;
+import vn.finora.recurring.repository.RecurringExecutionRepository.ExpiredExecution;
 import vn.finora.recurring.repository.RecurringTransactionRepository;
 import vn.finora.transaction.dto.TransactionInput;
 import vn.finora.transaction.entity.TransactionType;
@@ -37,15 +40,35 @@ class RecurringOccurrenceProcessor {
     private final RecurringExecutionRepository executions;
     private final TransactionService transactions;
     private final TransactionTemplate inTransaction;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     RecurringOccurrenceProcessor(RecurringTransactionRepository rules, RecurringExecutionRepository executions,
-            TransactionService transactions, PlatformTransactionManager transactionManager, Clock clock) {
+            TransactionService transactions, PlatformTransactionManager transactionManager,
+            ApplicationEventPublisher events, Clock clock) {
         this.rules = rules;
         this.executions = executions;
         this.transactions = transactions;
         this.inTransaction = new TransactionTemplate(transactionManager);
+        this.events = events;
         this.clock = clock;
+    }
+
+    /** @return số kỳ chờ vừa hết hạn */
+    int expirePending(LocalDate today) {
+        return inTransaction.execute(status -> {
+            List<ExpiredExecution> expired = executions.expirePending(today, clock.instant());
+            expired.forEach(e -> events.publishEvent(new RecurringEvent.Expired(e.getUserId(), e.getRuleId(), e.getId(), e.getName(),
+                    e.getAmount(), e.getScheduledDate())));
+            return expired.size();
+        });
+    }
+
+    /** Báo trước các kỳ của ngày này. Mỗi lượt chạy đều phát lại; nơi nhận tự bỏ lần trùng. */
+    void announceDueOn(LocalDate date) {
+        inTransaction.executeWithoutResult(status -> rules.findActiveDueOn(date).forEach(rule -> events.publishEvent(
+                new RecurringEvent.Upcoming(rule.getUserId(), rule.getId(), rule.getName(), rule.getAmount(), date,
+                        rule.getMode() == RecurringMode.CONFIRM))));
     }
 
     private record Occurrence(Long userId, Long ruleId, LocalDate date) {
@@ -87,9 +110,25 @@ class RecurringOccurrenceProcessor {
             RecurringExecution execution = new RecurringExecution(rule);
             outcome.accept(execution);
             executions.save(execution);
+            publishOutcome(rule, execution);
         }
         rule.advance();
         rules.saveAndFlush(rule);
+    }
+
+    /** Kỳ ghi được bình thường thì không cần báo. */
+    private void publishOutcome(RecurringTransaction rule, RecurringExecution execution) {
+        Long userId = rule.getUserId();
+        LocalDate date = execution.getScheduledDate();
+        switch (execution.getStatus()) {
+            case PENDING_CONFIRMATION -> events.publishEvent(new RecurringEvent.PendingConfirmation(userId, rule.getId(), execution.getId(),
+                    rule.getName(), execution.getAmount(), date, execution.getExpiresOn()));
+            case EXPIRED -> events.publishEvent(new RecurringEvent.Expired(userId, rule.getId(), execution.getId(), rule.getName(),
+                    execution.getAmount(), date));
+            case FAILED -> events.publishEvent(new RecurringEvent.Failed(userId, rule.getId(), execution.getId(), rule.getName(),
+                    execution.getAmount(), date, execution.getFailureReason()));
+            case COMPLETED, SKIPPED -> { }
+        }
     }
 
     private void run(RecurringTransaction rule, RecurringExecution execution, LocalDate today) {

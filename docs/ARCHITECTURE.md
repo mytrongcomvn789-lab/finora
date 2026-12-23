@@ -192,6 +192,9 @@ flowchart TD
     notification -.lắng nghe event.-> savings
     notification -.lắng nghe event.-> recurring
     notification -.lắng nghe event.-> auth
+    notification -.lắng nghe event.-> user
+    notification -.lắng nghe event.-> transaction
+    notification --> settings
 ```
 
 Quy tắc:
@@ -311,7 +314,7 @@ Hàm sinh bút toán (thuần, dễ unit test):
      xoá bút toán cũ, cộng ngược vào current_balance
      tạo bút toán mới, cộng vào current_balance
 6. Gọi TransactionLifecycleHook (đồng bộ goal_contributions, cập nhật trạng thái mục tiêu)
-7. Publish domain event (TransactionChangedEvent, GoalCompletedEvent..., thêm ở giai đoạn 5) → xử lý AFTER_COMMIT
+7. Publish domain event (ExpenseRecordedEvent, GoalCompletedEvent...) → xử lý AFTER_COMMIT
 ```
 
 Số dư được cập nhật bằng `UPDATE wallets SET current_balance = current_balance + :delta WHERE id = :id` sau khi đã khoá, không đọc-sửa-ghi qua entity, để tránh ghi đè. Ví `SAVINGS` được kiểm tra **trước** câu `UPDATE`, trên số dư đã khoá cộng chênh lệch, để trả lỗi nghiệp vụ rõ ràng; ràng buộc `ck_wallets_savings_non_negative` là lớp chặn cuối.
@@ -346,7 +349,7 @@ Entity `Wallet` map `current_balance` với `@Column(updatable = false)`. Nếu 
 - Tìm các mục tiêu có `wallet_id` thuộc {ví nguồn, ví đích} của giao dịch mới khi giao dịch là `TRANSFER`.
 - Với mỗi mục tiêu: ví tiết kiệm là ví đích → `DEPOSIT`; là ví nguồn → `WITHDRAWAL`.
 - So với các bản ghi `goal_contributions` hiện có của giao dịch: cập nhật `amount`/`contribution_date`, tạo mới, hoặc xoá cứng bản ghi không còn đúng (giao dịch đổi ví hoặc đổi loại). Xoá mềm/hoàn tác giao dịch thì đặt/xoá `deleted_at` tương ứng.
-- Với mỗi ví tiết kiệm bị ảnh hưởng (kể cả do `EXPENSE`/`INCOME`/`ADJUSTMENT`), nếu mục tiêu `IN_PROGRESS` và số dư vừa đi từ dưới lên tới mức mục tiêu thì chuyển `COMPLETED` (publish `GoalCompletedEvent` được thêm ở G6-7). Mục tiêu người dùng mở lại lúc đã đủ tiền thì không tự hoàn thành lại khi góp thêm. Không bao giờ tự chuyển `COMPLETED` về `IN_PROGRESS` khi số dư giảm (A30, `API_SPECIFICATION.md` §9.6).
+- Với mỗi ví tiết kiệm bị ảnh hưởng (kể cả do `EXPENSE`/`INCOME`/`ADJUSTMENT`), nếu mục tiêu `IN_PROGRESS` và số dư vừa đi từ dưới lên tới mức mục tiêu thì chuyển `COMPLETED` và publish `GoalCompletedEvent`. Mục tiêu người dùng mở lại lúc đã đủ tiền thì không tự hoàn thành lại khi góp thêm. Không bao giờ tự chuyển `COMPLETED` về `IN_PROGRESS` khi số dư giảm (A30, `API_SPECIFICATION.md` §9.6).
 - `SavingsGoalService` cũng khoá ví tiết kiệm trước khi đọc và đổi mục tiêu, nên trạng thái không bao giờ được quyết định theo số dư cũ. Góp và rút gọi `TransactionCreator` ngoài transaction, vì xử lý gửi lặp cần mở transaction mới.
 
 ### 6.6. Ranh giới transaction
@@ -410,7 +413,6 @@ lặp:
 
 - Mỗi kỳ là một transaction: lỗi ở một kỳ chỉ rollback kỳ đó. Danh sách `skipped` bảo đảm một quy tắc lỗi không bị chọn lại liên tục và không chặn các quy tắc khác.
 - `RecurringScheduler` chạy theo `finora.recurring.cron` (phút thứ 5 mỗi giờ, giờ Việt Nam). Test tắt lịch này và tự gọi `run()`.
-- Các event `Recurring…` ở trên và ở §7.4 được phát từ G6-7, khi có module thông báo.
 - `FOR UPDATE SKIP LOCKED` + kiểm tra log khi đang giữ khoá quy tắc + unique `(recurring_transaction_id, scheduled_date)`: chạy lại hoặc chạy song song không tạo trùng (A29).
 - Bù kỳ lỡ: vòng lặp tự xử lý mọi kỳ `<= today`, đúng một lần mỗi kỳ, theo thứ tự ngày.
 - Không dùng `PROPAGATION_NESTED`: `JpaTransactionManager` mặc định không hỗ trợ, và savepoint không hoàn tác trạng thái persistence context. Cũng không tạo giao dịch bằng `REQUIRES_NEW` bên trong T1, vì khoá ngoại tới quy tắc sẽ chờ chính khoá mà T1 đang giữ.
@@ -419,10 +421,11 @@ lặp:
 ### 7.4. Hết hạn kỳ chờ
 
 ```sql
-UPDATE recurring_execution_logs
-SET status = 'EXPIRED', processed_at = now()
-WHERE status = 'PENDING_CONFIRMATION' AND expires_on <= :today
-RETURNING id, user_id, recurring_transaction_id;
+UPDATE recurring_execution_logs e
+SET status = 'EXPIRED', processed_at = :now
+FROM recurring_transactions r
+WHERE r.id = e.recurring_transaction_id AND e.status = 'PENDING_CONFIRMATION' AND e.expires_on <= :today
+RETURNING e.id, e.user_id, r.id, r.name, e.amount, e.scheduled_date;
 ```
 
 Mỗi dòng trả về sinh event `RecurringExpired`. Xác nhận (`confirm`) khoá quy tắc, rồi khoá dòng log (thứ tự ở §6.3) và kiểm tra lại `expires_on > today`, nên không có tranh chấp giữa xác nhận và hết hạn.
@@ -459,25 +462,27 @@ Một instance backend nên không cần khoá phân tán. Các job đều idemp
 Module nghiệp vụ publish event qua `ApplicationEventPublisher` trong transaction. `notification` xử lý bằng:
 
 ```java
-@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-@Transactional(propagation = Propagation.REQUIRES_NEW)
-public void on(BudgetThresholdCandidateEvent e) { ... }
+@AfterCommitListener   // = @Async(notificationExecutor) + @TransactionalEventListener(AFTER_COMMIT) + @Transactional(REQUIRES_NEW)
+public void on(ExpenseRecordedEvent event) { ... }
 ```
 
-- Chạy đồng bộ trên thread của request sau khi commit; mọi exception bị bắt và ghi log, không ảnh hưởng response.
+- Chạy ở luồng nền `notificationExecutor`, không chạy trên thread của request: sau khi commit, request vẫn giữ kết nối database, nên xin thêm kết nối cho `REQUIRES_NEW` có thể làm cạn connection pool và treo ứng dụng khi đông request. Thông báo vì vậy có thể xuất hiện chậm hơn response một chút.
+- `notificationExecutor` có một luồng, nên thông báo được ghi theo đúng thứ tự sự việc. Test gửi một việc rỗng vào đó rồi chờ để biết mọi thông báo đã ghi xong.
+- Exception chỉ được ghi log, không ảnh hưởng response.
 - Nếu transaction rollback, event bị bỏ (PRD §13: chỉ thông báo khi nghiệp vụ đã lưu).
 
 | Event | Phát từ | Thông báo |
 |---|---|---|
-| `TransactionChangedEvent(userId, affectedDates, categoryIds)` | `TransactionService` | Listener tính lại ngân sách liên quan cho **kỳ hiện tại**; vượt ngưỡng → `BUDGET_NEAR_LIMIT`/`BUDGET_EXCEEDED` |
-| `GoalCompletedEvent` | hook tiết kiệm | `GOAL_COMPLETED` |
-| `RecurringPendingConfirmationEvent`, `RecurringExpiredEvent`, `RecurringFailedEvent` | bộ lập lịch | `RECURRING_*` |
-| `PasswordChangedEvent`, `PasswordResetEvent` | `auth`/`user` | `ACCOUNT_*` |
+| `ExpenseRecordedEvent(userId, before, after)` | `TransactionRecorder`, khi giao dịch sau thay đổi là `EXPENSE` | Listener tính lại ngân sách ở **kỳ hiện tại**; khoản chi làm mức dùng tăng và mức dùng đang ở ngưỡng → `BUDGET_NEAR_LIMIT`/`BUDGET_EXCEEDED`. Nhảy qua cả hai ngưỡng thì chỉ báo ngưỡng cao |
+| `GoalCompletedEvent` | hook tiết kiệm; `SavingsGoalService` khi đổi số tiền mục tiêu. Người dùng tự đánh dấu hoàn thành thì không phát | `GOAL_COMPLETED` |
+| `RecurringEvent.Upcoming`, `.PendingConfirmation`, `.Expired`, `.Failed` | bộ lập lịch | `RECURRING_*` |
+| `PasswordChangedEvent`, `PasswordResetEvent` | `user`, `auth` | `ACCOUNT_*` |
 
 ### 9.2. Chống trùng và tuỳ chọn
 
 - Ghi bằng `INSERT ... ON CONFLICT (user_id, dedup_key) WHERE dedup_key IS NOT NULL DO NOTHING` với `dedup_key` theo `DATABASE.md` §4.13. Ngưỡng ngân sách: mỗi ngưỡng một lần mỗi kỳ (A18), kể cả khi chi tiêu giảm rồi tăng lại.
 - Trước khi ghi, kiểm tra `user_preferences.notification_settings` theo nhóm; nhóm `ACCOUNT` luôn bật.
+- Tiền và ngày trong nội dung viết theo tuỳ chọn định dạng của người dùng lúc tạo thông báo; đổi tuỳ chọn sau đó không viết lại thông báo cũ.
 - Giao dịch hồi tố rơi vào kỳ đã qua không sinh thông báo ngân sách.
 
 ### 9.3. Phía frontend

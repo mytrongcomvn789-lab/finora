@@ -10,6 +10,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,12 +34,15 @@ class GoalContributionHook implements TransactionLifecycleHook {
     private final SavingsGoalRepository goals;
     private final GoalContributionRepository contributions;
     private final LedgerService ledger;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
-    GoalContributionHook(SavingsGoalRepository goals, GoalContributionRepository contributions, LedgerService ledger, Clock clock) {
+    GoalContributionHook(SavingsGoalRepository goals, GoalContributionRepository contributions, LedgerService ledger,
+            ApplicationEventPublisher events, Clock clock) {
         this.goals = goals;
         this.contributions = contributions;
         this.ledger = ledger;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -109,6 +113,7 @@ class GoalContributionHook implements TransactionLifecycleHook {
             BigDecimal previous = balance.subtract(effect(after, goal)).add(effect(before, goal));
             if (goal.isReachedBy(balance) && !goal.isReachedBy(previous)) {
                 goal.complete(clock.instant());
+                events.publishEvent(GoalCompletedEvent.of(userId, goal));
             }
         }
     }

@@ -20,6 +20,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import vn.finora.category.entity.Category;
 import vn.finora.category.entity.CategoryStatus;
@@ -95,21 +96,38 @@ public class TransactionService {
         }
         TransactionRules.check(input, LocalDate.now(clock));
 
-        TransactionSnapshot after = TransactionSnapshot.of(input);
-        Map<Long, LockedWallet> locked = ledger.lockWallets(userId, after.walletIds());
+        Map<Long, LockedWallet> locked = ledger.lockWallets(userId, TransactionSnapshot.of(input).walletIds());
         // Yêu cầu trùng có thể vừa lưu xong trong lúc yêu cầu này chờ khoá
         replay = findReplay(userId, clientRequestId);
         if (replay.isPresent()) {
             return replay.get();
         }
+        return new CreatedTransaction(insert(userId, new Transaction(userId, clientRequestId), input, locked), false);
+    }
+
+    /** Tạo giao dịch cho một kỳ của quy tắc định kỳ. Chống trùng là việc của nơi gọi, và quy tắc phải đang được khoá. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public TransactionResponse createFromRecurring(Long userId, Long recurringTransactionId, TransactionInput input) {
+        TransactionRules.check(input, LocalDate.now(clock));
+        return insert(userId, Transaction.fromRecurring(userId, recurringTransactionId), input,
+                ledger.lockWallets(userId, TransactionSnapshot.of(input).walletIds()));
+    }
+
+    /** Báo lỗi nếu lúc này không tạo được giao dịch như vậy; ví và danh mục giữ nguyên trạng thái tới hết transaction. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void requireUsable(Long userId, TransactionInput input) {
+        TransactionRules.check(input, LocalDate.now(clock));
+        requireUsableWallets(input, ledger.lockWallets(userId, TransactionSnapshot.of(input).walletIds()), Set.of());
+        requireUsableCategory(userId, input, null);
+    }
+
+    private TransactionResponse insert(Long userId, Transaction transaction, TransactionInput input, Map<Long, LockedWallet> locked) {
         requireUsableWallets(input, locked, Set.of());
         requireUsableCategory(userId, input, null);
-
-        Transaction transaction = new Transaction(userId, clientRequestId);
         apply(transaction, input);
         transactions.saveAndFlush(transaction);
-        recorder.record(userId, transaction, null, after, locked);
-        return new CreatedTransaction(views.one(userId, transaction), false);
+        recorder.record(userId, transaction, null, TransactionSnapshot.of(input), locked);
+        return views.one(userId, transaction);
     }
 
     /** Điều chỉnh số dư ví cho bằng số dư thực tế; chênh lệch được tính khi ví đã khoá. */

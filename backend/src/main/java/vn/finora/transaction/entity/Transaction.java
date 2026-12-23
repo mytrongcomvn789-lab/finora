@@ -85,6 +85,13 @@ public class Transaction {
         this.clientRequestId = clientRequestId;
     }
 
+    /** Giao dịch sinh ra từ một kỳ của quy tắc định kỳ. */
+    public static Transaction fromRecurring(Long userId, Long recurringTransactionId) {
+        Transaction transaction = new Transaction(userId, null);
+        transaction.recurringTransactionId = recurringTransactionId;
+        return transaction;
+    }
+
     /** Số dư đầu kỳ của ví, chỉ sửa được qua ví. */
     public static Transaction openingBalance(Long userId, Long walletId, BigDecimal amount, LocalDate date) {
         Transaction transaction = new Transaction(userId, null);

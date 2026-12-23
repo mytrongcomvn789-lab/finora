@@ -37,16 +37,18 @@ public class WalletService {
     private final WalletRepository wallets;
     private final WalletTransactions transactions;
     private final WalletGoals goals;
+    private final WalletRecurring recurring;
     private final LedgerService ledger;
     private final UserService users;
     private final EntityManager entities;
     private final Clock clock;
 
-    WalletService(WalletRepository wallets, WalletTransactions transactions, WalletGoals goals, LedgerService ledger,
-            UserService users, EntityManager entities, Clock clock) {
+    WalletService(WalletRepository wallets, WalletTransactions transactions, WalletGoals goals, WalletRecurring recurring,
+            LedgerService ledger, UserService users, EntityManager entities, Clock clock) {
         this.wallets = wallets;
         this.transactions = transactions;
         this.goals = goals;
+        this.recurring = recurring;
         this.ledger = ledger;
         this.users = users;
         this.entities = entities;
@@ -142,6 +144,9 @@ public class WalletService {
         }
         if (linkedGoal(userId, id) != null) {
             throw new ApiException(ErrorCode.WALLET_LINKED_TO_GOAL, "Xoá mục tiêu trước, hoặc lưu trữ ví để ẩn khỏi danh sách.");
+        }
+        if (recurring.isUsed(userId, id)) {
+            throw new ApiException(ErrorCode.WALLET_IN_USE_BY_RECURRING, "Xoá hoặc đổi ví của quy tắc trước, hoặc lưu trữ ví để ẩn khỏi danh sách.");
         }
         users.clearDefaultWallet(userId, id);
         transactions.purge(userId, id);

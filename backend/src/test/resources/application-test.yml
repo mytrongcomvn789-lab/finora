@@ -4,3 +4,6 @@ finora:
   base-url: https://finora.test/
   mail:
     from: no-reply@finora.test
+  recurring:
+    # Test tự gọi bộ lập lịch; để nó tự chạy giữa chừng thì kết quả tuỳ thuộc giờ chạy test
+    cron: "-"

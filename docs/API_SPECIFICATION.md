@@ -812,7 +812,7 @@ Response `200`.
 
 ### 11.4. `PUT /recurring-transactions/{id}`
 
-Request: các trường như §11.2 và `version`. Không ảnh hưởng giao dịch đã tạo. Kỳ đang `PENDING_CONFIRMATION` giữ nguyên. `nextRunDate` tính lại = kỳ đầu tiên (theo lịch mới tính từ `startDate`) ≥ max(hôm nay, ngày dự kiến của kỳ đã ghi log gần nhất + 1). Quy tắc `ENDED` mà đặt `endDate` mới về sau → `ACTIVE` lại.
+Request: các trường như §11.2 và `version`. Không ảnh hưởng giao dịch đã tạo. Kỳ đang `PENDING_CONFIRMATION` giữ nguyên. `nextRunDate` tính lại = kỳ đầu tiên (theo lịch mới tính từ `startDate`) ≥ max(hôm nay, ngày dự kiến của kỳ đã ghi log gần nhất + 1). Riêng quy tắc `ACTIVE` không đổi `startDate` và `frequency` thì giữ nguyên `nextRunDate`, để kỳ đã đến hạn mà bộ lập lịch chưa kịp xử lý không bị mất. Quy tắc `ENDED` mà đặt `endDate` mới về sau → `ACTIVE` lại.
 
 `startDate` được giữ nguyên nếu không đổi; nếu đổi thì phải ≥ hôm nay.
 
@@ -825,7 +825,7 @@ Xoá cứng quy tắc và lịch sử thực hiện; giao dịch đã tạo gi�
 ### 11.6. `POST /recurring-transactions/{id}/pause` và `/resume`
 
 - `pause`: chỉ từ `ACTIVE` → `PAUSED`. Kỳ đang chờ xác nhận vẫn giữ và vẫn hết hạn như bình thường.
-- `resume`: chỉ từ `PAUSED` → `ACTIVE`; `nextRunDate` = kỳ đầu tiên ≥ hôm nay; không xử lý bù thời gian tạm dừng (§11.5). Nếu kỳ đó sau `endDate` → `ENDED`.
+- `resume`: chỉ từ `PAUSED` → `ACTIVE`; `nextRunDate` = kỳ đầu tiên ≥ max(hôm nay, kỳ đã ghi log gần nhất + 1); không xử lý bù thời gian tạm dừng (§11.5). Nếu kỳ đó sau `endDate` → `ENDED`.
 - Sai trạng thái → `409 RECURRING_NOT_ACTIVE`. Response `200`.
 
 ### 11.7. `POST /recurring-transactions/{id}/skip-next`
@@ -849,9 +849,12 @@ Phân trang, sắp theo `scheduledDate desc`. `RecurringExecutionResponse`:
 }
 ```
 
+- `transactionId` là `null` khi kỳ chưa có giao dịch, hoặc giao dịch đã bị xoá (hoàn tác thì có lại).
+- `pendingCount` của quy tắc chỉ đếm kỳ còn xác nhận được, tức hôm nay chưa tới `expiresOn`.
+
 ### 11.9. `POST /recurring-transactions/{id}/executions/{executionId}/skip`
 
-Chỉ với kỳ `PENDING_CONFIRMATION` → `SKIPPED`. Sai trạng thái → `409 EXECUTION_NOT_PENDING`. Response `200` `RecurringExecutionResponse`.
+Chỉ với kỳ `PENDING_CONFIRMATION` chưa tới `expiresOn` → `SKIPPED`. Sai trạng thái hoặc đã hết hạn → `409 EXECUTION_NOT_PENDING`. Response `200` `RecurringExecutionResponse`.
 
 ### 11.10. `POST /recurring-transactions/{id}/executions/{executionId}/confirm`
 

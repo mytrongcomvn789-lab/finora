@@ -42,6 +42,9 @@ finora:
     secure: false
   proxy:
     shared-secret: ${PROXY_SHARED_SECRET}
+  recurring:
+    # Phút thứ 5 mỗi giờ, theo giờ Việt Nam
+    cron: "0 5 * * * *"
 
 logging:
   pattern:

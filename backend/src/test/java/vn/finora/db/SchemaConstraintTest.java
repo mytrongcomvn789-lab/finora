@@ -35,6 +35,15 @@ class SchemaConstraintTest {
             INSERT INTO goal_contributions (user_id, goal_id, transaction_id, direction, amount, contribution_date)
             VALUES (?, ?, ?, 'DEPOSIT', ?, '2026-06-15')""";
 
+    private static final String RULE = """
+            INSERT INTO recurring_transactions (user_id, name, type, amount, wallet_id, to_wallet_id, category_id, frequency, mode,
+                                                start_date, end_date, next_run_date, status)
+            VALUES (?, 'Thử', ?, ?::numeric, ?, ?, ?, 'MONTHLY', 'AUTO', '2026-06-15', ?::date, ?::date, ?)""";
+
+    private static final String EXECUTION = """
+            INSERT INTO recurring_execution_logs (user_id, recurring_transaction_id, scheduled_date, status, amount, transaction_id)
+            VALUES (?, ?, ?::date, ?, 1000, ?)""";
+
     private long userA;
     private long userB;
 
@@ -169,6 +178,48 @@ class SchemaConstraintTest {
         assertThat(count("transactions")).isEqualTo(1);
     }
 
+    private long rule(long userId, long walletId, long categoryId) {
+        return jdbc.queryForObject(RULE + " RETURNING id", Long.class, userId, "EXPENSE", "1000", walletId, null, categoryId, null, "2026-06-15", "ACTIVE");
+    }
+
+    @Test
+    void recurringRulesHoldInTheDatabase() {
+        long wallet = wallet(userA, "CASH", "0");
+        long other = wallet(userA, "BANK", "0");
+        long category = category(userA, "EXPENSE");
+        long rule = rule(userA, wallet, category);
+        String next = "2026-06-15";
+        rejects("fk_recurring_wallet", RULE, userB, "EXPENSE", "1", wallet, null, category(userB, "EXPENSE"), null, next, "ACTIVE");
+        rejects("fk_recurring_to_wallet", RULE, userA, "TRANSFER", "1", wallet, wallet(userB, "CASH", "0"), null, null, next, "ACTIVE");
+        rejects("fk_recurring_category", RULE, userA, "INCOME", "1", wallet, null, category, null, next, "ACTIVE");
+        rejects("ck_recurring_shape", RULE, userA, "EXPENSE", "1", wallet, null, null, null, next, "ACTIVE");
+        rejects("ck_recurring_shape", RULE, userA, "TRANSFER", "1", wallet, wallet, null, null, next, "ACTIVE");
+        rejects("ck_recurring_amount", RULE, userA, "TRANSFER", "0.5", wallet, other, null, null, next, "ACTIVE");
+        rejects("ck_recurring_dates", RULE, userA, "TRANSFER", "1", wallet, other, null, "2026-06-14", next, "ACTIVE");
+        rejects("ck_recurring_next_run", RULE, userA, "TRANSFER", "1", wallet, other, null, null, null, "ACTIVE");
+        rejects("ck_recurring_next_run", RULE, userA, "TRANSFER", "1", wallet, other, null, null, next, "ENDED");
+        rejects("fk_recurring_wallet", "DELETE FROM wallets WHERE id = ?", wallet);
+        rejects("fk_recurring_category", "DELETE FROM categories WHERE id = ?", category);
+
+        long id = expense(userA, wallet, category);
+        jdbc.update("UPDATE transactions SET recurring_transaction_id = ? WHERE id = ?", rule, id);
+        jdbc.update(EXECUTION, userA, rule, "2026-06-15", "COMPLETED", id);
+        rejects("uq_execution_rule_date", EXECUTION, userA, rule, "2026-06-15", "SKIPPED", null);
+        rejects("fk_execution_rule", EXECUTION, userB, rule, "2026-07-15", "SKIPPED", null);
+        rejects("ck_execution_failure", EXECUTION, userA, rule, "2026-07-15", "FAILED", null);
+        rejects("ck_execution_expiry", EXECUTION, userA, rule, "2026-07-15", "PENDING_CONFIRMATION", null);
+
+        // Job dọn dẹp xoá hẳn giao dịch thì kỳ vẫn còn, nên không bao giờ được tạo lại
+        jdbc.update("DELETE FROM transactions WHERE id = ?", id);
+        assertThat(count("recurring_execution_logs")).isEqualTo(1);
+        // Xoá quy tắc thì mất lịch sử nhưng giữ giao dịch
+        long kept = expense(userA, wallet, category);
+        jdbc.update("UPDATE transactions SET recurring_transaction_id = ? WHERE id = ?", rule, kept);
+        jdbc.update("DELETE FROM recurring_transactions WHERE id = ?", rule);
+        assertThat(count("recurring_execution_logs")).isZero();
+        assertThat(jdbc.queryForObject("SELECT recurring_transaction_id FROM transactions WHERE id = ?", Long.class, kept)).isNull();
+    }
+
     @Test
     void deletingAUserRemovesTheirMoneyData() {
         long wallet = wallet(userA, "CASH", "-1000");
@@ -178,6 +229,9 @@ class SchemaConstraintTest {
         jdbc.update("INSERT INTO ledger_entries (user_id, transaction_id, wallet_id, amount, entry_date) VALUES (?, ?, ?, -1000, '2026-06-15')",
                 userA, id, wallet);
         jdbc.update(CONTRIBUTION, userA, goal(userA, wallet(userA, "SAVINGS", "0")), id, 1000);
+        long rule = rule(userA, wallet, category);
+        jdbc.update("UPDATE transactions SET recurring_transaction_id = ? WHERE id = ?", rule, id);
+        jdbc.update(EXECUTION, userA, rule, "2026-06-15", "COMPLETED", id);
         assertThatCode(() -> jdbc.update("DELETE FROM users WHERE id = ?", userA)).doesNotThrowAnyException();
     }
 }

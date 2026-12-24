@@ -109,7 +109,7 @@ GitHub → Actions → **Deploy** → **Run workflow**. Lần đầu, bước `b
 
 Kiểm tra sau khi xong:
 
-1. `https://api.example.com/api/v1/auth/csrf` trả về JSON, trình duyệt không cảnh báo chứng chỉ.
+1. `https://api.example.com/api/v1/auth/csrf` mở ra trang trắng, trình duyệt không cảnh báo chứng chỉ và không báo lỗi.
 2. Mở `https://example.com`, đăng ký, tạo ví, ghi một giao dịch, xuất một file PDF.
 3. Thử "Quên mật khẩu", thư phải vào hộp thư chính.
 4. Trên server: `docker compose exec backup backup`, rồi `./restore.sh drill` phải báo số dư khớp sổ cái.

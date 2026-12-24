@@ -64,7 +64,7 @@ check "Đang chạy v1" v1 "$(running_tag)"
 
 echo "2. HTTPS và những gì mở ra Internet"
 web GET /auth/csrf > /dev/null
-expect "Gọi API qua HTTPS" 200
+expect "Gọi API qua HTTPS" 204
 has "Có HSTS" "strict-transport-security: max-age=31536000" "$(cat "$work/headers")"
 has "Cookie có Secure" "xsrf-token=.*secure" "$(cat "$work/headers")"
 check "HTTP bị chuyển sang HTTPS" 308 "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: api.localhost' http://127.0.0.1:18080/)"

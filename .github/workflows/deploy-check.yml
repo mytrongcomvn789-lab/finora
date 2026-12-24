@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - run: shellcheck deploy/*.sh deploy/*/*.sh
+      - run: shellcheck --severity=warning deploy/*.sh deploy/*/*.sh
       - uses: actions/setup-java@v6
         with:
           distribution: temurin

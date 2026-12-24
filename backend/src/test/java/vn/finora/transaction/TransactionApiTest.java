@@ -91,6 +91,7 @@ class TransactionApiTest {
         result.andExpect(status().is(status)).andExpect(jsonPath("$.code").value(code));
     }
 
+    /** T-TX-1, T-TX-2. */
     @Test
     void incomeExpenseAndTransferMoveBalances() throws Exception {
         create("INCOME", bank, null, salary, "500000");
@@ -120,6 +121,7 @@ class TransactionApiTest {
                 .isEqualTo("2026-06-14");
     }
 
+    /** T-TX-3. */
     @Test
     void editingAmountWalletAndTypeKeepsBalancesRight() throws Exception {
         long id = create("EXPENSE", bank, null, food, "100000");
@@ -144,6 +146,7 @@ class TransactionApiTest {
         expectBalances(800_000, 0);
     }
 
+    /** T-TX-4. */
     @Test
     void deleteAndRestoreRevertAndReapply() throws Exception {
         long id = create("TRANSFER", bank, cash, null, "200000");
@@ -164,6 +167,7 @@ class TransactionApiTest {
         expectError(browser.post(URL + "/" + id + "/restore", null), 409, "TRANSACTION_NOT_DELETED");
     }
 
+    /** T-TX-5. */
     @Test
     void resendingReturnsTheFirstTransaction() throws Exception {
         String json = newBody("EXPENSE", bank, null, food, "100000");
@@ -189,6 +193,7 @@ class TransactionApiTest {
         money.assertReconciled(otherUser);
     }
 
+    /** T-TX-7. */
     @Test
     void invalidTransactionsAreRejectedWithoutSideEffects() throws Exception {
         long archived = money.wallet(user, "CASH", 0);
@@ -204,6 +209,28 @@ class TransactionApiTest {
         jdbc.update("UPDATE categories SET status = 'ARCHIVED' WHERE id = ?", food);
         expectError(browser.post(URL, newBody("EXPENSE", bank, null, food, "1")), 422, "CATEGORY_ARCHIVED");
         expectBalances(1_000_000, 0);
+    }
+
+    /** Đúng cú pháp nhưng PostgreSQL không lưu được: phải báo dữ liệu sai, không phải lỗi hệ thống. */
+    @Test
+    void valuesTheDatabaseCannotStoreAreInvalidInput() throws Exception {
+        String nul = "a\\u0000b"; // viết theo cú pháp JSON
+        String huge = "99999999999999999"; // lớn nhất mà một giao dịch ghi được
+        create("INCOME", bank, null, salary, huge.replaceFirst("9", "8"));
+        long before = money.balance(bank);
+
+        expectError(browser.post(URL, newBody("INCOME", bank, null, salary, huge)), 400, "VALIDATION_FAILED");
+        browser.post(URL, newBody("TRANSFER", cash, bank, null, huge)).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("Số tiền quá lớn, vượt mức Finora lưu được."));
+        for (String field : new String[] {"title", "note"}) {
+            String body = newBody("EXPENSE", bank, null, food, "1").replace("{", "{\"" + field + "\": \"" + nul + "\", ");
+            browser.post(URL, body).andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.detail").value("Nội dung có ký tự không hợp lệ."));
+        }
+        expectError(browser.get(URL + "?q=a\0b"), 400, "VALIDATION_FAILED");
+        expectError(new Browser(mvc).login(nul, "x"), 400, "VALIDATION_FAILED");
+        expectError(browser.post(URL, newBody("EXPENSE", bank, null, food, "1").replace("2026-06-15", "-9999-01-01")), 400, "VALIDATION_FAILED");
+        expectBalances(before, 0);
     }
 
     @Test
@@ -254,6 +281,7 @@ class TransactionApiTest {
         expectError(browser.delete(URL + "/" + opening), 409, "OPENING_BALANCE_MANAGED_BY_WALLET");
     }
 
+    /** T-AUTH-5. */
     @Test
     void otherUsersDataIsInvisible() throws Exception {
         long id = create("EXPENSE", bank, null, food, "100000");

@@ -1,5 +1,6 @@
 package vn.finora.common.error;
 
+import java.sql.SQLException;
 import java.util.Map;
 import java.util.Optional;
 import org.hibernate.exception.ConstraintViolationException;
@@ -20,6 +21,20 @@ public final class ConstraintErrors {
 
     static Optional<ErrorCode> find(Throwable error) {
         return constraintName(error).map(BY_NAME::get);
+    }
+
+    /** Giá trị đúng cú pháp nhưng PostgreSQL không lưu được, tra theo SQLSTATE. Đây là lỗi của dữ liệu gửi lên, không phải của hệ thống. */
+    static Optional<String> unstorableValue(Throwable error) {
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            if (cause instanceof SQLException sql && sql.getSQLState() != null) {
+                return Optional.ofNullable(switch (sql.getSQLState()) {
+                    case "22021" -> "Nội dung có ký tự không hợp lệ."; // ký tự rỗng (U+0000)
+                    case "22003" -> "Số tiền quá lớn, vượt mức Finora lưu được."; // cả khi số dư ví vượt mức
+                    default -> null;
+                });
+            }
+        }
+        return Optional.empty();
     }
 
     /** Tên constraint bị vi phạm, nếu lỗi do constraint. */

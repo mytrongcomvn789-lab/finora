@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import vn.finora.category.entity.CategoryType;
 import vn.finora.common.security.AuthenticatedUserId;
 import vn.finora.common.time.DateRange;
+import vn.finora.common.web.PageResponse;
 import vn.finora.report.dto.CashFlowResponse;
 import vn.finora.report.dto.CategoryReportResponse;
 import vn.finora.report.dto.IncomeExpenseResponse;
@@ -86,7 +87,7 @@ public class ReportController {
     WalletReportResponse wallet(@AuthenticatedUserId Long userId, @RequestParam Long walletId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
-            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "0") @Min(0) @Max(PageResponse.MAX_PAGE) int page,
             @RequestParam(defaultValue = "50") @Min(1) @Max(100) int size) {
         return walletReport.report(userId, walletId, ReportRange.custom(from, to), page, size);
     }

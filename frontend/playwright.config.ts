@@ -16,6 +16,8 @@ export default defineConfig({
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } } },
     { name: "mobile", use: { ...devices["Pixel 7"], viewport: { width: 375, height: 740 } } },
+    // Máy tính bảng chỉ chạy luồng chính, để kiểm tra không ngày một lâu
+    { name: "tablet", testMatch: "main-flow.spec.ts", use: { ...devices["Desktop Chrome"], viewport: { width: 768, height: 1024 } } },
   ],
   // Cần PostgreSQL đang chạy: docker compose up -d
   webServer: [

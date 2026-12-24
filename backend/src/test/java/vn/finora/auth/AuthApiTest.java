@@ -36,6 +36,7 @@ class AuthApiTest {
                 {"fullName": "%s", "email": "%s", "password": "%s", "confirmPassword": "%s"}""".formatted(fullName, email, password, confirm));
     }
 
+    /** T-AUTH-1. */
     @Test
     void registerCreatesAccountWithDefaultsAndLogsIn() throws Exception {
         String email = Browser.newEmail();
@@ -65,6 +66,7 @@ class AuthApiTest {
                 .containsExactly("EXPENSE:10:OTHER_EXPENSE", "INCOME:7:OTHER_INCOME");
     }
 
+    /** T-AUTH-2. */
     @Test
     void emailIsUniqueIgnoringCase() throws Exception {
         String email = Browser.newEmail();
@@ -92,6 +94,7 @@ class AuthApiTest {
                 SELECT count(*) FROM categories c JOIN users u ON u.id = c.user_id WHERE u.email = ?""", Integer.class, email)).isEqualTo(17);
     }
 
+    /** T-AUTH-8. */
     @ParameterizedTest
     @CsvSource(nullValues = "null", value = {
             "'   ', a@example.com, matkhau123, matkhau123, fullName, NOT_BLANK",
@@ -122,6 +125,7 @@ class AuthApiTest {
         new Browser(mvc).login(email, password + "x").andExpect(status().isUnauthorized());
     }
 
+    /** T-AUTH-3. */
     @Test
     void wrongPasswordAndUnknownEmailLookTheSame() throws Exception {
         String email = Browser.newEmail();

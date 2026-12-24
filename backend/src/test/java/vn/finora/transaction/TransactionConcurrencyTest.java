@@ -100,6 +100,7 @@ class TransactionConcurrencyTest {
         return results;
     }
 
+    /** T-TX-6. */
     @Test
     void manyOperationsOnTheSameWalletsNeitherDeadlockNorDrift() throws Exception {
         long[] wallets = {money.wallet(user, "BANK", 1_000_000), money.wallet(user, "CASH", 0), money.wallet(user, "E_WALLET", 0)};
@@ -122,6 +123,7 @@ class TransactionConcurrencyTest {
         assertThat(runAll(tasks)).doesNotHaveDuplicates().hasSize(50);
     }
 
+    /** T-TX-5. */
     @Test
     void simultaneousResendsCreateOneTransaction() throws Exception {
         long wallet = money.wallet(user, "BANK", 0);
@@ -167,7 +169,7 @@ class TransactionConcurrencyTest {
         assertThat(money.balance(wallet)).isEqualTo(-2000);
     }
 
-    /** Mỗi lần sửa ví đọc rồi ghi lại cả dòng ví, trong lúc các giao dịch cộng trừ số dư của nó. */
+    /** T-TX-10. Mỗi lần sửa ví đọc rồi ghi lại cả dòng ví, trong lúc các giao dịch cộng trừ số dư của nó. */
     @Test
     void editingAWalletDoesNotOverwriteItsBalance() throws Exception {
         long wallet = money.wallet(user, "BANK", 0);
@@ -190,6 +192,7 @@ class TransactionConcurrencyTest {
         assertThat(money.balance(wallet)).isEqualTo(opening - 20_000);
     }
 
+    /** T-TX-11. */
     @Test
     void simultaneousResendsOfAnAdjustmentReturnTheSameOne() throws Exception {
         long wallet = money.wallet(user, "BANK", 0);

@@ -68,7 +68,7 @@ public class TransactionController {
             @RequestParam(required = false) BigDecimal minAmount,
             @RequestParam(required = false) BigDecimal maxAmount,
             @RequestParam(required = false) @Size(max = 100, message = "Tối đa {max} ký tự") String q,
-            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "0") @Min(0) @Max(PageResponse.MAX_PAGE) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size,
             @ParameterObject @SortDefault(sort = "transactionDate", direction = Sort.Direction.DESC) Sort sort) {
         TransactionFilter filter = new TransactionFilter(from, to, type, walletId, categoryId, minAmount, maxAmount, q);

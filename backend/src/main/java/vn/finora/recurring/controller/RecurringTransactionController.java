@@ -85,7 +85,7 @@ public class RecurringTransactionController {
 
     @GetMapping("/{id}/executions")
     PageResponse<RecurringExecutionResponse> listExecutions(@AuthenticatedUserId Long userId, @PathVariable Long id,
-            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "0") @Min(0) @Max(PageResponse.MAX_PAGE) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         return executions.list(userId, id, page, size);
     }

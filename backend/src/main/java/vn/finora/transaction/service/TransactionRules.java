@@ -6,6 +6,7 @@ import java.util.List;
 import vn.finora.common.error.ApiException;
 import vn.finora.common.error.ErrorCode;
 import vn.finora.common.error.FieldProblem;
+import vn.finora.common.validation.Dates;
 import vn.finora.transaction.dto.TransactionInput;
 import vn.finora.transaction.entity.TransactionType;
 
@@ -32,6 +33,7 @@ final class TransactionRules {
         if (input.walletId().equals(input.toWalletId())) {
             throw ApiException.onField(ErrorCode.TRANSFER_SAME_WALLET, "toWalletId", "Ví đích phải khác ví nguồn");
         }
+        Dates.requireUsable("transactionDate", input.transactionDate());
         if (input.transactionDate().isAfter(today)) {
             throw ApiException.onField(ErrorCode.TRANSACTION_DATE_IN_FUTURE, "transactionDate", ErrorCode.TRANSACTION_DATE_IN_FUTURE.title());
         }

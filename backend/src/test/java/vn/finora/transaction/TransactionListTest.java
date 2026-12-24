@@ -119,6 +119,9 @@ class TransactionListTest {
             "type=GIFT | type",
             "size=101 | size",
             "page=-1 | page",
+            "page=2147483647 | page",
+            "from=-9999-12-31 | from",
+            "to=0000-12-31 | to",
             "sort=note,asc | sort",
             "sort=userId | sort"})
     void invalidParametersAreNamed(String query, String field) throws Exception {

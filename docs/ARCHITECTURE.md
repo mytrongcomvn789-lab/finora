@@ -280,6 +280,14 @@ Bucket4j in-memory (một instance backend), khoá theo IP và theo email đã c
 - Tạo token và đặt lại mật khẩu đều khoá dòng người dùng trước, nên mỗi lúc chỉ có một liên kết còn hiệu lực và mỗi liên kết chỉ dùng được một lần, kể cả khi hai request chạy cùng lúc. Đổi mật khẩu và huỷ phiên (`UserSessions`) nằm trong cùng transaction.
 - Email không ghi họ tên người dùng, vì ai cũng đăng ký được bằng email người khác và có thể đặt tên là lời lừa đảo.
 
+### 5.7. Header bảo mật
+
+- Trang web: `next.config.ts` đặt `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin` (riêng trang đặt lại mật khẩu là `no-referrer` vì địa chỉ có token), `Permissions-Policy`, `Cross-Origin-Opener-Policy`. Response của `/api` dùng header mặc định của Spring Security, kèm `Cache-Control: no-store`.
+- CSP chỉ cho tải và gửi dữ liệu trong domain của Finora, cấm nhúng vào trang khác. Thêm dịch vụ ngoài (ví dụ ảnh đại diện trên R2) thì phải thêm domain vào `img-src` hoặc `connect-src`, nếu không trình duyệt chặn.
+- CSP vẫn cho script viết thẳng trong HTML (`'unsafe-inline'`), vì Next.js và next-themes cần. Chặn được bằng nonce, nhưng khi đó mọi trang phải dựng lại ở mỗi lần mở, không còn trang tĩnh. Chống chèn mã dựa vào việc React và Thymeleaf luôn hiện dữ liệu người dùng như chữ: không dùng `dangerouslySetInnerHTML` hay `th:utext`.
+- HSTS do Vercel đặt; reverse proxy của backend cấu hình ở giai đoạn 8.
+- Test Playwright dùng `support.ts` tự hỏng nếu trang nào bị CSP chặn thứ gì.
+
 ---
 
 ## 6. Thiết kế sổ cái
@@ -608,6 +616,8 @@ Sau khi tạo worktree: chép `.env` từ thư mục chính, sửa 4 giá trị 
 
 ### 14.3. Kịch bản bắt buộc (từ PRD §27)
 
+Mỗi test ghi mã kịch bản ở chú thích, tìm bằng `grep -rn "T-TX-6" backend/src/test frontend/tests`.
+
 | # | Kịch bản | Loại test |
 |---|---|---|
 | **Xác thực** | | |
@@ -615,7 +625,7 @@ Sau khi tạo worktree: chép `.env` từ thư mục chính, sửa 4 giá trị 
 | T-AUTH-2 | Đăng ký email trùng (khác hoa thường) → `409 EMAIL_ALREADY_USED` | integration |
 | T-AUTH-3 | Đăng nhập đúng → có session; sai → `401 INVALID_CREDENTIALS` như nhau cho email không tồn tại | integration |
 | T-AUTH-4 | Mọi endpoint không công khai trả `401` khi không có session; request ghi thiếu CSRF → `403` | integration |
-| T-AUTH-5 | Người dùng B đọc/sửa/xoá ví, danh mục, giao dịch, ngân sách, mục tiêu, quy tắc của A → `404`; tham chiếu ví của A trong body → `404` | integration |
+| T-AUTH-5 | (Quét tự động trong `EndpointSweepTest`: endpoint hay trường `...Id` mới mà chưa khai báo thì test hỏng) Người dùng B đọc/sửa/xoá ví, danh mục, giao dịch, ngân sách, mục tiêu, quy tắc của A → `404`; tham chiếu ví của A trong body → `404` | integration |
 | T-AUTH-6 | Đặt lại mật khẩu: token đúng thành công và huỷ mọi session; token hết hạn (Clock +31 phút) hoặc đã dùng bị từ chối | integration |
 | T-AUTH-7 | Rate limit đăng nhập trả `429`; `X-Finora-Client-IP` không kèm khoá đúng bị bỏ qua | integration |
 | T-AUTH-8 | Mật khẩu có dấu dài hơn 72 byte → `400`, không phải `500` | integration |

@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
 import { vi } from "@/messages/vi";
-import type { Block } from "./screens";
+
+type BlockProps = { label: string; width?: keyof typeof WIDTH; height?: keyof typeof HEIGHT };
 
 const WIDTH = {
   full: "md:col-span-12",
@@ -17,16 +18,10 @@ export function WireframeBadge() {
   );
 }
 
-export function WireframeBlock({ label, note, width = "full", height = "md" }: Block) {
+export function WireframeBlock({ label, width = "full", height = "md" }: BlockProps) {
   return (
     <div className={cn("flex flex-col justify-center gap-1 rounded-2xl border border-dashed bg-surface p-4", WIDTH[width], HEIGHT[height])}>
       <p className="text-sm font-medium">{label}</p>
-      {note && <p className="text-sm text-muted-foreground">{note}</p>}
     </div>
   );
-}
-
-/** Nút trong bản phác chỉ để xem vị trí, nên không phải thẻ `button`. */
-export function WireframeAction({ label }: { label: string }) {
-  return <span className="inline-flex h-10 items-center rounded-lg border border-dashed px-4 text-sm font-medium">{label}</span>;
 }

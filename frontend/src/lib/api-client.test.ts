@@ -112,3 +112,15 @@ it("202 không có nội dung là thành công", async () => {
   fetchMock.mockResolvedValueOnce(new Response("", { status: 202 }));
   await expect(api.post("/auth/forgot-password", {})).resolves.toBeUndefined();
 });
+
+it("tải file kèm tên do backend đặt; lỗi thì ném ApiError như request thường", async () => {
+  const headers = { "Content-Disposition": 'attachment; filename="bao-cao.xlsx"' };
+  fetchMock.mockResolvedValueOnce(new Response("abc", { status: 200, headers }));
+  const file = await api.download("/reports/export", { query: { format: "XLSX" } });
+  expect(call(0).url).toBe("/api/v1/reports/export?format=XLSX");
+  expect(file.name).toBe("bao-cao.xlsx");
+  expect(file.blob.size).toBe(3);
+
+  fetchMock.mockResolvedValueOnce(problem(422, "REPORT_RANGE_TOO_LARGE"));
+  expect((await failure(api.download("/reports/export"))).code).toBe("REPORT_RANGE_TOO_LARGE");
+});

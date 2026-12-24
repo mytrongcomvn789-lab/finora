@@ -2,6 +2,7 @@
 
 import { useFormats } from "@/features/settings/formats";
 import { formatMoney } from "@/lib/money";
+import { cn } from "@/lib/utils";
 import { vi } from "@/messages/vi";
 
 export const AXIS = { tickLine: false, axisLine: false, tick: { fill: "var(--muted-foreground)", fontSize: 12 } } as const;
@@ -37,31 +38,39 @@ export function Legend({ items }: { items: { name: string; color: string }[] }) 
   );
 }
 
-type ChartTableProps = { caption: string; columns: string[]; rows: { label: string; values: string[] }[] };
+type MoneyRow = { label: string; values: string[] };
+type MoneyTableProps = { caption: string; columns: string[]; rows: MoneyRow[]; /** Dòng tổng ở cuối bảng. */ total?: MoneyRow; className?: string };
 
 /** Số liệu của biểu đồ dạng bảng, cho người không phân biệt được màu hoặc dùng trình đọc màn hình. */
-export function ChartTable({ caption, columns, rows }: ChartTableProps) {
-  const { numberFormat } = useFormats();
+export function ChartTable(props: Omit<MoneyTableProps, "className">) {
   return (
     <details className="mt-3 text-sm">
       <summary className="flex min-h-11 w-fit cursor-pointer items-center text-accent-text hover:underline">{vi.charts.showTable}</summary>
-      {/* Cuộn được bằng bàn phím nên cần nhận focus */}
-      <div tabIndex={0} role="region" aria-label={caption} className="max-h-72 overflow-auto">
-        <table className="w-full tabular-nums">
-          <caption className="sr-only">{caption}</caption>
-          <thead className="border-b text-xs text-muted-foreground">
-            <tr>{columns.map((column, index) => <th key={column} scope="col" className={index ? "py-2 text-right font-medium" : "py-2 text-left font-medium"}>{column}</th>)}</tr>
-          </thead>
-          <tbody className="divide-y">
-            {rows.map(({ label, values }) => (
-              <tr key={label}>
-                <th scope="row" className="py-2 pr-3 text-left font-normal whitespace-nowrap">{label}</th>
-                {values.map((value, index) => <td key={index} className="py-2 pl-3 text-right whitespace-nowrap">{formatMoney(value, { format: numberFormat })}</td>)}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <MoneyTable {...props} className="max-h-72" />
     </details>
+  );
+}
+
+/** Bảng tiền: cột đầu là nhãn, các cột sau là số tiền. Hẹp quá thì cuộn ngang trong khung. */
+export function MoneyTable({ caption, columns, rows, total, className }: MoneyTableProps) {
+  const { numberFormat } = useFormats();
+  const cells = ({ label, values }: MoneyRow) => (
+    <>
+      <th scope="row" className="py-2 pr-3 text-left [font-weight:inherit] whitespace-nowrap">{label}</th>
+      {values.map((value, index) => <td key={index} className="py-2 pl-3 text-right whitespace-nowrap">{formatMoney(value, { format: numberFormat })}</td>)}
+    </>
+  );
+  return (
+    // Cuộn được bằng bàn phím nên cần nhận focus
+    <div tabIndex={0} role="region" aria-label={caption} className={cn("overflow-auto text-sm", className)}>
+      <table className="w-full tabular-nums">
+        <caption className="sr-only">{caption}</caption>
+        <thead className="border-b text-xs text-muted-foreground">
+          <tr>{columns.map((column, index) => <th key={column} scope="col" className={index ? "py-2 pl-3 text-right font-medium" : "py-2 text-left font-medium"}>{column}</th>)}</tr>
+        </thead>
+        <tbody className="divide-y font-normal">{rows.map((row) => <tr key={row.label}>{cells(row)}</tr>)}</tbody>
+        {total && <tfoot className="border-t font-medium"><tr>{cells(total)}</tr></tfoot>}
+      </table>
+    </div>
   );
 }

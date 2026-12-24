@@ -50,9 +50,36 @@ export const api = {
   put: <T>(path: string, body?: unknown, options?: RequestOptions) => request<T>("PUT", path, body, options),
   patch: <T>(path: string, body?: unknown, options?: RequestOptions) => request<T>("PATCH", path, body, options),
   delete: <T>(path: string, options?: RequestOptions) => request<T>("DELETE", path, undefined, options),
+  /** Tải file; tên file do backend đặt. */
+  download,
 };
 
-async function request<T>(method: Method, path: string, body: unknown, options: RequestOptions = {}): Promise<T> {
+async function request<T>(method: Method, path: string, body: unknown, options?: RequestOptions): Promise<T> {
+  const response = await exchange(method, path, body, options);
+  // 202 (đã nhận, xử lý sau) và 204 không có nội dung
+  if (response.status === 202 || response.status === 204) return undefined as T;
+  try {
+    return (await response.json()) as T;
+  } catch (cause) {
+    if (isAbort(cause)) throw cause;
+    throw new ApiError(response.status, "UNEXPECTED_RESPONSE", vi.errors.unexpected);
+  }
+}
+
+async function download(path: string, options?: RequestOptions): Promise<{ name: string; blob: Blob }> {
+  const response = await exchange("GET", path, undefined, options);
+  const name = /filename="([^"]+)"/.exec(response.headers.get("Content-Disposition") ?? "")?.[1] ?? "finora";
+  try {
+    return { name, blob: await response.blob() };
+  } catch (cause) {
+    if (isAbort(cause)) throw cause;
+    // Mất mạng giữa chừng
+    throw new ApiError(0, "NETWORK_ERROR", vi.errors.network);
+  }
+}
+
+/** Gửi request, trả về response thành công hoặc ném `ApiError`. */
+async function exchange(method: Method, path: string, body: unknown, options: RequestOptions = {}): Promise<Response> {
   const url = BASE_PATH + path + toQueryString(options.query);
   const isWrite = method !== "GET";
   if (isWrite && !readCsrfToken()) await refreshCsrfToken(options.signal);
@@ -71,14 +98,7 @@ async function request<T>(method: Method, path: string, body: unknown, options: 
     if (error.code === "UNAUTHENTICATED") onUnauthenticated();
     throw error;
   }
-  // 202 (đã nhận, xử lý sau) và 204 không có nội dung
-  if (response.status === 202 || response.status === 204) return undefined as T;
-  try {
-    return (await response.json()) as T;
-  } catch (cause) {
-    if (isAbort(cause)) throw cause;
-    throw new ApiError(response.status, "UNEXPECTED_RESPONSE", vi.errors.unexpected);
-  }
+  return response;
 }
 
 async function send(method: Method, url: string, body: unknown, signal?: AbortSignal): Promise<Response> {

@@ -18,7 +18,7 @@ services:
 
   storage:
     image: finora-backup
-    pull_policy: never
+    build: ./backup
     command: ["sh", "-c", "mkdir -p /tmp/s3/finora-backups && exec rclone serve s3 --addr :9000 --auth-key test-key,test-secret /tmp/s3"]
     healthcheck: { disable: true }
 

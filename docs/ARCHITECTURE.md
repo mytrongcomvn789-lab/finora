@@ -505,7 +505,7 @@ Chuông trên topbar gọi `GET /notifications/unread-count` mỗi 60 giây khi 
 - `ReportDocuments` dựng nội dung file từ chính các service mà API báo cáo dùng, trả về `ReportDocument` không phụ thuộc loại file; mỗi loại file chỉ là một cách ghi `ReportDocument`.
 - Xuất Excel: `XlsxWriter`, Apache POI `SXSSFWorkbook` (ghi theo luồng), cột tiền kiểu số. Excel chỉ có số `double`, nên đây là nơi duy nhất đổi `BigDecimal` sang `double`, chỉ để ghi file.
 - Báo cáo cần nhiều truy vấn (báo cáo ví, xuất file) chạy ở `REPEATABLE_READ` để mọi số cùng một thời điểm.
-- Xuất PDF: `PdfWriter`, render Thymeleaf (`templates/report/report.html`) → HTML → openhtmltopdf, font Be Vietnam Pro nhúng từ `resources/fonts` (giấy phép OFL đi kèm). 10.000 dòng mất khoảng 11 giây trên máy phát triển và chạy được với heap 512 MB, nên mỗi lúc chỉ tạo một file PDF, yêu cầu sau xếp hàng. Mỗi người dùng xuất tối đa 10 file/phút (§5.5); giới hạn này làm hàng chờ dài ra chậm hơn nhưng chưa chặn hẳn một người xuất liên tục các file PDF lớn nhất.
+- Xuất PDF: `PdfWriter`, render Thymeleaf (`templates/report/report.html`) → HTML → openhtmltopdf, font Be Vietnam Pro nhúng từ `resources/fonts` (giấy phép OFL đi kèm). 10.000 dòng mất khoảng 11 giây trên máy phát triển và chạy được với heap 512 MB, nên mỗi lúc chỉ tạo một file PDF, yêu cầu sau xếp hàng. Mỗi người dùng xuất tối đa 10 file/phút (§5.5) và chỉ một file tại một thời điểm (`409 EXPORT_IN_PROGRESS`), nên một người không chiếm hết hàng chờ.
 - Giới hạn khoảng thời gian và số dòng (`API_SPECIFICATION.md` §12.6) để không vượt thời gian chờ của rewrite trên Vercel. Đo thời gian thực tế qua Vercel ở G8-4, khi đã có VPS.
 
 ---

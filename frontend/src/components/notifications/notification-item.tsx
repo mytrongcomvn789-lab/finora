@@ -49,7 +49,7 @@ function Content({ item: { type, title, body, isRead, createdAt } }: { item: Not
       <span className="flex min-w-0 flex-1 flex-col gap-1 text-sm">
         <span className={cn("wrap-anywhere", isRead ? "text-muted-foreground" : "font-medium")}>{title}</span>
         <span className="wrap-anywhere text-muted-foreground">{body}</span>
-        <time dateTime={createdAt} className="text-xs text-subtle">{formatRelativeTime(createdAt, dateFormat)}</time>
+        <time dateTime={createdAt} className="text-xs text-muted-foreground">{formatRelativeTime(createdAt, dateFormat)}</time>
       </span>
       {!isRead && <span className="mt-1.5 size-2 shrink-0 rounded-full bg-accent-solid"><span className="sr-only">{vi.notifications.unread}</span></span>}
     </>

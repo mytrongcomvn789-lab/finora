@@ -10,7 +10,7 @@ import { UserMenu } from "./user-menu";
 /** Từ `lg` trở lên. */
 export function Sidebar() {
   return (
-    <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col border-r bg-surface lg:flex">
+    <aside className="fixed top-(--offline-banner) bottom-0 left-0 hidden w-60 flex-col border-r bg-surface lg:flex">
       <Link href={NAV.dashboard.href} className="flex h-16 shrink-0 items-center px-6 text-lg font-semibold tracking-tight">
         {vi.app.name}
       </Link>

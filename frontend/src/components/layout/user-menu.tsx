@@ -20,11 +20,13 @@ export function UserMenu() {
       <button
         type="button"
         popoverTarget={id}
-        aria-label={user ? `${vi.nav.account}: ${user.fullName}` : vi.nav.account}
         className="flex w-full cursor-pointer items-center gap-3 rounded-lg p-2 text-left transition-colors duration-150 hover:bg-border/60"
       >
         <Avatar initials={user?.initials} />
-        <span className="min-w-0 flex-1 truncate text-sm font-medium">{user?.fullName}</span>
+        <span className="min-w-0 flex-1 truncate text-sm font-medium">
+          <span className="sr-only">{user ? `${vi.nav.account}: ` : vi.nav.account}</span>
+          {user?.fullName}
+        </span>
         <ChevronsUpDown aria-hidden size={16} strokeWidth={1.5} className="shrink-0 text-muted-foreground" />
       </button>
       <div

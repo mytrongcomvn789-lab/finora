@@ -1,4 +1,5 @@
 import { vi } from "@/messages/vi";
+import { LoadingStatus } from "@/components/common/connection-status";
 import { BottomNav } from "./bottom-nav";
 import { Sidebar } from "./sidebar";
 import { Topbar } from "./topbar";
@@ -24,6 +25,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </main>
       </div>
       <BottomNav />
+      <LoadingStatus />
     </>
   );
 }

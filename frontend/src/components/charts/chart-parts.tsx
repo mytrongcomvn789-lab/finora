@@ -62,7 +62,7 @@ export function MoneyTable({ caption, columns, rows, total, className }: MoneyTa
   );
   return (
     // Cuộn được bằng bàn phím nên cần nhận focus
-    <div tabIndex={0} role="region" aria-label={caption} className={cn("overflow-auto text-sm", className)}>
+    <div tabIndex={0} role="region" aria-label={vi.charts.tableOf(caption)} className={cn("overflow-auto text-sm", className)}>
       <table className="w-full tabular-nums">
         <caption className="sr-only">{caption}</caption>
         <thead className="border-b text-xs text-muted-foreground">

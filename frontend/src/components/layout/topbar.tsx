@@ -12,7 +12,7 @@ import { sectionTitle } from "./nav-items";
 export function Topbar() {
   const pathname = usePathname();
   return (
-    <header className="sticky top-0 z-10 flex h-16 items-center gap-3 border-b bg-background px-4 md:px-8">
+    <header className="sticky top-(--offline-banner) z-10 flex h-16 items-center gap-3 border-b bg-background px-4 md:px-8">
       {/* Tên trang đã có trong thẻ h1, đây chỉ là bản hiển thị trên màn hình nhỏ */}
       <p aria-hidden className="truncate text-lg font-semibold tracking-tight lg:hidden">{sectionTitle(pathname) ?? vi.app.name}</p>
       <div className="ml-auto flex items-center gap-3">

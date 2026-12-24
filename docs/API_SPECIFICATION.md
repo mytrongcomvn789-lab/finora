@@ -72,6 +72,7 @@ Các DTO của ví, giao dịch, ngân sách, mục tiêu, quy tắc định k�
 | `POST /auth/forgot-password` | 3 lần/giờ theo email; 10 lần/giờ theo IP |
 | `POST /auth/reset-password` | 10 lần/giờ theo IP |
 | `PUT /users/me/password` | 10 lần/giờ theo người dùng |
+| `GET /reports/export` | 10 lần/phút theo người dùng |
 
 Vượt → `429 RATE_LIMITED` kèm header `Retry-After` (giây).
 
@@ -979,7 +980,7 @@ Response `200`:
 - `Content-Type`: `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` hoặc `application/pdf`.
 - `Content-Disposition: attachment; filename="finora-<report>-<from>-<to>.<ext>"`, ví dụ `finora-income-expense-2026-12-01-2026-12-31.xlsx`; không lọc ngày nào thì bỏ phần đó.
 
-Excel: Apache POI, cột tiền kiểu số định dạng `#,##0`; số hơn 15 chữ số ghi bằng chữ vì Excel không giữ đủ. Ngày theo định dạng trong Cài đặt. Đầu file ghi bộ lọc đã áp dụng. PDF: Thymeleaf + openhtmltopdf, nhúng font Be Vietnam Pro (A20); tiền và ngày theo định dạng trong Cài đặt, khổ dọc, riêng `TRANSACTIONS` khổ ngang; ký tự font không có (biểu tượng cảm xúc, chữ Hán) hiện thành `?`. Lỗi: `400`, `422 REPORT_RANGE_TOO_LARGE`.
+Excel: Apache POI, cột tiền kiểu số định dạng `#,##0`; số hơn 15 chữ số ghi bằng chữ vì Excel không giữ đủ. Ngày theo định dạng trong Cài đặt. Đầu file ghi bộ lọc đã áp dụng. PDF: Thymeleaf + openhtmltopdf, nhúng font Be Vietnam Pro (A20); tiền và ngày theo định dạng trong Cài đặt, khổ dọc, riêng `TRANSACTIONS` khổ ngang; ký tự font không có (biểu tượng cảm xúc, chữ Hán) hiện thành `?`. Lỗi: `400`, `422 REPORT_RANGE_TOO_LARGE`, `429 RATE_LIMITED` (§1.8).
 
 ---
 

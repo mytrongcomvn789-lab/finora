@@ -1,4 +1,4 @@
-package vn.finora.auth.service;
+package vn.finora.common.security;
 
 import io.github.bucket4j.Bucket;
 import io.github.bucket4j.ConsumptionProbe;
@@ -19,13 +19,13 @@ import org.springframework.stereotype.Service;
 import vn.finora.common.error.RateLimitedException;
 
 /**
- * Giới hạn số lần thử của các API xác thực (docs/API_SPECIFICATION.md §1.8). Lưu trong bộ nhớ vì chỉ có một
+ * Giới hạn số lần gọi các API nhạy cảm hoặc tốn tài nguyên (docs/API_SPECIFICATION.md §1.8). Lưu trong bộ nhớ vì chỉ có một
  * instance backend; khởi động lại thì đếm lại từ đầu.
  */
 @Service
-public class AuthRateLimiter {
+public class RateLimiter {
 
-    private static final Logger log = LoggerFactory.getLogger(AuthRateLimiter.class);
+    private static final Logger log = LoggerFactory.getLogger(RateLimiter.class);
     private static final Duration CLEANUP_INTERVAL = Duration.ofMinutes(10);
 
     private enum Rule {
@@ -35,14 +35,21 @@ public class AuthRateLimiter {
         FORGOT_BY_IP(10, Duration.ofHours(1)),
         FORGOT_BY_EMAIL(3, Duration.ofHours(1)),
         RESET_BY_IP(10, Duration.ofHours(1)),
-        CHANGE_PASSWORD_BY_USER(10, Duration.ofHours(1));
+        CHANGE_PASSWORD_BY_USER(10, Duration.ofHours(1)),
+        EXPORT_BY_USER(10, Duration.ofMinutes(1), "Bạn đã xuất quá nhiều file.");
 
         private final long attempts;
         private final Duration period;
+        private final String message;
 
         Rule(long attempts, Duration period) {
+            this(attempts, period, "Bạn đã thử quá nhiều lần.");
+        }
+
+        Rule(long attempts, Duration period, String message) {
             this.attempts = attempts;
             this.period = period;
+            this.message = message;
         }
     }
 
@@ -54,7 +61,7 @@ public class AuthRateLimiter {
     private final Clock clock;
     private final TimeMeter timeMeter;
 
-    AuthRateLimiter(Clock clock) {
+    RateLimiter(Clock clock) {
         this.clock = clock;
         this.timeMeter = new ClockTimeMeter(clock);
         this.lastCleanup = new AtomicReference<>(clock.instant());
@@ -88,6 +95,11 @@ public class AuthRateLimiter {
         consume(Rule.CHANGE_PASSWORD_BY_USER, Long.toString(userId), clientIp);
     }
 
+    /** Tạo file tốn CPU và bộ nhớ, nên một người bấm liên tục không được làm chậm người khác. */
+    public void checkExport(String clientIp, long userId) {
+        consume(Rule.EXPORT_BY_USER, Long.toString(userId), clientIp);
+    }
+
     private void consume(Rule rule, String subject, String clientIp) {
         removeUnusedBuckets();
         ConsumptionProbe[] probe = new ConsumptionProbe[1];
@@ -99,7 +111,7 @@ public class AuthRateLimiter {
         });
         if (!probe[0].isConsumed()) {
             log.warn("Vượt giới hạn {} từ IP {}", rule, clientIp);
-            throw new RateLimitedException(Duration.ofNanos(probe[0].getNanosToWaitForRefill()));
+            throw new RateLimitedException(rule.message, Duration.ofNanos(probe[0].getNanosToWaitForRefill()));
         }
     }
 

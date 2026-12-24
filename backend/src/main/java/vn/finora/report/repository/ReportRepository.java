@@ -110,16 +110,17 @@ public interface ReportRepository extends Repository<Transaction, Long> {
 
     /**
      * Tổng chi của từng phạm vi, theo đúng thứ tự truyền vào. Ba mảng cùng độ dài; danh mục null là mọi danh mục. Tính riêng
-     * từng phạm vi vì các ngân sách có kỳ khác nhau, có thể chồng lên nhau.
+     * từng phạm vi vì các ngân sách có kỳ khác nhau, có thể chồng lên nhau. Dùng truy vấn con chứ không JOIN: với JOIN,
+     * PostgreSQL có lúc đọc mọi khoản chi của người dùng thay vì chỉ đọc trong từng kỳ.
      */
     @Query(nativeQuery = true, value = """
-            SELECT COALESCE(SUM(t.amount), 0)
+            SELECT COALESCE((SELECT SUM(t.amount)
+                             FROM transactions t
+                             WHERE t.user_id = :userId AND t.deleted_at IS NULL AND t.type = 'EXPENSE'
+                               AND t.transaction_date BETWEEN s.from_date AND s.to_date
+                               AND (s.category_id IS NULL OR t.category_id = s.category_id)), 0)
             FROM unnest(CAST(:categoryIds AS bigint[]), CAST(:froms AS date[]), CAST(:tos AS date[]))
                  WITH ORDINALITY AS s (category_id, from_date, to_date, position)
-            LEFT JOIN transactions t ON t.user_id = :userId AND t.deleted_at IS NULL AND t.type = 'EXPENSE'
-                 AND t.transaction_date BETWEEN s.from_date AND s.to_date
-                 AND (s.category_id IS NULL OR t.category_id = s.category_id)
-            GROUP BY s.position
             ORDER BY s.position""")
     List<BigDecimal> sumExpenses(Long userId, Long[] categoryIds, LocalDate[] froms, LocalDate[] tos);
 

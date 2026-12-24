@@ -675,7 +675,7 @@ WHERE user_id = :userId AND deleted_at IS NULL
   AND (:categoryId IS NULL OR category_id = :categoryId);
 ```
 
-Danh sách ngân sách và lịch sử kỳ tính trong một truy vấn để tránh N+1: các cặp (danh mục, kỳ) truyền vào bằng `unnest(...) WITH ORDINALITY` rồi `LEFT JOIN transactions` với điều kiện như trên. Không gộp theo danh mục trên một khoảng chung, vì các ngân sách có kỳ khác nhau.
+Danh sách ngân sách và lịch sử kỳ tính trong một truy vấn để tránh N+1: các cặp (danh mục, kỳ) truyền vào bằng `unnest(...) WITH ORDINALITY`, mỗi cặp chạy truy vấn trên như một truy vấn con. Không dùng `LEFT JOIN`, vì khi bảng chưa được `VACUUM` PostgreSQL có thể đọc mọi khoản chi của người dùng cho từng cặp. Không gộp theo danh mục trên một khoảng chung, vì các ngân sách có kỳ khác nhau.
 
 **6.6. Biến động số dư ví (báo cáo theo ví)**: `ledger_entries (wallet_id, entry_date)`
 

@@ -1,5 +1,6 @@
 package vn.finora.report.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -20,6 +21,8 @@ import vn.finora.category.entity.CategoryType;
 import vn.finora.common.error.ApiException;
 import vn.finora.common.error.ErrorCode;
 import vn.finora.common.security.AuthenticatedUserId;
+import vn.finora.common.security.ClientIpResolver;
+import vn.finora.common.security.RateLimiter;
 import vn.finora.report.dto.ExportFormat;
 import vn.finora.report.dto.ExportReport;
 import vn.finora.report.service.BucketUnit;
@@ -37,9 +40,13 @@ public class ReportExportController {
     private static final MediaType XLSX = MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 
     private final ReportExportService exports;
+    private final RateLimiter rateLimiter;
+    private final ClientIpResolver clientIps;
 
-    ReportExportController(ReportExportService exports) {
+    ReportExportController(ReportExportService exports, RateLimiter rateLimiter, ClientIpResolver clientIps) {
         this.exports = exports;
+        this.rateLimiter = rateLimiter;
+        this.clientIps = clientIps;
     }
 
     @GetMapping
@@ -54,10 +61,12 @@ public class ReportExportController {
             @RequestParam(required = false) BigDecimal minAmount,
             @RequestParam(required = false) BigDecimal maxAmount,
             @RequestParam(required = false) @Size(max = 100, message = "Tối đa {max} ký tự") String q,
-            @ParameterObject @SortDefault(sort = "transactionDate", direction = Sort.Direction.DESC) Sort sort) {
+            @ParameterObject @SortDefault(sort = "transactionDate", direction = Sort.Direction.DESC) Sort sort,
+            HttpServletRequest request) {
         if (report == ExportReport.TRANSACTIONS && walletId.size() > 1) {
             throw ApiException.onField(ErrorCode.VALIDATION_FAILED, "walletId", "Danh sách giao dịch chỉ lọc được theo một ví");
         }
+        rateLimiter.checkExport(clientIps.resolve(request), userId);
         Long wallet = walletId.isEmpty() ? null : walletId.iterator().next();
         TransactionFilter transactions = new TransactionFilter(from, to, type, wallet, categoryId, minAmount, maxAmount, q);
         ExportedFile file = exports.export(userId, format, report,

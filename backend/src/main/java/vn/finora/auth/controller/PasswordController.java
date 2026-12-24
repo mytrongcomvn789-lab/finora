@@ -9,19 +9,19 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import vn.finora.auth.dto.ChangePasswordRequest;
-import vn.finora.auth.service.AuthRateLimiter;
 import vn.finora.auth.service.AuthService;
 import vn.finora.common.security.AuthenticatedUserId;
 import vn.finora.common.security.ClientIpResolver;
+import vn.finora.common.security.RateLimiter;
 
 @RestController
 public class PasswordController {
 
     private final AuthService authService;
-    private final AuthRateLimiter rateLimiter;
+    private final RateLimiter rateLimiter;
     private final ClientIpResolver clientIps;
 
-    PasswordController(AuthService authService, AuthRateLimiter rateLimiter, ClientIpResolver clientIps) {
+    PasswordController(AuthService authService, RateLimiter rateLimiter, ClientIpResolver clientIps) {
         this.authService = authService;
         this.rateLimiter = rateLimiter;
         this.clientIps = clientIps;

@@ -10,17 +10,17 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import vn.finora.user.dto.CurrentUserResponse;
 import vn.finora.auth.dto.ForgotPasswordRequest;
 import vn.finora.auth.dto.LoginRequest;
 import vn.finora.auth.dto.RegisterRequest;
 import vn.finora.auth.dto.ResetPasswordRequest;
-import vn.finora.auth.service.AuthRateLimiter;
 import vn.finora.auth.service.AuthService;
 import vn.finora.auth.service.PasswordResetService;
 import vn.finora.auth.service.SessionLogin;
 import vn.finora.common.security.AuthenticatedUserId;
 import vn.finora.common.security.ClientIpResolver;
+import vn.finora.common.security.RateLimiter;
+import vn.finora.user.dto.CurrentUserResponse;
 import vn.finora.user.entity.User;
 
 /** Đăng xuất ({@code POST /auth/logout}) do Spring Security xử lý, khai báo trong SecurityConfig. */
@@ -31,11 +31,11 @@ public class AuthController {
     private final AuthService authService;
     private final PasswordResetService passwordReset;
     private final SessionLogin sessionLogin;
-    private final AuthRateLimiter rateLimiter;
+    private final RateLimiter rateLimiter;
     private final ClientIpResolver clientIps;
 
     AuthController(AuthService authService, PasswordResetService passwordReset, SessionLogin sessionLogin,
-            AuthRateLimiter rateLimiter, ClientIpResolver clientIps) {
+            RateLimiter rateLimiter, ClientIpResolver clientIps) {
         this.authService = authService;
         this.passwordReset = passwordReset;
         this.sessionLogin = sessionLogin;

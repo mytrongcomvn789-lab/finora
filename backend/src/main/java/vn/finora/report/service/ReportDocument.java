@@ -38,6 +38,10 @@ public record ReportDocument(String title, String shortName, List<Filter> filter
         /** {@code BigDecimal} */
         MONEY,
         /** {@code BigDecimal}, 35.23 là 35,23% */
-        PERCENT
+        PERCENT;
+
+        boolean isNumber() {
+            return this == COUNT || this == MONEY || this == PERCENT;
+        }
     }
 }

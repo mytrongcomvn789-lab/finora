@@ -972,14 +972,14 @@ Trong `byType` và `entries`, `amount` là số có dấu theo bút toán của 
 
 Tham số: `format` (`XLSX` / `PDF`), `report` (`INCOME_EXPENSE`, `CATEGORY`, `CASH_FLOW`, `WALLET`, `TRANSACTIONS`) và đúng các tham số lọc của báo cáo tương ứng. `TRANSACTIONS` xuất danh sách giao dịch theo bộ lọc của `GET /transactions` (không phân trang, `from`/`to` không bắt buộc). `WALLET` nhận đúng một `walletId`; `TRANSACTIONS` nhận tối đa một. Tham số không thuộc báo cáo đang xuất thì bỏ qua.
 
-`TRANSACTIONS` và `WALLET` tối đa 10.000 dòng; nhiều hơn thì trả `422 REPORT_RANGE_TOO_LARGE`, không cắt bớt. `PDF` có từ G6-10; trước đó `format=PDF` trả `400`.
+`TRANSACTIONS` và `WALLET` tối đa 10.000 dòng; nhiều hơn thì trả `422 REPORT_RANGE_TOO_LARGE`, không cắt bớt.
 
 Response `200`:
 
 - `Content-Type`: `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` hoặc `application/pdf`.
 - `Content-Disposition: attachment; filename="finora-<report>-<from>-<to>.<ext>"`, ví dụ `finora-income-expense-2026-12-01-2026-12-31.xlsx`; không lọc ngày nào thì bỏ phần đó.
 
-Excel: Apache POI, cột tiền kiểu số định dạng `#,##0`; số hơn 15 chữ số ghi bằng chữ vì Excel không giữ đủ. Ngày theo định dạng trong Cài đặt. Đầu file ghi bộ lọc đã áp dụng. PDF: Thymeleaf + openhtmltopdf, nhúng font Be Vietnam Pro (A20). Lỗi: `400`, `422 REPORT_RANGE_TOO_LARGE`.
+Excel: Apache POI, cột tiền kiểu số định dạng `#,##0`; số hơn 15 chữ số ghi bằng chữ vì Excel không giữ đủ. Ngày theo định dạng trong Cài đặt. Đầu file ghi bộ lọc đã áp dụng. PDF: Thymeleaf + openhtmltopdf, nhúng font Be Vietnam Pro (A20); tiền và ngày theo định dạng trong Cài đặt, khổ dọc, riêng `TRANSACTIONS` khổ ngang; ký tự font không có (biểu tượng cảm xúc, chữ Hán) hiện thành `?`. Lỗi: `400`, `422 REPORT_RANGE_TOO_LARGE`.
 
 ---
 

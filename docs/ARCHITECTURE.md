@@ -144,7 +144,7 @@ backend/
     │   │   ├── budget/            # BudgetService, BudgetAlertListener
     │   │   ├── savings/           # SavingsGoalService, GoalContributionHook
     │   │   ├── recurring/         # RecurringService, RecurringScheduler, RecurringOccurrenceProcessor, RecurrenceCalculator
-    │   │   ├── report/            # ReportCalculationService, ExcelExporter, PdfExporter
+    │   │   ├── report/            # ReportCalculationService, ReportDocuments, XlsxWriter, PdfWriter
     │   │   ├── notification/      # NotificationService, các listener AFTER_COMMIT
     │   │   └── infra/             # mail (MailSender), storage (AvatarStorage cho R2)
     │   │       # mỗi module nghiệp vụ: controller/ service/ repository/ entity/ dto/
@@ -497,8 +497,8 @@ Chuông trên topbar gọi `GET /notifications/unread-count` mỗi 60 giây khi 
 - `ReportDocuments` dựng nội dung file từ chính các service mà API báo cáo dùng, trả về `ReportDocument` không phụ thuộc loại file; mỗi loại file chỉ là một cách ghi `ReportDocument`.
 - Xuất Excel: `XlsxWriter`, Apache POI `SXSSFWorkbook` (ghi theo luồng), cột tiền kiểu số. Excel chỉ có số `double`, nên đây là nơi duy nhất đổi `BigDecimal` sang `double`, chỉ để ghi file.
 - Báo cáo cần nhiều truy vấn (báo cáo ví, xuất file) chạy ở `REPEATABLE_READ` để mọi số cùng một thời điểm.
-- Xuất PDF: render Thymeleaf → HTML → openhtmltopdf, font Be Vietnam Pro nhúng từ `resources/fonts`.
-- Giới hạn khoảng thời gian và số dòng (`API_SPECIFICATION.md` §12.6) để không vượt thời gian chờ của rewrite trên Vercel. Đo thời gian thực tế ở giai đoạn 6.
+- Xuất PDF: `PdfWriter`, render Thymeleaf (`templates/report/report.html`) → HTML → openhtmltopdf, font Be Vietnam Pro nhúng từ `resources/fonts` (giấy phép OFL đi kèm). 10.000 dòng mất khoảng 11 giây trên máy phát triển và chạy được với heap 512 MB, nên mỗi lúc chỉ tạo một file PDF, yêu cầu sau xếp hàng.
+- Giới hạn khoảng thời gian và số dòng (`API_SPECIFICATION.md` §12.6) để không vượt thời gian chờ của rewrite trên Vercel. Đo thời gian thực tế qua Vercel ở G8-4, khi đã có VPS.
 
 ---
 

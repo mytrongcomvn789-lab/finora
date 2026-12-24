@@ -269,7 +269,7 @@ sequenceDiagram
 
 ### 5.5. Rate limit
 
-Bucket4j in-memory (một instance backend), khoá theo IP và theo email đã chuẩn hoá, giới hạn ở `API_SPECIFICATION.md` §1.8. `AuthRateLimiter` được gọi trong controller, sau khi dữ liệu hợp lệ và trước BCrypt, vì khoá theo email cần đọc body. Đăng nhập đúng cũng tính một lượt; form sai định dạng thì không. Lượt hồi dần đều theo thời gian (ví dụ 5 lần/phút là cứ 12 giây hồi một lượt). IPv6 tính chung theo dải /64. Khởi động lại backend thì đếm lại từ đầu. Nếu sau này chạy nhiều instance thì chuyển sang lưu ở PostgreSQL.
+Bucket4j in-memory (một instance backend), khoá theo IP, theo email đã chuẩn hoá hoặc theo người dùng, giới hạn ở `API_SPECIFICATION.md` §1.8. `RateLimiter` được gọi trong controller, sau khi dữ liệu hợp lệ và trước BCrypt, vì khoá theo email cần đọc body. Đăng nhập đúng cũng tính một lượt; form sai định dạng thì không. Lượt hồi dần đều theo thời gian (ví dụ 5 lần/phút là cứ 12 giây hồi một lượt). IPv6 tính chung theo dải /64. Khởi động lại backend thì đếm lại từ đầu. Nếu sau này chạy nhiều instance thì chuyển sang lưu ở PostgreSQL.
 
 ### 5.6. Mật khẩu và token
 
@@ -505,7 +505,7 @@ Chuông trên topbar gọi `GET /notifications/unread-count` mỗi 60 giây khi 
 - `ReportDocuments` dựng nội dung file từ chính các service mà API báo cáo dùng, trả về `ReportDocument` không phụ thuộc loại file; mỗi loại file chỉ là một cách ghi `ReportDocument`.
 - Xuất Excel: `XlsxWriter`, Apache POI `SXSSFWorkbook` (ghi theo luồng), cột tiền kiểu số. Excel chỉ có số `double`, nên đây là nơi duy nhất đổi `BigDecimal` sang `double`, chỉ để ghi file.
 - Báo cáo cần nhiều truy vấn (báo cáo ví, xuất file) chạy ở `REPEATABLE_READ` để mọi số cùng một thời điểm.
-- Xuất PDF: `PdfWriter`, render Thymeleaf (`templates/report/report.html`) → HTML → openhtmltopdf, font Be Vietnam Pro nhúng từ `resources/fonts` (giấy phép OFL đi kèm). 10.000 dòng mất khoảng 11 giây trên máy phát triển và chạy được với heap 512 MB, nên mỗi lúc chỉ tạo một file PDF, yêu cầu sau xếp hàng.
+- Xuất PDF: `PdfWriter`, render Thymeleaf (`templates/report/report.html`) → HTML → openhtmltopdf, font Be Vietnam Pro nhúng từ `resources/fonts` (giấy phép OFL đi kèm). 10.000 dòng mất khoảng 11 giây trên máy phát triển và chạy được với heap 512 MB, nên mỗi lúc chỉ tạo một file PDF, yêu cầu sau xếp hàng. Mỗi người dùng xuất tối đa 10 file/phút (§5.5); giới hạn này làm hàng chờ dài ra chậm hơn nhưng chưa chặn hẳn một người xuất liên tục các file PDF lớn nhất.
 - Giới hạn khoảng thời gian và số dòng (`API_SPECIFICATION.md` §12.6) để không vượt thời gian chờ của rewrite trên Vercel. Đo thời gian thực tế qua Vercel ở G8-4, khi đã có VPS.
 
 ---
@@ -671,6 +671,37 @@ Mỗi test ghi mã kịch bản ở chú thích, tìm bằng `grep -rn "T-TX-6" 
 | T-UI-1 | Chuyển Sáng/Tối/Theo hệ thống, lưu lại sau khi tải lại trang | Playwright |
 | T-UI-2 | Luồng chính trên viewport 375px, 768px, 1280px không vỡ bố cục | Playwright |
 | T-UI-3 | Luồng chính end-to-end: đăng ký → ví → giao dịch → xoá/hoàn tác → dashboard → báo cáo | Playwright |
+
+### 14.4. Đo hiệu năng
+
+Dữ liệu mẫu và script đo nằm trong `backend/perf/`: 50.000 giao dịch của một người dùng, thêm 20 người dùng khác mỗi người 5.000. **Chỉ chạy với database riêng**; `seed.sql` từ chối chạy nếu tên database không chứa `perf`.
+
+```bash
+# ở backend/, thay <postgres> bằng tên container PostgreSQL
+docker exec <postgres> psql -U finora -d postgres -c "CREATE DATABASE finora_perf"
+SPRING_PROFILES_ACTIVE=local BACKEND_PORT=8081 DB_URL=jdbc:postgresql://localhost:5432/finora_perf ./gradlew bootRun
+node perf/measure.mjs register                                                  # ở terminal khác
+docker exec -i <postgres> psql -U finora -d finora_perf < perf/seed.sql
+node perf/measure.mjs
+# đo xong: tắt backend rồi DROP DATABASE finora_perf
+```
+
+Kết quả ngày 24/12/2026 trên máy phát triển (p50/p95 của 20 lần gọi tuần tự, tính bằng ms, đo từ client):
+
+| API | p50 | p95 |
+|---|---|---|
+| Tổng quan tháng này / 5 năm | 35 / 99 | 52 / 145 |
+| Danh sách giao dịch: trang đầu / trang 2000 / tìm theo chữ | 27 / 43 / 38–42 | 36 / 49 / 47 |
+| 13 ngân sách / lịch sử 12 kỳ | 19 / 16 | 21 / 18 |
+| Báo cáo thu chi, danh mục, dòng tiền 5 năm | 26–55 | 28–61 |
+| Báo cáo theo ví 1 năm / 5 năm | 64 / 97 | 69 / 108 |
+| Các API đọc còn lại | 11–46 | 12–50 |
+| Ghi một giao dịch | 25 | 32 |
+
+Xuất danh sách 9.034 giao dịch: Excel 0,8 giây, PDF 8,3 giây.
+
+- Truy vấn mức dùng ngân sách từng dùng `LEFT JOIN`. Khi bảng chưa được `VACUUM`, PostgreSQL có thể đọc mọi khoản chi của người dùng cho từng ngân sách (51 ms, trang Ngân sách p50 66 ms). Đã đổi sang truy vấn con để mỗi kỳ luôn chỉ đọc đúng khoảng ngày của nó (`DATABASE.md` §6.5).
+- N+1: `QueryCountTest` kiểm tra số câu SQL của các API danh sách, chi tiết và báo cáo không tăng theo số dòng. Thêm API trả danh sách thì thêm vào test này.
 
 ---
 

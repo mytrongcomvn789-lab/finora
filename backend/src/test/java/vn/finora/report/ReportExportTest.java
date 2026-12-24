@@ -272,4 +272,17 @@ class ReportExportTest {
     void requiresLogin() throws Exception {
         new Browser(mvc).get("/api/v1/reports/export?format=XLSX&report=TRANSACTIONS").andExpect(status().isUnauthorized());
     }
+
+    @Test
+    void eleventhExportInAMinuteIsRefusedForThatUserOnly() throws Exception {
+        for (int i = 0; i < 10; i++) {
+            download("report=CATEGORY&categoryType=EXPENSE&from=2026-06-01&to=2026-06-30");
+        }
+        browser.get("/api/v1/reports/export?format=PDF&report=CATEGORY&categoryType=EXPENSE&from=2026-06-01&to=2026-06-30")
+                .andExpect(status().isTooManyRequests())
+                .andExpect(header().string("Retry-After", "6"))
+                .andExpect(jsonPath("$.code").value("RATE_LIMITED"));
+        browser = Browser.registered(mvc);
+        download("report=CATEGORY&categoryType=EXPENSE&from=2026-06-01&to=2026-06-30");
+    }
 }

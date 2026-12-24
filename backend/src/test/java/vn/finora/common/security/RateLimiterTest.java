@@ -1,4 +1,4 @@
-package vn.finora.auth.service;
+package vn.finora.common.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
@@ -15,12 +15,12 @@ import org.junit.jupiter.params.provider.CsvSource;
 import vn.finora.common.error.RateLimitedException;
 import vn.finora.support.MutableClock;
 
-class AuthRateLimiterTest {
+class RateLimiterTest {
 
     private static final String IP = "203.0.113.5";
 
     private final MutableClock clock = new MutableClock(Instant.parse("2026-12-22T03:00:00Z"));
-    private final AuthRateLimiter limiter = new AuthRateLimiter(clock);
+    private final RateLimiter limiter = new RateLimiter(clock);
 
     private void login(int times, String ip, String email) {
         for (int i = 0; i < times; i++) {
@@ -100,5 +100,17 @@ class AuthRateLimiterTest {
         }
         clock.advance(Duration.ofMinutes(10)); // mỗi 12 phút mới hồi một lượt đăng ký
         assertThatThrownBy(() -> limiter.checkRegister("203.0.113.9")).isInstanceOf(RateLimitedException.class);
+    }
+
+    @Test
+    void eachUserMayExportTenFilesPerMinute() {
+        for (int i = 0; i < 10; i++) {
+            limiter.checkExport(IP, 1);
+        }
+        assertThatThrownBy(() -> limiter.checkExport("203.0.113.6", 1)).isInstanceOf(RateLimitedException.class)
+                .hasMessage("Bạn đã xuất quá nhiều file. Vui lòng thử lại sau 6 giây.");
+        assertThatCode(() -> limiter.checkExport(IP, 2)).doesNotThrowAnyException();
+        clock.advance(Duration.ofSeconds(6));
+        assertThatCode(() -> limiter.checkExport(IP, 1)).doesNotThrowAnyException();
     }
 }

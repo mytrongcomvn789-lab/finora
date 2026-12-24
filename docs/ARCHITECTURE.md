@@ -494,7 +494,9 @@ Chuông trên topbar gọi `GET /notifications/unread-count` mỗi 60 giây khi 
 ## 10. Báo cáo và xuất file
 
 - `ReportCalculationService` cung cấp các hàm tổng hợp (`sumByType`, `sumByCategory`, `seriesByBucket`, `walletMovements`) bằng truy vấn tổng hợp ở database (`DATABASE.md` §6). Dashboard (`/reports/overview`), các báo cáo, ngân sách và xuất file đều gọi các hàm này.
-- Xuất Excel: Apache POI `SXSSFWorkbook` (ghi theo luồng), cột tiền kiểu số.
+- `ReportDocuments` dựng nội dung file từ chính các service mà API báo cáo dùng, trả về `ReportDocument` không phụ thuộc loại file; mỗi loại file chỉ là một cách ghi `ReportDocument`.
+- Xuất Excel: `XlsxWriter`, Apache POI `SXSSFWorkbook` (ghi theo luồng), cột tiền kiểu số. Excel chỉ có số `double`, nên đây là nơi duy nhất đổi `BigDecimal` sang `double`, chỉ để ghi file.
+- Báo cáo cần nhiều truy vấn (báo cáo ví, xuất file) chạy ở `REPEATABLE_READ` để mọi số cùng một thời điểm.
 - Xuất PDF: render Thymeleaf → HTML → openhtmltopdf, font Be Vietnam Pro nhúng từ `resources/fonts`.
 - Giới hạn khoảng thời gian và số dòng (`API_SPECIFICATION.md` §12.6) để không vượt thời gian chờ của rewrite trên Vercel. Đo thời gian thực tế ở giai đoạn 6.
 

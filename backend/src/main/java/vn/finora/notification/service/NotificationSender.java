@@ -9,6 +9,7 @@ import vn.finora.notification.entity.NotificationType;
 import vn.finora.notification.repository.NotificationRepository;
 import vn.finora.settings.dto.SettingsResponse;
 import vn.finora.settings.service.SettingsService;
+import vn.finora.settings.service.UserFormat;
 
 /** Ghi thông báo nếu người dùng bật nhóm đó và việc này chưa được báo (docs/ARCHITECTURE.md §9.2). */
 @Component
@@ -30,12 +31,12 @@ class NotificationSender {
 
     /** @param dedupKey xác định việc được báo; null là lần nào cũng báo */
     @Transactional(propagation = Propagation.MANDATORY)
-    public void send(Long userId, NotificationType type, String dedupKey, Function<NotificationFormat, Message> content) {
+    public void send(Long userId, NotificationType type, String dedupKey, Function<UserFormat, Message> content) {
         SettingsResponse preferences = settings.get(userId);
         if (!type.group().isEnabledIn(preferences.notifications())) {
             return;
         }
-        Message message = content.apply(NotificationFormat.of(preferences));
+        Message message = content.apply(UserFormat.of(preferences));
         notifications.insertIfNew(userId, type.name(), message.title(), message.body(), message.link(), dedupKey, clock.instant());
     }
 }

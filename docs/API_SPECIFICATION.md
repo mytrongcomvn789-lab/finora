@@ -881,7 +881,7 @@ Tham số chung:
 | `from`, `to` | bắt buộc (trừ `overview`); tối đa 5 năm (`422 REPORT_RANGE_TOO_LARGE`) |
 | `walletId` | lặp được |
 | `categoryId` | lặp được |
-| `type` | lặp được; với các tổng thu/chi chỉ `INCOME`/`EXPENSE` có tác dụng |
+| `type` | lặp được; với các tổng thu/chi chỉ `INCOME`/`EXPENSE` có tác dụng, giá trị khác bị bỏ qua (chỉ gửi `TRANSFER` thì như không lọc) |
 
 Mọi số liệu do `ReportCalculationService` tính, dùng chung cho Dashboard, báo cáo và xuất file. Thu chỉ tính `INCOME`, chi chỉ tính `EXPENSE`; `TRANSFER`/`ADJUSTMENT` không bao giờ vào tổng thu/chi; không tính giao dịch đã xoá.
 
@@ -916,7 +916,7 @@ Dữ liệu cho Dashboard. Tham số: `range` (`TODAY`, `THIS_WEEK`, `THIS_MONTH
 
 ### 12.2. `GET /reports/income-expense`
 
-Thêm tham số `groupBy` (`DAY`, `WEEK`, `MONTH`). Dùng cho báo cáo thu nhập, chi tiêu, báo cáo tháng (`groupBy=DAY`, khoảng một tháng) và báo cáo năm (`groupBy=MONTH`, khoảng một năm).
+Thêm tham số `groupBy` (`DAY`, `WEEK`, `MONTH`; bỏ trống thì chọn theo độ dài khoảng như `bucketUnit` ở §12.1). Mốc tuần là ngày thứ Hai, có thể nằm trước `from`, nhưng chỉ cộng giao dịch nằm trong khoảng lọc. Dùng cho báo cáo thu nhập, chi tiêu, báo cáo tháng (`groupBy=DAY`, khoảng một tháng) và báo cáo năm (`groupBy=MONTH`, khoảng một năm).
 
 ```json
 {
@@ -928,7 +928,7 @@ Thêm tham số `groupBy` (`DAY`, `WEEK`, `MONTH`). Dùng cho báo cáo thu nh�
 
 ### 12.3. `GET /reports/category`
 
-Thêm tham số `categoryType` (`INCOME`/`EXPENSE`, bắt buộc).
+Thêm tham số `categoryType` (`INCOME`/`EXPENSE`, bắt buộc); không dùng `type`.
 
 ```json
 { "from": "...", "to": "...", "categoryType": "EXPENSE", "total": "9650000.00",
@@ -950,7 +950,7 @@ Dòng tiền theo kỳ: thu, chi, ròng và luỹ kế ròng. Tham số `groupBy
 
 Tham số `walletId` bắt buộc (một ví). Gồm mọi loại giao dịch như biến động số dư (§12.4 PRD), lấy từ `ledger_entries`. `from`, `to` bắt buộc. `balanceSeries` có đủ mọi ngày trong khoảng, `balance` là số dư cuối ngày; ngày không có giao dịch thì bằng ngày trước.
 
-G4-5 trả `wallet`, `from`, `to`, `openingBalance`, `closingBalance`, `balanceSeries`; các trường còn lại thêm ở G6-8.
+`entries` phân trang bằng `page` và `size` (mặc định 50, tối đa 100), xếp từ cũ tới mới; trong cùng một ngày xếp theo id giao dịch. `balanceAfter` là số dư ngay sau bút toán đó. `totalOut` là số dương.
 
 ```json
 {
@@ -970,14 +970,16 @@ Trong `byType` và `entries`, `amount` là số có dấu theo bút toán của 
 
 ### 12.6. `GET /reports/export`
 
-Tham số: `format` (`XLSX` / `PDF`), `report` (`INCOME_EXPENSE`, `CATEGORY`, `CASH_FLOW`, `WALLET`, `TRANSACTIONS`) và đúng các tham số lọc của báo cáo tương ứng. `TRANSACTIONS` xuất danh sách giao dịch theo bộ lọc của `GET /transactions` (không phân trang, tối đa 10.000 dòng).
+Tham số: `format` (`XLSX` / `PDF`), `report` (`INCOME_EXPENSE`, `CATEGORY`, `CASH_FLOW`, `WALLET`, `TRANSACTIONS`) và đúng các tham số lọc của báo cáo tương ứng. `TRANSACTIONS` xuất danh sách giao dịch theo bộ lọc của `GET /transactions` (không phân trang, `from`/`to` không bắt buộc). `WALLET` nhận đúng một `walletId`; `TRANSACTIONS` nhận tối đa một. Tham số không thuộc báo cáo đang xuất thì bỏ qua.
+
+`TRANSACTIONS` và `WALLET` tối đa 10.000 dòng; nhiều hơn thì trả `422 REPORT_RANGE_TOO_LARGE`, không cắt bớt. `PDF` có từ G6-10; trước đó `format=PDF` trả `400`.
 
 Response `200`:
 
 - `Content-Type`: `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` hoặc `application/pdf`.
-- `Content-Disposition: attachment; filename="finora-<report>-<from>-<to>.<ext>"`.
+- `Content-Disposition: attachment; filename="finora-<report>-<from>-<to>.<ext>"`, ví dụ `finora-income-expense-2026-12-01-2026-12-31.xlsx`; không lọc ngày nào thì bỏ phần đó.
 
-Excel: Apache POI, cột tiền kiểu số định dạng `#,##0`. PDF: Thymeleaf + openhtmltopdf, nhúng font Be Vietnam Pro (A20). Lỗi: `400`, `422 REPORT_RANGE_TOO_LARGE`.
+Excel: Apache POI, cột tiền kiểu số định dạng `#,##0`; số hơn 15 chữ số ghi bằng chữ vì Excel không giữ đủ. Ngày theo định dạng trong Cài đặt. Đầu file ghi bộ lọc đã áp dụng. PDF: Thymeleaf + openhtmltopdf, nhúng font Be Vietnam Pro (A20). Lỗi: `400`, `422 REPORT_RANGE_TOO_LARGE`.
 
 ---
 

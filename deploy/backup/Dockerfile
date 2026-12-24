@@ -7,7 +7,7 @@ COPY --from=rclone /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
 COPY --chmod=755 backup.sh /usr/local/bin/backup
 COPY --chmod=755 schedule.sh /usr/local/bin/schedule
 USER postgres
-ENV TZ=Asia/Ho_Chi_Minh RCLONE_CONFIG=/tmp/rclone.conf
+ENV TZ=Asia/Ho_Chi_Minh RCLONE_CONFIG=/dev/null
 ENTRYPOINT []
 CMD ["schedule"]
 HEALTHCHECK --interval=60s --start-period=5s CMD test ! -e /tmp/backup-failed

@@ -19,7 +19,9 @@ services:
   storage:
     image: finora-backup
     build: ./backup
-    command: ["sh", "-c", "mkdir -p /tmp/s3/finora-backups && exec rclone serve s3 --addr :9000 --auth-key test-key,test-secret /tmp/s3"]
+    command: ["sh", "-c", "mkdir -p /var/lib/postgresql/data/finora-backups && exec rclone serve s3 --addr :9000 --auth-key test-key,test-secret /var/lib/postgresql/data"]
+    # Thư mục này trong image thuộc về tài khoản postgres nên ghi được
+    volumes: ["storage-data:/var/lib/postgresql/data"]
     healthcheck: { disable: true }
 
   mailpit:
@@ -30,3 +32,6 @@ services:
       MP_SMTP_REQUIRE_STARTTLS: "true"
       MP_SMTP_AUTH_ACCEPT_ANY: "true"
     ports: ["127.0.0.1:18025:8025"]
+
+volumes:
+  storage-data:

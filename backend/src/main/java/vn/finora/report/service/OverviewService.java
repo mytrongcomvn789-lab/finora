@@ -36,12 +36,12 @@ public class OverviewService {
         YearMonth lastMonth = YearMonth.from(range.to());
         DateRange trend = new DateRange(lastMonth.minusMonths(TREND_MONTHS - 1L).atDay(1), lastMonth.atEndOfMonth());
         return new OverviewResponse(range.from(), range.to(), wallets.totalBalance(userId), totals.income(), totals.expense(), totals.net(),
-                calculations.series(userId, unit, range).stream()
+                calculations.series(userId, unit, ReportFilter.of(range)).stream()
                         .map(bucket -> new SeriesPoint(bucket.start(), bucket.income(), bucket.expense())).toList(),
                 unit,
-                calculations.byCategory(userId, CategoryType.EXPENSE, range).stream()
+                calculations.byCategory(userId, CategoryType.EXPENSE, ReportFilter.of(range)).stream()
                         .map(c -> new CategoryExpense(c.categoryId(), c.name(), c.color(), c.icon(), c.total(), c.percent())).toList(),
-                calculations.series(userId, BucketUnit.MONTH, trend).stream()
+                calculations.series(userId, BucketUnit.MONTH, ReportFilter.of(trend)).stream()
                         .map(bucket -> new MonthlyExpense(YearMonth.from(bucket.start()), bucket.expense())).toList(),
                 budgets.current(userId),
                 wallets.findNegative(userId).stream()

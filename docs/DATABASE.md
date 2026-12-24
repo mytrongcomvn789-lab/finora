@@ -680,17 +680,18 @@ Danh sách ngân sách và lịch sử kỳ tính trong một truy vấn để t
 **6.6. Biến động số dư ví (báo cáo theo ví)**: `ledger_entries (wallet_id, entry_date)`
 
 ```sql
--- số dư đầu kỳ
-SELECT COALESCE(SUM(amount), 0) FROM ledger_entries
-WHERE wallet_id = :walletId AND user_id = :userId AND entry_date < :from;
-
--- biến động trong kỳ
-SELECT l.entry_date, l.amount, t.id, t.type, t.title
-FROM ledger_entries l JOIN transactions t ON t.id = l.transaction_id
-WHERE l.wallet_id = :walletId AND l.user_id = :userId
-  AND l.entry_date BETWEEN :from AND :to
-ORDER BY l.entry_date, l.id;
+-- từng bút toán kèm số dư ngay sau đó; id bút toán đổi khi sửa giao dịch nên xếp theo id giao dịch
+SELECT * FROM (
+  SELECT transaction_id, entry_date, amount,
+         SUM(amount) OVER (ORDER BY entry_date, transaction_id) AS balance
+  FROM ledger_entries
+  WHERE user_id = :userId AND wallet_id = :walletId AND entry_date <= :to) e
+WHERE entry_date >= :from
+ORDER BY entry_date, transaction_id
+LIMIT :limit OFFSET :offset;
 ```
+
+Số dư đầu kỳ, số dư cuối ngày và tổng theo loại cũng tính từ `ledger_entries` với cùng điều kiện ví.
 
 **6.7. Đối soát sổ cái (job hằng ngày và integration test)**
 

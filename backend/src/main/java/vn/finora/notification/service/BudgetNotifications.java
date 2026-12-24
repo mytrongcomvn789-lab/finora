@@ -9,6 +9,7 @@ import vn.finora.budget.dto.BudgetResponse.PeriodUsage;
 import vn.finora.budget.service.BudgetService;
 import vn.finora.notification.entity.NotificationType;
 import vn.finora.notification.service.NotificationSender.Message;
+import vn.finora.settings.service.UserFormat;
 import vn.finora.transaction.entity.TransactionType;
 import vn.finora.transaction.service.ExpenseRecordedEvent;
 import vn.finora.transaction.service.TransactionSnapshot;
@@ -52,7 +53,7 @@ class BudgetNotifications {
                         "/budgets/" + budget.id()));
     }
 
-    private static String body(BudgetResponse budget, PeriodUsage usage, boolean exceeded, NotificationFormat format) {
+    private static String body(BudgetResponse budget, PeriodUsage usage, boolean exceeded, UserFormat format) {
         String spent = "Đã chi %s trên %s".formatted(format.money(usage.spent()), format.money(budget.amount()));
         if (!exceeded) {
             // Làm tròn xuống: 99,99% không được hiện thành 100%

@@ -1,6 +1,7 @@
 package vn.finora.report;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -87,6 +88,32 @@ class WalletReportTest {
         assertThat(balances(bank, "2026-06-10", "2026-06-14"))
                 .containsExactly("700000.00", "700000.00", "950000.00", "-50000.00", "-50000.00");
         assertThat(balances(cash, "2026-06-12", "2026-06-14")).containsExactly("0.00", "1000000.00", "1000000.00");
+    }
+
+    @Test
+    void splitsMovementsByTypeAndListsEveryEntryWithItsBalance() throws Exception {
+        create("EXPENSE", bank, null, food, "200000", "2026-06-09"); // trước khoảng
+        create("TRANSFER", bank, cash, null, "1000000", "2026-06-13");
+        long rent = create("EXPENSE", bank, null, food, "100000", "2026-06-10");
+        create("INCOME", bank, null, money.category(user, "Lương", "INCOME"), "300000", "2026-06-10");
+        create("TRANSFER", cash, bank, null, "40000", "2026-06-14");
+
+        report(browser, bank, "2026-06-10", "2026-06-14").andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalIn").value("340000.00")).andExpect(jsonPath("$.totalOut").value("1100000.00"))
+                .andExpect(jsonPath("$.byType.INCOME").value("300000.00")).andExpect(jsonPath("$.byType.EXPENSE").value("-100000.00"))
+                .andExpect(jsonPath("$.byType.TRANSFER").value("-960000.00")).andExpect(jsonPath("$.byType.ADJUSTMENT").value("0.00"))
+                .andExpect(jsonPath("$.openingBalance").value("800000.00")).andExpect(jsonPath("$.closingBalance").value("40000.00"))
+                .andExpect(jsonPath("$.entries.totalElements").value(4))
+                .andExpect(jsonPath("$.entries.items[*].amount").value(contains("-100000.00", "300000.00", "-1000000.00", "40000.00")))
+                .andExpect(jsonPath("$.entries.items[*].balanceAfter").value(contains("700000.00", "1000000.00", "0.00", "40000.00")))
+                .andExpect(jsonPath("$.entries.items[0].transactionId").value(rent))
+                .andExpect(jsonPath("$.entries.items[0].displayTitle").value("Ăn uống"))
+                .andExpect(jsonPath("$.entries.items[2].type").value("TRANSFER"));
+
+        // Số dư ở trang sau vẫn cộng tiếp từ trang trước
+        browser.get("/api/v1/reports/wallet?walletId=%d&from=2026-06-10&to=2026-06-14&page=1&size=3".formatted(bank))
+                .andExpect(jsonPath("$.entries.totalPages").value(2)).andExpect(jsonPath("$.entries.items.length()").value(1))
+                .andExpect(jsonPath("$.entries.items[0].balanceAfter").value("40000.00"));
     }
 
     @Test

@@ -1,12 +1,13 @@
 package vn.finora.report.service;
 
 import java.time.LocalDate;
+import java.util.Locale;
 import vn.finora.common.time.DateRange;
 
 /** Đơn vị gộp số liệu theo thời gian. */
 public enum BucketUnit {
 
-    DAY, MONTH;
+    DAY, WEEK, MONTH;
 
     private static final int MAX_DAILY_BUCKETS = 62;
 
@@ -15,16 +16,29 @@ public enum BucketUnit {
         return range.days() <= MAX_DAILY_BUCKETS ? DAY : MONTH;
     }
 
+    /** @param chosen null khi người dùng không chọn */
+    public static BucketUnit orFitting(BucketUnit chosen, DateRange range) {
+        return chosen == null ? fitting(range) : chosen;
+    }
+
     LocalDate startOf(LocalDate date) {
-        return this == DAY ? date : date.withDayOfMonth(1);
+        return switch (this) {
+            case DAY -> date;
+            case WEEK -> DateRange.weekOf(date).from();
+            case MONTH -> date.withDayOfMonth(1);
+        };
     }
 
     LocalDate next(LocalDate bucket) {
-        return this == DAY ? bucket.plusDays(1) : bucket.plusMonths(1);
+        return switch (this) {
+            case DAY -> bucket.plusDays(1);
+            case WEEK -> bucket.plusWeeks(1);
+            case MONTH -> bucket.plusMonths(1);
+        };
     }
 
-    /** Tên đơn vị cho {@code date_trunc} của PostgreSQL. */
+    /** Tên đơn vị cho {@code date_trunc} của PostgreSQL; tuần ở đó cũng bắt đầu thứ Hai. */
     String sqlName() {
-        return this == DAY ? "day" : "month";
+        return name().toLowerCase(Locale.ROOT);
     }
 }

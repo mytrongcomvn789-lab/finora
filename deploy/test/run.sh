@@ -144,7 +144,8 @@ expect "App vẫn chạy, vẫn đăng nhập" 200
 
 echo "7. Log không lộ khoá"
 compose stop backend > /dev/null 2>&1
-curl -sk --max-time 3 --resolve api.localhost:18443:127.0.0.1 -o /dev/null -H "X-Finora-Proxy-Secret: $proxy_secret" "$api/auth/csrf" || true
+# Caddy giữ request 45 giây (Caddyfile) rồi mới ghi lỗi kèm header của request
+curl -sk --max-time 60 --resolve api.localhost:18443:127.0.0.1 -o /dev/null -H "X-Finora-Proxy-Secret: $proxy_secret" "$api/auth/csrf" || true
 sleep 1
 compose logs > "$work/all.log" 2>&1
 has "Caddy có ghi lỗi khi backend tắt" '"X-Finora-Client-Ip"\|"logger":"http.log.error"' "$(cat "$work/all.log")"

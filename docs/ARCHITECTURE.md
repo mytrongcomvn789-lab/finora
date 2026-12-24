@@ -562,6 +562,7 @@ Biến môi trường (secrets chỉ đến từ đây, không hard-code, không
 | `PROXY_SHARED_SECRET` | backend, frontend (server) | khoá ngẫu nhiên ≥ 32 byte để backend tin `X-Finora-Client-IP` (§5.1); hai phía cùng giá trị, không đặt tiền tố `NEXT_PUBLIC_` |
 | `BACKEND_URL` | frontend (server) | đích rewrite, ví dụ `https://api.<domain>`; local mặc định `http://localhost:${BACKEND_PORT}` |
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | docker compose | PostgreSQL local |
+| `COMPOSE_PROFILES`, `BACKUP_DIR` | docker compose | `backup` để bật sao lưu dữ liệu local hằng ngày; thư mục chứa bản sao lưu, mặc định `~/finora-backups` |
 | `COMPOSE_PROJECT_NAME` | docker compose | tên project, mặc định `finora`; tách container, network, volume giữa các worktree |
 | `POSTGRES_PORT` | docker compose, backend | cổng PostgreSQL trên máy, mặc định `5432` |
 | `BACKEND_PORT` | backend, frontend | cổng Spring Boot, mặc định `8080` |

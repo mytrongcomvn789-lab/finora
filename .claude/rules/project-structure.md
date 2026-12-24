@@ -40,6 +40,7 @@ finora/
 │           ├── entity/
 │           └── dto/
 │   └── src/main/resources/db/migration/   # Flyway: V1__init.sql, V2__...
+├── scripts/                    # script cho máy phát triển (khôi phục dữ liệu local)
 ├── deploy/                     # chạy production trên VPS: Compose, Caddy, sao lưu, script deploy (docs/DEPLOYMENT.md)
 └── design-reference/           # ảnh tham khảo design, chỉ có trên máy, không commit
 ```

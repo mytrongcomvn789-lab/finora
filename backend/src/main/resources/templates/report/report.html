@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title th:text="${title}">Báo cáo</title>
+  <!-- openhtmltopdf chỉ hiểu CSS 2.1 và một phần CSS 3 cho trang in; không có flex, grid, biến CSS -->
+  <style th:inline="none">
+    @page {
+      margin: 14mm 14mm 16mm;
+      @bottom-left { content: "Finora"; font-family: 'Be Vietnam Pro'; font-size: 8pt; color: #656b8a; }
+      @bottom-right { content: "Trang " counter(page) " / " counter(pages); font-family: 'Be Vietnam Pro'; font-size: 8pt; color: #656b8a; }
+    }
+    body { margin: 0; font-family: 'Be Vietnam Pro'; font-size: 9pt; line-height: 1.4; color: #18181b; }
+    h1 { margin: 0 0 6pt; font-size: 16pt; font-weight: 600; word-wrap: break-word; }
+    .filters { color: #656b8a; word-wrap: break-word; }
+    table { width: 100%; border-collapse: collapse; }
+    table.totals { width: 60%; margin-top: 12pt; }
+    table.totals td { padding: 2pt 0; }
+    table.data { table-layout: fixed; -fs-table-paginate: paginate; }
+    table.data th, table.data td { padding: 4pt; text-align: left; vertical-align: top; word-wrap: break-word; }
+    table.data th { border-bottom: 1pt solid #18181b; font-weight: 600; }
+    table.data td { border-bottom: 0.5pt solid #e8eaed; }
+    table.data tr { page-break-inside: avoid; }
+    table.data .date { white-space: nowrap; }
+    table.data .number, table.totals .number { text-align: right; }
+    table.data .total td, table.totals .number { font-weight: 600; }
+    .unit, .empty { margin: 14pt 0 4pt; color: #656b8a; }
+  </style>
+  <!-- Khổ giấy đặt ở @page chung: với @page có tên, bảng vẫn bị dàn theo bề ngang của khổ dọc -->
+  <style th:text="|@page { size: A4 ${wide ? 'landscape' : 'portrait'}; }|"></style>
+</head>
+<body>
+  <h1 th:text="${title}">Báo cáo</h1>
+  <div class="filters" th:each="line : ${filters}" th:text="${line}">Thời gian: 01/06/2026 – 30/06/2026</div>
+  <table class="totals" th:unless="${totals.isEmpty()}">
+    <tr th:each="total : ${totals}">
+      <td th:text="${total[0]}">Tổng thu</td>
+      <td class="number" th:text="${total[1]}">1.000.000 ₫</td>
+    </tr>
+  </table>
+  <p class="unit" th:unless="${rows.isEmpty()}">Số tiền trong bảng tính bằng đồng (₫).</p>
+  <table class="data" th:unless="${rows.isEmpty()}">
+    <colgroup><col th:each="width : ${widths}" th:style="|width: ${width}|"/></colgroup>
+    <thead>
+      <tr><th th:each="label, i : ${labels}" th:class="${classes[i.index]}" th:text="${label}">Ngày</th></tr>
+    </thead>
+    <tbody>
+      <tr th:each="row : ${rows}"><td th:each="cell, i : ${row}" th:class="${classes[i.index]}" th:text="${cell}">1.000.000</td></tr>
+      <tr class="total" th:if="${totalRow}"><td th:each="cell, i : ${totalRow}" th:class="${classes[i.index]}" th:text="${cell}">1.000.000</td></tr>
+    </tbody>
+  </table>
+  <p class="empty" th:if="${rows.isEmpty()}">Không có dữ liệu phù hợp với bộ lọc.</p>
+</body>
+</html>

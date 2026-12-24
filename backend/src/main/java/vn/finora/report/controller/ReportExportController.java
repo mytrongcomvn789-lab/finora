@@ -63,7 +63,7 @@ public class ReportExportController {
         ExportedFile file = exports.export(userId, format, report,
                 new ExportCriteria(from, to, walletId, categoryType, groupBy, transactions, TransactionFilter.checkSort(sort)));
         return ResponseEntity.ok()
-                .contentType(XLSX)
+                .contentType(format == ExportFormat.PDF ? MediaType.APPLICATION_PDF : XLSX)
                 .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(file.name()).build().toString())
                 .body(file.content());
     }

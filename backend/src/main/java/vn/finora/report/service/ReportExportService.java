@@ -15,10 +15,12 @@ public class ReportExportService {
 
     private final ReportDocuments documents;
     private final XlsxWriter xlsx;
+    private final PdfWriter pdf;
 
-    ReportExportService(ReportDocuments documents, XlsxWriter xlsx) {
+    ReportExportService(ReportDocuments documents, XlsxWriter xlsx, PdfWriter pdf) {
         this.documents = documents;
         this.xlsx = xlsx;
+        this.pdf = pdf;
     }
 
     public record ExportedFile(String name, byte[] content) {
@@ -28,6 +30,7 @@ public class ReportExportService {
         ReportDocument document = documents.build(userId, report, criteria);
         byte[] content = switch (format) {
             case XLSX -> xlsx.write(document);
+            case PDF -> pdf.write(document);
         };
         return new ExportedFile(fileName(report, criteria.from(), criteria.to()) + "." + slug(format), content);
     }

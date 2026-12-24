@@ -199,7 +199,7 @@ Thông báo ngân sách và mục tiêu được nối ở GĐ6 (G6-7).
 | G6-7 | (Đã xong) Listener `AFTER_COMMIT`: ngân sách (ngưỡng, kỳ hiện tại), mục tiêu hoàn thành, định kỳ (chờ, hết hạn, lỗi, sắp tới), tài khoản | BE | G6-6, G6-4 | ⛓ |
 | G6-8 | (Đã xong) Báo cáo: `income-expense`, `category`, `cash-flow`, `wallet` (phần còn lại, xem G4-5) | BE | G4-1 | ∥ |
 | G6-9 | (Đã xong) Xuất Excel (POI) | BE | G6-8 | ∥ |
-| G6-10 | Xuất PDF (Thymeleaf + openhtmltopdf, font tiếng Việt); đo thời gian qua rewrite Vercel | BE | G6-8 | ∥ |
+| G6-10 | (Đã xong) Xuất PDF (Thymeleaf + openhtmltopdf, font tiếng Việt). Đo thời gian qua rewrite Vercel chuyển sang G8-4 | BE | G6-8 | ∥ |
 | G6-11 | (Đã xong) Trang Giao dịch định kỳ, chi tiết, khối chờ xác nhận | FE | G6-4 | ∥ |
 | G6-12 | Trang Báo cáo (4 tab, bộ lọc trên URL, xuất file) | FE | G6-8, G6-9, G6-10 | ∥ |
 | G6-13 | (Đã xong) `NotificationBell` (hỏi định kỳ 60 giây), trang Thông báo | FE | G6-6 | ∥ |
@@ -242,7 +242,7 @@ Thông báo ngân sách và mục tiêu được nối ở GĐ6 (G6-7).
 | G8-1 | Môi trường production: PostgreSQL, biến môi trường, quyền file secrets, domain + HTTPS; chạy lại các kiểm tra của G1-9 trên VPS thật (cookie, CSRF, IP client, giả IP khi gọi thẳng, IPv6 qua reverse proxy); thay `BACKEND_URL` và `PROXY_SHARED_SECRET` trên Vercel | Hạ tầng | GĐ7 | ⛓ |
 | G8-2 | Sao lưu `pg_dump` hằng ngày ra lưu trữ ngoài VPS; diễn tập khôi phục một lần | Hạ tầng | G8-1 | ∥ |
 | G8-3 | Pipeline deploy backend (build, chạy migration, khởi động lại) và frontend (Vercel) | Hạ tầng | G8-1 | ∥ |
-| G8-4 | Kiểm thử trên production: chạy lại kịch bản Playwright chính trên domain thật; kiểm tra email đặt lại mật khẩu, avatar R2, bộ lập lịch chạy đúng giờ VN, log | Hạ tầng | G8-3 | ⛓ |
+| G8-4 | Kiểm thử trên production: chạy lại kịch bản Playwright chính trên domain thật; kiểm tra email đặt lại mật khẩu, avatar R2, bộ lập lịch chạy đúng giờ VN, log; đo thời gian xuất Excel và PDF 10.000 dòng qua rewrite Vercel | Hạ tầng | G8-3 | ⛓ |
 | G8-5 | Mời người dùng thử, thu phản hồi (form đơn giản hoặc trao đổi trực tiếp) | | G8-4 | ⛓ |
 | G8-6 | Hoàn thiện tài liệu: README vận hành, cập nhật 5 tài liệu theo thực tế | Tài liệu | G8-4 | ∥ |
 

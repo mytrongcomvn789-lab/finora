@@ -68,7 +68,7 @@ class XlsxWriter {
 
         Row header = sheet.createRow(next++);
         for (int i = 0; i < columns.size(); i++) {
-            text(header, i, columns.get(i).label(), isNumber(columns.get(i).format()) ? styles.numberHeader : styles.header);
+            text(header, i, columns.get(i).label(), columns.get(i).format().isNumber() ? styles.numberHeader : styles.header);
         }
         sheet.createFreezePane(0, next);
         for (List<Object> values : document.rows()) {
@@ -114,10 +114,6 @@ class XlsxWriter {
         Cell cell = row.createCell(column);
         cell.setCellStyle(style);
         cell.setCellValue(text);
-    }
-
-    private static boolean isNumber(Format format) {
-        return format == Format.COUNT || format == Format.MONEY || format == Format.PERCENT;
     }
 
     /** Tính bằng số ký tự. */
@@ -173,7 +169,7 @@ class XlsxWriter {
                 }
                 style.setVerticalAlignment(VerticalAlignment.TOP);
                 style.setWrapText(format == Format.LONG_TEXT);
-                if (isNumber(format)) {
+                if (format.isNumber()) {
                     style.setAlignment(HorizontalAlignment.RIGHT);
                 } else if (format == Format.DATE || format == Format.MONTH) {
                     style.setAlignment(HorizontalAlignment.LEFT);

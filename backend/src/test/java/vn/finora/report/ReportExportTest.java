@@ -13,6 +13,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.cos.COSName;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.font.PDFont;
+import org.apache.pdfbox.text.PDFTextStripper;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.DataFormatter;
@@ -73,6 +78,20 @@ class ReportExportTest {
 
     private byte[] download(String query) throws Exception {
         return browser.get("/api/v1/reports/export?format=XLSX&" + query).andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
+    }
+
+    private byte[] pdf(String query) throws Exception {
+        return browser.get("/api/v1/reports/export?format=PDF&" + query).andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", "application/pdf")).andReturn().getResponse().getContentAsByteArray();
+    }
+
+    /** Mỗi dòng bảng là một dòng chữ, các ô cách nhau bằng dấu cách. */
+    private static List<String> pdfLines(byte[] file) throws IOException {
+        try (PDDocument document = Loader.loadPDF(file)) {
+            PDFTextStripper stripper = new PDFTextStripper();
+            stripper.setSortByPosition(true);
+            return stripper.getText(document).lines().map(line -> line.replace('\u00A0', ' ').strip()).toList();
+        }
     }
 
     /** Mỗi dòng nối bằng " | ", theo đúng chữ Excel hiển thị. */
@@ -146,6 +165,54 @@ class ReportExportTest {
                 "2026-06-12 | Chi | phở gà | Ăn uống | Ví BANK |  | 45,000", "2026-06-10 | Chi | Phở bò | Ăn uống | Ví BANK |  | 50,000");
     }
 
+    /** T-REP-4. */
+    @Test
+    void pdfShowsVietnameseTextAndTheSameNumbers() throws Exception {
+        create("INCOME", bank, null, money.category(user, "Lương", "INCOME"), "18000001", "2026-06-05", "");
+        create("EXPENSE", bank, null, food, "3400002", "2026-06-06", "");
+        byte[] file = pdf("report=INCOME_EXPENSE&" + JUNE);
+        assertThat(pdfLines(file)).contains("Báo cáo thu chi", "Thời gian: 01/06/2026 – 30/06/2026", "Ngày xuất: 15/06/2026",
+                "Tổng thu 18.000.001 ₫", "Tổng chi 3.400.002 ₫", "Dòng tiền ròng 14.599.999 ₫", "Ngày Thu Chi Ròng",
+                "06/06/2026 0 3.400.002 -3.400.002", "Tổng 18.000.001 3.400.002 14.599.999", "Số tiền trong bảng tính bằng đồng (₫).");
+        try (PDDocument document = Loader.loadPDF(file)) {
+            assertThat(document.getDocumentInformation().getTitle()).isEqualTo("Báo cáo thu chi");
+            for (COSName name : document.getPage(0).getResources().getFontNames()) {
+                PDFont font = document.getPage(0).getResources().getFont(name);
+                assertThat(font.isEmbedded()).as(font.getName()).isTrue();
+            }
+        }
+        assertThat(pdfLines(pdf("report=CATEGORY&categoryType=EXPENSE&" + JUNE))).contains("Chi tiêu theo danh mục", "Ăn uống 1 3.400.002 100%");
+    }
+
+    @Test
+    void pdfFollowsUserFormatsAndRepeatsTheHeaderOnEveryLandscapePage() throws Exception {
+        jdbc.update("UPDATE user_preferences SET date_format = 'YYYY_MM_DD', number_format = 'COMMA_GROUPING' WHERE user_id = ?", user);
+        for (int i = 0; i < 40; i++) {
+            create("EXPENSE", cash, null, food, "1250000", "2026-06-10", "Phở số " + i);
+        }
+        byte[] file = pdf("report=TRANSACTIONS&walletId=" + cash);
+        assertThat(pdfLines(file)).contains("2026-06-10 Chi Phở số 39 Ăn uống Ví CASH 1,250,000");
+        try (PDDocument document = Loader.loadPDF(file)) {
+            int pages = document.getNumberOfPages();
+            assertThat(pages).isGreaterThan(1);
+            assertThat(document.getPage(0).getMediaBox().getWidth()).isGreaterThan(document.getPage(0).getMediaBox().getHeight());
+            assertThat(pdfLines(file).stream().filter(line -> line.startsWith("Ngày Loại Tên giao dịch"))).hasSize(pages);
+            assertThat(pdfLines(file)).anyMatch(line -> line.contains("Trang " + pages + " / " + pages));
+        }
+        assertThat(pdfLines(pdf("report=CASH_FLOW&groupBy=MONTH&" + JUNE))).contains("2026-06 0 50,000,000 -50,000,000 -50,000,000");
+    }
+
+    /** Người dùng gõ gì vào tên giao dịch thì file vẫn phải tạo được, và chữ đó không thành HTML. */
+    @Test
+    void pdfSurvivesAnyTitle() throws Exception {
+        create("EXPENSE", cash, null, food, "1", "2026-06-10", "<b>A&B</b> \\u0001x");
+        create("EXPENSE", cash, null, food, "2", "2026-06-11", "Bie\u0302\u0301u 🎁\uFE0F mẹ");
+        create("EXPENSE", cash, null, food, "3", "2026-06-12", "A".repeat(100));
+        assertThat(pdfLines(pdf("report=TRANSACTIONS&walletId=" + cash))).contains("10/06/2026 Chi <b>A&B</b> x Ăn uống Ví CASH 1",
+                "11/06/2026 Chi Biếu ? mẹ Ăn uống Ví CASH 2");
+        assertThat(pdfLines(pdf("report=TRANSACTIONS&q=khongco"))).contains("Danh sách giao dịch", "Không có dữ liệu phù hợp với bộ lọc.");
+    }
+
     @Test
     void textIsNeverAFormulaAndHugeAmountsKeepEveryDigit() throws Exception {
         create("INCOME", bank, null, money.category(user, "Lương", "INCOME"), "12345678901234567", "2026-06-10", "=1+1");
@@ -189,7 +256,7 @@ class ReportExportTest {
 
     @ParameterizedTest
     @CsvSource({
-            "format=PDF&report=CASH_FLOW&from=2026-06-01&to=2026-06-30, format",
+            "format=DOCX&report=CASH_FLOW&from=2026-06-01&to=2026-06-30, format",
             "format=XLSX, report",
             "format=XLSX&report=INCOME_EXPENSE, from",
             "format=XLSX&report=CATEGORY&from=2026-06-01&to=2026-06-30, categoryType",

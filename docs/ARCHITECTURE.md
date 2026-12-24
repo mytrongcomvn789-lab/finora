@@ -27,7 +27,7 @@ flowchart LR
     end
     N -->|HTTPS rewrite /api/v1/*<br/>Cookie, X-XSRF-TOKEN, X-Finora-*| B
     subgraph VPS
-        RP[Reverse proxy Caddy/Nginx<br/>TLS] --> B[Spring Boot API<br/>Java 21]
+        RP[Caddy<br/>TLS] --> B[Spring Boot API<br/>Java 21]
         B --> S[Bộ lập lịch<br/>@Scheduled]
     end
     N -.-> RP
@@ -285,7 +285,7 @@ Bucket4j in-memory (một instance backend), khoá theo IP, theo email đã chu�
 - Trang web: `next.config.ts` đặt `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin` (riêng trang đặt lại mật khẩu là `no-referrer` vì địa chỉ có token), `Permissions-Policy`, `Cross-Origin-Opener-Policy`. Response của `/api` dùng header mặc định của Spring Security, kèm `Cache-Control: no-store`.
 - CSP chỉ cho tải và gửi dữ liệu trong domain của Finora, cấm nhúng vào trang khác. Thêm dịch vụ ngoài (ví dụ ảnh đại diện trên R2) thì phải thêm domain vào `img-src` hoặc `connect-src`, nếu không trình duyệt chặn.
 - CSP vẫn cho script viết thẳng trong HTML (`'unsafe-inline'`), vì Next.js và next-themes cần. Chặn được bằng nonce, nhưng khi đó mọi trang phải dựng lại ở mỗi lần mở, không còn trang tĩnh. Chống chèn mã dựa vào việc React và Thymeleaf luôn hiện dữ liệu người dùng như chữ: không dùng `dangerouslySetInnerHTML` hay `th:utext`.
-- HSTS do Vercel đặt; reverse proxy của backend cấu hình ở giai đoạn 8.
+- HSTS của trang web do Vercel đặt, của `api.<domain>` do Caddy đặt (`deploy/caddy/Caddyfile`).
 - Test Playwright dùng `support.ts` tự hỏng nếu trang nào bị CSP chặn thứ gì.
 
 ---
@@ -567,7 +567,12 @@ Biến môi trường (secrets chỉ đến từ đây, không hard-code, không
 | `BACKEND_PORT` | backend, frontend | cổng Spring Boot, mặc định `8080` |
 | `FRONTEND_PORT` | frontend, Playwright | cổng Next.js dev, mặc định `3000` |
 
-Production: biến môi trường của backend nằm trong file `EnvironmentFile` của systemd hoặc `.env` của docker compose trên VPS, quyền `600`; biến frontend khai báo trong Vercel. Sao lưu: `pg_dump` hằng ngày ra lưu trữ ngoài VPS (giai đoạn 8).
+Production: biến của backend nằm trong `deploy/.env` trên VPS, quyền `600` (mẫu: `deploy/.env.example`); biến frontend khai báo trong Vercel. Các bước cài và vận hành: `DEPLOYMENT.md`. Những điểm chính của `deploy/`:
+
+- `compose.yml`: chỉ Caddy mở cổng ra Internet. Backend chạy bằng tài khoản thường, ổ đĩa chỉ đọc; database dùng tài khoản `finora` không có quyền quản trị.
+- Caddy bỏ `X-Finora-Proxy-Secret` khỏi log lỗi, đặt HSTS cho `api.<domain>`, và giữ request chờ trong lúc backend khởi động lại.
+- `release.sh` sao lưu trước khi đổi phiên bản và quay về bản cũ nếu bản mới không chạy được. Flyway không quay lui, nên migration phải để bản backend liền trước vẫn chạy được: thêm cột trước, xoá cột ở lần deploy sau.
+- `vercel.json` đặt vùng chạy `sin1` (Singapore). Vùng mặc định ở Mỹ làm mỗi lần gọi `/api` phải đi vòng qua Mỹ.
 
 ### 13.1. Cổng và project Docker Compose theo `.env` (chạy nhiều worktree)
 

@@ -15,6 +15,7 @@ finora/
 │   ├── API_SPECIFICATION.md
 │   ├── UI_GUIDELINES.md
 │   ├── DEVELOPMENT_ROADMAP.md
+│   ├── DEPLOYMENT.md           # cài server, deploy, sao lưu, khôi phục
 │   └── prompts/                # các prompt dùng để giao việc cho Claude Code
 ├── frontend/                   # Next.js
 │   └── src/
@@ -39,6 +40,7 @@ finora/
 │           ├── entity/
 │           └── dto/
 │   └── src/main/resources/db/migration/   # Flyway: V1__init.sql, V2__...
+├── deploy/                     # chạy production trên VPS: Compose, Caddy, sao lưu, script deploy (docs/DEPLOYMENT.md)
 └── design-reference/           # ảnh tham khảo design, chỉ có trên máy, không commit
 ```
 

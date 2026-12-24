@@ -1,0 +1,110 @@
+# Finora trên server: PostgreSQL, backend, Caddy (HTTPS) và sao lưu. Hướng dẫn: docs/DEPLOYMENT.md.
+# Tên project khác với docker-compose.yml ở gốc repo, để lỡ chạy nhầm trên máy phát triển cũng không đụng database ở đó.
+name: finora-prod
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 10m, max-file: "5" }
+
+services:
+  postgres:
+    image: postgres:17.12
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?}
+      FINORA_DB_PASSWORD: ${DB_PASSWORD:?}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./postgres:/docker-entrypoint-initdb.d:ro
+    # Không mở cổng ra ngoài: chỉ các container ở đây kết nối được
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U finora -d finora"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 60s
+    mem_limit: 512m
+    security_opt: ["no-new-privileges:true"]
+    logging: *logging
+
+  backend:
+    image: ${BACKEND_IMAGE:-ghcr.io/mytrongcomvn789-lab/finora-backend}:${IMAGE_TAG:?Chua co IMAGE_TAG, hay deploy bang deploy.sh}
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://postgres:5432/finora
+      DB_USERNAME: finora
+      DB_PASSWORD: ${DB_PASSWORD:?}
+      APP_BASE_URL: ${APP_BASE_URL:?}
+      PROXY_SHARED_SECRET: ${PROXY_SHARED_SECRET:?}
+      SMTP_HOST: ${SMTP_HOST:?}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:?}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:?}
+      MAIL_FROM: ${MAIL_FROM:?}
+    # Heap là 60% số này (backend/Dockerfile); xuất PDF 10.000 dòng cần khoảng 512 MB heap
+    mem_limit: 900m
+    stop_grace_period: 40s
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logging
+
+  caddy:
+    image: caddy:2.11.9
+    restart: unless-stopped
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      # Mount cả thư mục: git thay file bằng file mới, mount riêng một file thì container vẫn thấy bản cũ
+      - ./caddy:/etc/caddy:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    mem_limit: 128m
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logging
+
+  backup:
+    build: ./backup
+    image: finora-backup
+    restart: unless-stopped
+    init: true
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      PGHOST: postgres
+      PGUSER: finora
+      PGDATABASE: finora
+      PGPASSWORD: ${DB_PASSWORD:?}
+      BACKUP_BUCKET: ${BACKUP_S3_BUCKET:?}
+      BACKUP_PING_URL: ${BACKUP_PING_URL:-}
+      RCLONE_CONFIG_REMOTE_TYPE: s3
+      RCLONE_CONFIG_REMOTE_PROVIDER: ${BACKUP_S3_PROVIDER:-Cloudflare}
+      RCLONE_CONFIG_REMOTE_ENDPOINT: ${BACKUP_S3_ENDPOINT:?}
+      RCLONE_CONFIG_REMOTE_ACCESS_KEY_ID: ${BACKUP_S3_ACCESS_KEY_ID:?}
+      RCLONE_CONFIG_REMOTE_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_ACCESS_KEY:?}
+      # Khoá chỉ có quyền trên một bucket nên không được kiểm tra hay tạo bucket
+      RCLONE_CONFIG_REMOTE_NO_CHECK_BUCKET: "true"
+    mem_limit: 256m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logging
+
+networks:
+  default:
+    # Để Caddy thấy đúng IP của người gọi qua IPv6
+    enable_ipv6: true
+
+volumes:
+  postgres-data:
+  caddy-data:
+  caddy-config:

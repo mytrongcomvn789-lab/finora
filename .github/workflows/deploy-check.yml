@@ -1,0 +1,38 @@
+name: Deploy check
+
+# Dựng thử cả hệ thống production trên máy ảo của GitHub, chỉ khi thay đổi có thể làm hỏng việc triển khai
+on:
+  pull_request:
+    paths:
+      - deploy/**
+      - backend/Dockerfile
+      - backend/.dockerignore
+      - backend/build.gradle.kts
+      - backend/src/main/resources/application*.yml
+      - backend/src/main/resources/db/migration/**
+      - .github/workflows/deploy*.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: shellcheck --severity=warning deploy/*.sh deploy/*/*.sh
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: ./gradlew bootJar --console=plain
+        working-directory: backend
+      - run: deploy/test/run.sh

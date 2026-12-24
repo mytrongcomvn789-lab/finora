@@ -1,0 +1,31 @@
+{
+	# Caddy ghi cả header của request vào log lỗi (ví dụ khi backend đang khởi động lại): bỏ khoá giữa Vercel và backend
+	log {
+		format filter {
+			request>headers>X-Finora-Proxy-Secret delete
+		}
+	}
+}
+
+# Có DNS trỏ về server là Caddy tự xin và gia hạn chứng chỉ HTTPS
+{$API_DOMAIN} {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+		-Via
+	}
+	request_body {
+		max_size 1MB
+	}
+	handle /api/* {
+		reverse_proxy backend:8080 {
+			# Backend khởi động lại khi deploy: giữ request chờ thay vì báo lỗi. Chỉ thử lại khi chưa kết nối được,
+			# nên không có request nào bị gửi hai lần
+			lb_try_duration 45s
+			lb_try_interval 500ms
+		}
+	}
+	handle {
+		respond 404
+	}
+}

@@ -38,3 +38,6 @@ bin/
 
 # ảnh tham khảo design (nội dung của bên thứ ba, chỉ giữ local)
 design-reference/
+
+# deploy/test/run.sh
+deploy/test/.work/

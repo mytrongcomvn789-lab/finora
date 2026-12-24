@@ -237,6 +237,8 @@ Thông báo ngân sách và mục tiêu được nối ở GĐ6 (G6-7).
 
 **Mục tiêu**: Finora MVP chạy trực tuyến.
 
+**Đã chuẩn bị (24/12/2026)**: bộ file trong `deploy/`, workflow `Deploy` và hướng dẫn `DEPLOYMENT.md` cho G8-1 đến G8-3, thử bằng `deploy/test/run.sh`. Chưa có việc nào xong, vì còn cần VPS, tên miền, dịch vụ email và R2.
+
 | Mã | Việc | Phía | Cần trước | |
 |---|---|---|---|---|
 | G8-1 | Môi trường production: PostgreSQL, biến môi trường, quyền file secrets, domain + HTTPS; chạy lại các kiểm tra của G1-9 trên VPS thật (cookie, CSRF, IP client, giả IP khi gọi thẳng, IPv6 qua reverse proxy); thay `BACKEND_URL` và `PROXY_SHARED_SECRET` trên Vercel | Hạ tầng | GĐ7 | ⛓ |

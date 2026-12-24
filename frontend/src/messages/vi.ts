@@ -7,6 +7,8 @@ export const vi = {
   common: {
     save: "Lưu",
     retry: "Thử lại",
+    loading: "Đang tải dữ liệu",
+    offline: "Mất kết nối mạng, đang chờ kết nối lại",
     toasts: "Thông báo của ứng dụng",
     close: "Đóng",
     cancel: "Huỷ",
@@ -544,6 +546,7 @@ export const vi = {
     period: "Kỳ",
     day: "Ngày",
     month: "Tháng",
+    tableOf: (title: string) => `Bảng ${title}`,
     showTable: "Xem bảng số liệu",
     otherCategories: (count: number) => `${count} danh mục còn lại`,
   },
@@ -588,6 +591,11 @@ export const vi = {
   },
   // Lỗi nghiệp vụ đã có thông điệp tiếng Việt từ backend; đây là lỗi backend không trả lời được
   errors: {
+    notFoundTitle: "Không tìm thấy trang",
+    notFound: "Địa chỉ này không đúng hoặc trang đã được chuyển đi nơi khác.",
+    crashTitle: "Trang gặp sự cố",
+    crash: "Dữ liệu đã lưu của bạn không bị ảnh hưởng. Hãy thử lại, nếu vẫn lỗi thì tải lại trang.",
+    goHome: "Về trang Tổng quan",
     network: "Không kết nối được tới máy chủ. Vui lòng kiểm tra mạng rồi thử lại.",
     unexpected: "Hệ thống gặp lỗi, vui lòng thử lại sau.",
   },

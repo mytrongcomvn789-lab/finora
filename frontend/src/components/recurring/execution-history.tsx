@@ -48,7 +48,7 @@ function Row({ item, returnTo }: { item: Execution; returnTo: string }) {
       <span className="w-24 shrink-0 font-medium tabular-nums">{date}</span>
       <Badge variant={VARIANTS[status]}>{text.executionStatuses[status]}</Badge>
       {/* Kỳ không có giao dịch thì số tiền chưa hề được ghi */}
-      <Money value={amount} className={cn("ml-auto", recorded && transactionId !== null ? "font-medium" : "text-subtle")} />
+      <Money value={amount} className={cn("ml-auto", recorded && transactionId !== null ? "font-medium" : "text-muted-foreground")} />
       {transactionId !== null && (
         <Link href={editPath(transactionId, returnTo)} aria-label={text.openTransaction(date)} className={cn(buttonVariants({ variant: "ghost" }), "-mr-2 size-11 px-0")}>
           <ChevronRight aria-hidden size={20} strokeWidth={1.5} />

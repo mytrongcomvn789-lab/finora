@@ -172,6 +172,7 @@ Vượt → `429 RATE_LIMITED` kèm header `Retry-After` (giây).
 | `RECURRING_START_IN_PAST` | 422 | Ngày bắt đầu trước hôm nay |
 | `EXECUTION_NOT_PENDING` | 409 | Kỳ không còn ở trạng thái chờ xác nhận |
 | `REPORT_RANGE_TOO_LARGE` | 422 | Khoảng thời gian báo cáo/xuất file quá dài |
+| `EXPORT_IN_PROGRESS` | 409 | Người dùng đang xuất một file khác |
 
 ---
 
@@ -980,7 +981,7 @@ Response `200`:
 - `Content-Type`: `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` hoặc `application/pdf`.
 - `Content-Disposition: attachment; filename="finora-<report>-<from>-<to>.<ext>"`, ví dụ `finora-income-expense-2026-12-01-2026-12-31.xlsx`; không lọc ngày nào thì bỏ phần đó.
 
-Excel: Apache POI, cột tiền kiểu số định dạng `#,##0`; số hơn 15 chữ số ghi bằng chữ vì Excel không giữ đủ. Ngày theo định dạng trong Cài đặt. Đầu file ghi bộ lọc đã áp dụng. PDF: Thymeleaf + openhtmltopdf, nhúng font Be Vietnam Pro (A20); tiền và ngày theo định dạng trong Cài đặt, khổ dọc, riêng `TRANSACTIONS` khổ ngang; ký tự font không có (biểu tượng cảm xúc, chữ Hán) hiện thành `?`. Lỗi: `400`, `422 REPORT_RANGE_TOO_LARGE`, `429 RATE_LIMITED` (§1.8).
+Excel: Apache POI, cột tiền kiểu số định dạng `#,##0`; số hơn 15 chữ số ghi bằng chữ vì Excel không giữ đủ. Ngày theo định dạng trong Cài đặt. Đầu file ghi bộ lọc đã áp dụng. PDF: Thymeleaf + openhtmltopdf, nhúng font Be Vietnam Pro (A20); tiền và ngày theo định dạng trong Cài đặt, khổ dọc, riêng `TRANSACTIONS` khổ ngang; ký tự font không có (biểu tượng cảm xúc, chữ Hán) hiện thành `?`. Lỗi: `400`, `409 EXPORT_IN_PROGRESS` (mỗi người chỉ xuất một file tại một thời điểm), `422 REPORT_RANGE_TOO_LARGE`, `429 RATE_LIMITED` (§1.8).
 
 ---
 

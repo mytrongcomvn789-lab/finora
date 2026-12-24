@@ -49,7 +49,8 @@ public enum ErrorCode {
     RECURRING_NOT_ACTIVE(HttpStatus.CONFLICT, "Quy tắc định kỳ không ở trạng thái phù hợp"),
     RECURRING_START_IN_PAST(HttpStatus.UNPROCESSABLE_CONTENT, "Ngày bắt đầu không được trước hôm nay"),
     EXECUTION_NOT_PENDING(HttpStatus.CONFLICT, "Kỳ này không còn chờ xác nhận"),
-    REPORT_RANGE_TOO_LARGE(HttpStatus.UNPROCESSABLE_CONTENT, "Khoảng thời gian quá dài");
+    REPORT_RANGE_TOO_LARGE(HttpStatus.UNPROCESSABLE_CONTENT, "Khoảng thời gian quá dài"),
+    EXPORT_IN_PROGRESS(HttpStatus.CONFLICT, "Bạn đang xuất một file khác, vui lòng chờ file đó xong rồi thử lại");
 
     private final HttpStatus status;
     private final String title;

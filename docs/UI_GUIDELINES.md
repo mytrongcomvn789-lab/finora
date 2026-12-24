@@ -240,7 +240,8 @@ Cảnh báo nghiệp vụ:
 
 - Ví âm: badge `expense` "Số dư âm" trên thẻ ví và dòng cảnh báo trên Dashboard (§8.6 PRD).
 - Ngân sách gần hết/vượt: badge `warning`/`expense` + icon.
-- Không có mạng: banner mỏng đầu trang "Mất kết nối, đang thử lại".
+- Không có mạng: `OfflineBanner`, banner mỏng đầu trang "Mất kết nối mạng, đang chờ kết nối lại". Mọi request tạm dừng và tự gửi tiếp khi có mạng.
+- Địa chỉ không có: `not-found.tsx`. Code giao diện bị lỗi: `error.tsx` (`CrashPage`), trong ứng dụng vẫn giữ thanh điều hướng.
 
 ---
 
@@ -270,6 +271,8 @@ Toàn bộ định dạng nằm trong `lib/money.ts` và `lib/date.ts`, đọc t
 - Vùng chạm tối thiểu 44×44px trên mobile.
 - `lang="vi"` trên `<html>`. Số đếm thông báo có `aria-label` ("3 thông báo chưa đọc").
 - Biểu đồ có tóm tắt chữ (§6.1).
+- Khối giữ chỗ khi tải không có chữ, nên `LoadingStatus` báo "Đang tải dữ liệu" cho trình đọc màn hình.
+- `tests/e2e/accessibility.spec.ts` quét mọi trang bằng axe ở cả hai chế độ màu, trên máy tính và điện thoại. Thêm trang mới thì thêm đường dẫn vào đó.
 
 ---
 

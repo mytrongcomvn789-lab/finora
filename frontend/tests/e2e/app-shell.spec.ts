@@ -1,11 +1,9 @@
-import { SCREENS } from "../../src/components/wireframe/screens";
 import { expect, signUp, test } from "./support";
 
 const AUTH = { "/login": "Đăng nhập", "/register": "Tạo tài khoản", "/forgot-password": "Quên mật khẩu", "/reset-password": "Đặt lại mật khẩu" };
-const DONE = { "/dashboard": "Tổng quan", "/profile": "Hồ sơ", "/settings": "Cài đặt", "/wallets": "Ví", "/categories": "Danh mục", "/transactions": "Giao dịch", "/transactions/new": "Thêm giao dịch", "/notifications": "Thông báo" };
+const DONE = { "/dashboard": "Tổng quan", "/profile": "Hồ sơ", "/settings": "Cài đặt", "/wallets": "Ví", "/categories": "Danh mục", "/transactions": "Giao dịch", "/transactions/new": "Thêm giao dịch", "/budgets": "Ngân sách", "/goals": "Mục tiêu tiết kiệm", "/recurring": "Giao dịch định kỳ", "/reports": "Báo cáo", "/notifications": "Thông báo" };
 const PAGES = [
   ...Object.entries(DONE),
-  ...Object.entries(SCREENS).map(([path, { title }]) => [`/${path.replace("[id]", "1")}`, title]),
   ...Object.entries(AUTH),
 ];
 

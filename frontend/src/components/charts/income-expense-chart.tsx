@@ -12,8 +12,8 @@ const INCOME = { name: text.income, color: "var(--chart-income)" };
 const EXPENSE = { name: text.expense, color: "var(--chart-expense)" };
 const BAR = { maxBarSize: 24, radius: [4, 4, 0, 0] as [number, number, number, number], isAnimationActive: false };
 
-/** Cột đôi thu và chi theo ngày hoặc tháng. */
-export function IncomeExpenseChart({ points, unit }: { points: IncomeExpensePoint[]; unit: BucketUnit }) {
+/** Cột đôi thu và chi theo ngày hoặc tháng. `table={false}` khi nơi dùng đã có bảng riêng. */
+export function IncomeExpenseChart({ points, unit, table = true }: { points: IncomeExpensePoint[]; unit: BucketUnit; table?: boolean }) {
   const { dateFormat, numberFormat } = useFormats();
   return (
     <>
@@ -39,11 +39,13 @@ export function IncomeExpenseChart({ points, unit }: { points: IncomeExpensePoin
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <ChartTable
-        caption={text.incomeExpense}
-        columns={[unit === "DAY" ? text.day : text.month, INCOME.name, EXPENSE.name]}
-        rows={points.map(({ bucket, income, expense }) => ({ label: bucketLabel(bucket, unit, dateFormat), values: [income, expense] }))}
-      />
+      {table && (
+        <ChartTable
+          caption={text.incomeExpense}
+          columns={[unit === "DAY" ? text.day : text.month, INCOME.name, EXPENSE.name]}
+          rows={points.map(({ bucket, income, expense }) => ({ label: bucketLabel(bucket, unit, dateFormat), values: [income, expense] }))}
+        />
+      )}
     </>
   );
 }

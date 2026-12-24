@@ -7,17 +7,19 @@ import { vi } from "@/messages/vi";
 import { percentLabel, toPlot, type Slice } from "./chart-data";
 import { ChartTooltip } from "./chart-parts";
 
-/** Tỷ trọng chi theo danh mục, tổng chi ở giữa. Danh sách kèm số tiền do nơi dùng đặt bên cạnh. */
-export function CategoryDonut({ slices, total }: { slices: Slice[]; total: string }) {
+type CategoryDonutProps = { slices: Slice[]; total: string; title?: string; totalLabel?: string };
+
+/** Tỷ trọng theo danh mục, tổng ở giữa; mặc định là chi. Danh sách kèm số tiền do nơi dùng đặt bên cạnh. */
+export function CategoryDonut({ slices, total, title = vi.charts.byCategory, totalLabel = vi.charts.totalExpense }: CategoryDonutProps) {
   const { numberFormat } = useFormats();
   return (
     <div className="relative mx-auto size-48">
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-xs text-muted-foreground">{vi.charts.totalExpense}</span>
+        <span className="text-xs text-muted-foreground">{totalLabel}</span>
         <span className="text-lg font-medium">{formatMoneyCompact(total, { format: numberFormat })}</span>
       </div>
       <ResponsiveContainer width="100%" height="100%">
-        <PieChart title={vi.charts.byCategory}>
+        <PieChart title={title}>
           <Tooltip
             isAnimationActive={false}
             wrapperStyle={{ zIndex: 10 }}

@@ -66,6 +66,27 @@ Lưu ý:
 - **Đổi `POSTGRES_PASSWORD` sau lần chạy đầu:** không có tác dụng, vì mật khẩu được lưu cùng dữ liệu. Đổi bằng `ALTER USER` trong `psql`, hoặc xoá dữ liệu và tạo lại.
 - **Chạy nhiều worktree cùng lúc:** xem mục dưới.
 
+## Sao lưu dữ liệu trên máy
+
+Bật bằng cách thêm dòng này vào `.env`, rồi chạy lại `docker compose up -d --wait`:
+
+```
+COMPOSE_PROFILES=backup
+```
+
+Từ đó, mỗi ngày Docker được mở, dữ liệu được chép một lần vào thư mục `finora-backups/finora` trong thư mục người dùng (`C:\Users\<tên>` trên Windows). Giữ 30 ngày gần nhất, và bản của ngày 1 hằng tháng trong một năm.
+
+| Việc | Lệnh |
+|---|---|
+| Sao lưu ngay | `docker compose exec backup backup` |
+| Xem các bản đang có | `docker compose exec backup restore list` |
+| Thử xem bản mới nhất có dùng được không | `docker compose exec backup restore drill` |
+| Khôi phục (tắt backend trước) | `docker compose exec backup restore replace daily/finora-....dump` |
+
+- **Hỏng ổ đĩa thì mất cả bản sao lưu**, vì chúng nằm cùng máy. Đặt `BACKUP_DIR` trong `.env` tới USB, ổ khác hoặc thư mục được đồng bộ lên mạng để tránh. File sao lưu không được mã hoá: ai mở được file là xem được toàn bộ thu chi.
+- Khôi phục không xoá dữ liệu đang có mà đổi tên database cũ thành `finora_old_...`. Phiên đăng nhập không được sao lưu nên phải đăng nhập lại.
+- `docker compose ps` báo `backup` là `unhealthy` nghĩa là sao lưu đang lỗi, xem `docker compose logs backup`.
+
 ## Chạy nhiều bản cùng lúc (git worktree)
 
 Mỗi worktree có cổng, database và phiên đăng nhập riêng. Ví dụ với tính năng `budget`, chạy từ thư mục chính bằng Git Bash:

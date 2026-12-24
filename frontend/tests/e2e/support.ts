@@ -4,13 +4,25 @@ import { expect, type Page, test as base } from "@playwright/test";
 export { expect };
 export const PASSWORD = "mat-khau-e2e-123";
 
+/** Trang mở ở cỡ màn hình này không được phải cuộn ngang. */
+export const noOverflow = async (page: Page) =>
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), page.url()).toBeLessThanOrEqual(0);
+
 /**
  * Mỗi test một IP riêng, để rate limit vẫn bật mà các test không chặn nhau. Chỉ làm được ở local:
- * trên Vercel, x-real-ip do Vercel ghi đè.
+ * trên Vercel, x-real-ip do Vercel ghi đè. Trang nào bị Content-Security-Policy chặn thứ gì thì test hỏng.
  */
 export const test = base.extend({
   extraHTTPHeaders: async ({}, provide) => {
     await provide({ "x-real-ip": `10.${randomInt(256)}.${randomInt(256)}.${randomInt(256)}` });
+  },
+  page: async ({ page }, provide) => {
+    const blocked: string[] = [];
+    page.on("console", (message) => {
+      if (/content security policy/i.test(message.text())) blocked.push(message.text());
+    });
+    await provide(page);
+    expect(blocked).toEqual([]);
   },
 });
 

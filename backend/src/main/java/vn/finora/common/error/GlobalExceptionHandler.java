@@ -70,9 +70,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler
     ResponseEntity<Object> handleDataIntegrity(DataIntegrityViolationException ex, WebRequest request) {
         Optional<ErrorCode> code = ConstraintErrors.find(ex);
-        return code.isPresent()
-                ? respond(code.get(), code.get().title(), List.of(), new HttpHeaders(), request)
-                : handleUnexpected(ex, request);
+        if (code.isPresent()) {
+            return respond(code.get(), code.get().title(), List.of(), new HttpHeaders(), request);
+        }
+        return ConstraintErrors.unstorableValue(ex)
+                .map(detail -> respond(ErrorCode.VALIDATION_FAILED, detail, List.of(), new HttpHeaders(), request))
+                .orElseGet(() -> handleUnexpected(ex, request));
     }
 
     /** Để Spring Security xử lý ({@code SecurityProblemHandler}), nếu không sẽ bị coi là lỗi 500. */

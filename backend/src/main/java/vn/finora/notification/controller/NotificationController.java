@@ -28,7 +28,7 @@ public class NotificationController {
     @GetMapping
     PageResponse<NotificationResponse> list(@AuthenticatedUserId Long userId,
             @RequestParam(required = false) Boolean isRead,
-            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "0") @Min(0) @Max(PageResponse.MAX_PAGE) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         return notifications.list(userId, isRead, page, size);
     }

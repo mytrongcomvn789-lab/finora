@@ -102,6 +102,7 @@ class PasswordResetTest {
         return null;
     }
 
+    /** T-AUTH-6. */
     @Test
     void linkInTheEmailChangesThePasswordAndEndsEverySession() throws Exception {
         String email = Browser.newEmail();
@@ -147,6 +148,7 @@ class PasswordResetTest {
         assertThat(mail.next(email, 500)).isNull();
     }
 
+    /** T-AUTH-6. */
     @Test
     void linkWorksUntilThirtyMinutes() throws Exception {
         String email = Browser.newEmail();

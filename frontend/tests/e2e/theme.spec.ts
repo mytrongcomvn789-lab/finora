@@ -13,6 +13,7 @@ test("trang chủ không vỡ bố cục và không có lỗi console", async ({
   expect(problems).toEqual([]);
 });
 
+/** T-UI-1 */
 test("chuyển sáng/tối và nhớ sau khi tải lại", async ({ page }) => {
   await page.goto("/");
   const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);

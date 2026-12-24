@@ -84,6 +84,7 @@ class OverviewTest {
         return JsonPath.<List<String>>read(json, path).stream().map(BigDecimal::new).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
+    /** T-REP-1. */
     @Test
     void countsOnlyIncomeAndExpenseOfThePeriod() throws Exception {
         create(browser, "INCOME", bank, null, salary, 18_000_000, "2026-06-05");
@@ -149,6 +150,7 @@ class OverviewTest {
                 .andExpect(jsonPath("$.totalExpense").value("40000.00")).andExpect(jsonPath("$.negativeWallets").isEmpty());
     }
 
+    /** T-REP-2. */
     @ParameterizedTest
     @CsvSource({
             // 15/06/2026 là thứ Hai
@@ -167,6 +169,7 @@ class OverviewTest {
         browser.get(URL + "?range=" + range).andExpect(jsonPath("$.from").value(from)).andExpect(jsonPath("$.to").value(to));
     }
 
+    /** T-REP-2. */
     @Test
     void transactionsAroundNewYearFallInTheRightPeriod() throws Exception {
         clock.set(Instant.parse("2026-12-31T17:30:00Z"));

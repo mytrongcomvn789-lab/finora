@@ -22,7 +22,7 @@
 
 ### 1.3. Ngày và thời điểm
 
-- Ngày nghiệp vụ: `"2026-12-21"` (ISO-8601 `yyyy-MM-dd`), hiểu theo giờ `Asia/Ho_Chi_Minh`.
+- Ngày nghiệp vụ: `"2026-12-21"` (ISO-8601 `yyyy-MM-dd`), hiểu theo giờ `Asia/Ho_Chi_Minh`. Năm phải từ 1 đến 9999.
 - Thời điểm: ISO-8601 có offset Việt Nam, ví dụ `"2026-12-21T09:15:00+07:00"`.
 - Tham số khoảng ngày `from`, `to` đều **bao gồm** hai đầu. `from > to` → `400 VALIDATION_FAILED`.
 
@@ -30,7 +30,7 @@
 
 - Các danh sách có thể dài có phân trang: giao dịch, thông báo, lịch sử góp/rút, lịch sử thực hiện định kỳ.
 - Danh sách có kích thước nhỏ theo từng người dùng trả mảng đầy đủ, không phân trang: ví, danh mục, ngân sách, mục tiêu, quy tắc định kỳ.
-- Tham số: `page` (bắt đầu từ 0, mặc định 0), `size` (mặc định 20, tối đa 100), `sort=<field>,<asc|desc>` (lặp được). Trường sắp xếp phải nằm trong danh sách cho phép của endpoint; trường lạ → `400 VALIDATION_FAILED`.
+- Tham số: `page` (bắt đầu từ 0, mặc định 0, tối đa 1.000.000), `size` (mặc định 20, tối đa 100), `sort=<field>,<asc|desc>` (lặp được). Trường sắp xếp phải nằm trong danh sách cho phép của endpoint; trường lạ → `400 VALIDATION_FAILED`.
 - Response phân trang:
 
 ```json
@@ -128,7 +128,7 @@ Vượt → `429 RATE_LIMITED` kèm header `Retry-After` (giây).
 
 | `code` | HTTP | Ý nghĩa |
 |---|---|---|
-| `VALIDATION_FAILED` | 400 | Dữ liệu đầu vào không hợp lệ, chi tiết trong `errors` |
+| `VALIDATION_FAILED` | 400 | Dữ liệu đầu vào không hợp lệ, chi tiết trong `errors`. Giá trị database không lưu được (ký tự rỗng U+0000, số tiền làm số dư vượt `NUMERIC(19,2)`) thì `errors` rỗng, lý do ở `detail` |
 | `UNAUTHENTICATED` | 401 | Chưa đăng nhập hoặc session hết hạn |
 | `INVALID_CREDENTIALS` | 401 | Email hoặc mật khẩu không đúng (không nói rõ cái nào) |
 | `CSRF_INVALID` | 403 | Thiếu hoặc sai CSRF token |

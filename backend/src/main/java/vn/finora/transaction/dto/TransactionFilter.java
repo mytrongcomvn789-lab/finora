@@ -11,6 +11,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import vn.finora.common.error.ApiException;
 import vn.finora.common.error.ErrorCode;
+import vn.finora.common.validation.Dates;
 import vn.finora.common.validation.Texts;
 import vn.finora.transaction.entity.Transaction;
 import vn.finora.transaction.entity.TransactionType;
@@ -23,6 +24,12 @@ public record TransactionFilter(LocalDate from, LocalDate to, Set<TransactionTyp
 
     public TransactionFilter {
         keyword = Texts.blankToNull(keyword);
+        if (from != null) {
+            Dates.requireUsable("from", from);
+        }
+        if (to != null) {
+            Dates.requireUsable("to", to);
+        }
         if (from != null && to != null && from.isAfter(to)) {
             throw ApiException.onField(ErrorCode.VALIDATION_FAILED, "to", "Ngày kết thúc phải từ ngày bắt đầu trở đi");
         }

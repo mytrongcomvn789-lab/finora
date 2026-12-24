@@ -95,6 +95,7 @@ class WalletApiTest {
         return jdbc.queryForObject("SELECT count(*) FROM transactions WHERE wallet_id = ? AND is_opening_balance", Integer.class, wallet);
     }
 
+    /** T-TX-8. */
     @Test
     void creatingRecordsTheOpeningBalanceAsAnAdjustment() throws Exception {
         long id = id(browser.post(URL, """
@@ -196,6 +197,7 @@ class WalletApiTest {
         adjust(id, "5").andExpect(status().isCreated());
     }
 
+    /** T-TX-9. */
     @Test
     void walletWithTransactionsCannotBeDeleted() throws Exception {
         long id = create("BANK", "100000");
@@ -211,6 +213,7 @@ class WalletApiTest {
         expectError(browser.delete(URL + "/" + adjusted), 409, "WALLET_HAS_TRANSACTIONS");
     }
 
+    /** T-TX-9. */
     @Test
     void unusedWalletIsDeletedWithItsOpeningBalanceAndDeletedTransactions() throws Exception {
         long id = create("SAVINGS", "100000");
@@ -231,6 +234,7 @@ class WalletApiTest {
         assertThat(money.balance(bank)).isEqualTo(50_000);
     }
 
+    /** T-TX-8. */
     @Test
     void adjustmentRecordsTheSignedDifference() throws Exception {
         long id = create("BANK", "100000");

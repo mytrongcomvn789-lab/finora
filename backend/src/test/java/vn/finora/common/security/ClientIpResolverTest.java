@@ -28,6 +28,7 @@ class ClientIpResolverTest {
         assertThat(resolver.resolve(request(SECRET))).isEqualTo("203.0.113.9");
     }
 
+    /** T-AUTH-7. */
     @ParameterizedTest
     @ValueSource(strings = {"", "sai", SECRET + "x"})
     void ignoresClientIpWithWrongSecret(String secret) {

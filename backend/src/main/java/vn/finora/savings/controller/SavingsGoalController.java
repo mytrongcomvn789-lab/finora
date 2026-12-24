@@ -82,7 +82,7 @@ public class SavingsGoalController {
 
     @GetMapping("/{id}/contributions")
     PageResponse<ContributionResponse> listContributions(@AuthenticatedUserId Long userId, @PathVariable Long id,
-            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "0") @Min(0) @Max(PageResponse.MAX_PAGE) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size,
             @ParameterObject @SortDefault(sort = "contributionDate", direction = Sort.Direction.DESC) Sort sort) {
         if (!sort.stream().allMatch(order -> order.getProperty().equals("contributionDate"))) {

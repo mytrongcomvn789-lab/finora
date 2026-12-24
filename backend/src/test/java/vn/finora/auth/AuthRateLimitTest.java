@@ -17,6 +17,7 @@ class AuthRateLimitTest {
     @Autowired
     private MockMvc mvc;
 
+    /** T-AUTH-7. */
     @Test
     void correctPasswordIsAlsoBlockedAfterFiveAttempts() throws Exception {
         String email = Browser.newEmail();

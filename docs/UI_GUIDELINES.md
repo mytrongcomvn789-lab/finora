@@ -281,7 +281,7 @@ Toàn bộ định dạng nằm trong `lib/money.ts` và `lib/date.ts`, đọc t
 
 | Màn hình | Đường dẫn | Bố cục và thành phần |
 |---|---|---|
-| Giới thiệu | `/` | Nền gradient nhạt; header (logo, "Đăng nhập", nút accent `rounded-full` "Bắt đầu miễn phí"); hero chữ lớn + ảnh chụp giao diện Dashboard; 3–4 khối tính năng (ví, giao dịch, ngân sách, tiết kiệm) dạng lưới; footer mảnh |
+| Giới thiệu | `/` | Nền gradient nhạt; header (logo, "Đăng nhập", nút accent `rounded-full` "Bắt đầu miễn phí"); hero chữ lớn, nút tối `rounded-full` "Tạo tài khoản" + ảnh chụp giao diện Dashboard; 4 khối tính năng (ví, giao dịch, ngân sách, tiết kiệm) dạng lưới; footer mảnh có nút đổi giao diện. Ảnh nằm ở `src/assets/landing/`, chụp trang Tổng quan với dữ liệu mẫu, riêng cho sáng/tối và máy tính/điện thoại; Tổng quan đổi nhiều thì chụp lại |
 | Đăng nhập | `/login` | Card giữa trang `max-w-sm` trên nền gradient; logo, tiêu đề, email, mật khẩu (nút hiện/ẩn), nút primary toàn chiều rộng, liên kết "Quên mật khẩu?" và "Tạo tài khoản". Lỗi `INVALID_CREDENTIALS` hiển thị ở đầu form |
 | Đăng ký | `/register` | Như đăng nhập: họ tên, email, mật khẩu, xác nhận mật khẩu; gợi ý "Tối thiểu 8 ký tự" |
 | Quên mật khẩu | `/forgot-password` | Ô email; sau khi gửi luôn hiển thị cùng một thông điệp "Nếu email tồn tại, chúng tôi đã gửi liên kết…" |
